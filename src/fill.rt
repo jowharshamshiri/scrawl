@@ -10,6 +10,7 @@
 
 use crate::error::DrawError;
 use crate::path::{Path, Rule, is_inside};
+use crate::picture::MAX_SIDE;
 use crate::real::{held, real};
 use core::num::casts::FloatCast;
 use squiggle::{Matrix, Point};
@@ -56,6 +57,229 @@ struct Frame {
     turns: i64,
 }
 
+/// Whole pixels: a rectangle, which may lie anywhere.
+#[derive(Clone, Copy)]
+pub(crate) struct Area {
+    pub(crate) x: i32,
+    pub(crate) y: i32,
+    pub(crate) width: usize,
+    pub(crate) height: usize,
+}
+
+impl Area {
+    /// What both have. Beyond each other it has no pixels.
+    pub(crate) fn within(self, other: Area) -> Area {
+        let (x, width) = shared(self.x, self.width, other.x, other.width);
+        let (y, height) = shared(self.y, self.height, other.y, other.height);
+        Area { x, y, width, height }
+    }
+
+    pub(crate) fn is_empty(self) -> bool {
+        self.width == 0 || self.height == 0
+    }
+}
+
+/// Where what two lengths share begins, and how long it is.
+fn shared(a: i32, a_length: usize, b: i32, b_length: usize) -> (i32, usize) {
+    let from = a.max(b);
+    let rest = |start: i32, length: usize| length.saturating_sub(from.abs_diff(start) as usize);
+    (from, rest(a, a_length).min(rest(b, b_length)))
+}
+
+/// What a drawing took, and the rectangle of pixels that it may have changed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Drawn {
+    lines: usize,
+    crossed: u64,
+    x: usize,
+    y: usize,
+    width: usize,
+    height: usize,
+    work: u64,
+}
+
+impl Drawn {
+    pub(crate) fn nothing() -> Drawn {
+        Drawn { lines: 0, crossed: 0, x: 0, y: 0, width: 0, height: 0, work: 0 }
+    }
+
+    /// The lines that its curves, dashes and strokes became.
+    pub fn lines(self) -> usize {
+        self.lines
+    }
+
+    /// The pixels that those lines crossed, counted for `MAX_CROSSED`. A rectangle along the axes is drawn without lines and crosses none.
+    pub fn crossed(self) -> u64 {
+        self.crossed
+    }
+
+    /// The left and the top edge of the rectangle, in the picture. Without pixels it is at 0, 0.
+    pub fn place(self) -> (usize, usize) {
+        (self.x, self.y)
+    }
+
+    pub fn width(self) -> usize {
+        self.width
+    }
+
+    pub fn height(self) -> usize {
+        self.height
+    }
+
+    /// The lines, the pixels that they cross, and those of the rectangle: 16 of these count as one, or each if its color has to be worked out
+    /// for itself. This is what `Part::with_max_work` limits.
+    pub fn work(self) -> u64 {
+        self.work
+    }
+}
+
+/// How many lines there may be of `count`, if a drawing may take `most`.
+pub(crate) fn has_room(count: usize, most: u64) -> Result<(), DrawError> {
+    if count > MAX_LINES {
+        Err(DrawError::TooLong)
+    } else if count as u64 > most {
+        Err(DrawError::TooMuch)
+    } else {
+        Ok(())
+    }
+}
+
+/// How a path or a stroke covers the pixels of a rectangle, a row at a time.
+#[derive(Drop)]
+pub(crate) enum Cover {
+    Flat(Flat),
+    Lines(Coverage),
+}
+
+impl Cover {
+    /// The inside of a path. A rectangle along the axes needs no lines.
+    pub(crate) fn of_path(path: &Path, matrix: &Matrix, area: Area, most: u64) -> Result<(Cover, Drawn), DrawError> {
+        if area.width > MAX_SIDE || area.height > MAX_SIDE {
+            return Err(DrawError::Size);
+        }
+        if let Some([a, b]) = path.corners(area, matrix) {
+            let flat = Flat::new(a, b, area);
+            let drawn = drawn(4, 0, area, flat.left, flat.top, flat.width, flat.bottom.saturating_sub(flat.top));
+            return Ok((Cover::Flat(flat), drawn));
+        }
+        let mut lines = Lines::new(area, most);
+        lines.fill(path, matrix)?;
+        Cover::of_lines(lines, area)
+    }
+
+    pub(crate) fn of_lines(lines: Lines, area: Area) -> Result<(Cover, Drawn), DrawError> {
+        let (count, crossed) = (lines.count, lines.crossed);
+        let coverage = lines.done()?;
+        let height = coverage.bottom.saturating_sub(coverage.top);
+        let drawn = drawn(count, crossed, area, coverage.left, coverage.top, coverage.width, height);
+        Ok((Cover::Lines(coverage), drawn))
+    }
+
+    /// The first row that is covered, and the one behind the last.
+    pub(crate) fn rows(&self) -> (usize, usize) {
+        match self {
+            Cover::Flat(flat) => (flat.top, flat.bottom),
+            Cover::Lines(coverage) => (coverage.top, coverage.bottom),
+        }
+    }
+
+    /// The first column that `row` tells of.
+    pub(crate) fn left(&self) -> usize {
+        match self {
+            Cover::Flat(flat) => flat.left,
+            Cover::Lines(coverage) => coverage.left,
+        }
+    }
+
+    /// The coverage of a row's pixels from the column `left` on. The row is below the last one asked for.
+    pub(crate) fn row(&mut self, row: usize, rule: Rule) -> &[u8] {
+        match self {
+            Cover::Flat(flat) => flat.row(row),
+            Cover::Lines(coverage) => {
+                coverage.go(row, rule);
+                &coverage.cover
+            }
+        }
+    }
+}
+
+fn drawn(lines: usize, crossed: u64, area: Area, left: usize, top: usize, width: usize, height: usize) -> Drawn {
+    let work = (lines as u64).saturating_add(crossed);
+    if width == 0 || height == 0 {
+        return Drawn { lines, crossed, work, ..Drawn::nothing() };
+    }
+    let at = |start: i32, by: usize| (start.max(0).unsigned_abs() as usize).saturating_add(by);
+    Drawn { lines, crossed, x: at(area.x, left), y: at(area.y, top), width, height, work }
+}
+
+impl Drawn {
+    /// The same for a mask, all of whose pixels are looked at, and which is in no picture.
+    pub(crate) fn over(self, width: usize, height: usize) -> Drawn {
+        Drawn { x: 0, y: 0, width, height, ..self }
+    }
+
+    /// Counts the pixels too, and refuses what is more than `most`.
+    pub(crate) fn with_pixels(self, is_even: bool, most: u64) -> Result<Drawn, DrawError> {
+        let pixels = (self.width as u64).saturating_mul(self.height as u64);
+        let work = self.work.saturating_add(if is_even { pixels / 16 } else { pixels });
+        if work > most { Err(DrawError::TooMuch) } else { Ok(Drawn { work, ..self }) }
+    }
+}
+
+/// A rectangle along the axes. What it covers of a pixel is a share across times one down, the same area that its lines would give.
+#[derive(Drop)]
+pub(crate) struct Flat {
+    /// Its sides, in steps.
+    from: (i64, i64),
+    to: (i64, i64),
+    /// The pixels that they lie in.
+    left: usize,
+    width: usize,
+    top: usize,
+    bottom: usize,
+    /// The row that was made last, and how much of its height is covered.
+    cover: Vec<u8>,
+    part: i64,
+}
+
+impl Flat {
+    fn new(a: (i64, i64), b: (i64, i64), area: Area) -> Flat {
+        let right = i64::try_from(area.width).unwrap_or(0).saturating_mul(FINE);
+        let down = i64::try_from(area.height).unwrap_or(0).saturating_mul(FINE);
+        let within = |x: i64, most: i64| x.max(0).min(most);
+        let from = (within(a.0.min(b.0), right), within(a.1.min(b.1), down));
+        let to = (within(a.0.max(b.0), right), within(a.1.max(b.1), down));
+        let is_empty = from.0 == to.0 || from.1 == to.1;
+        let (left, top) = (pixel(from.0), pixel(from.1));
+        let (last, bottom) = if is_empty { (left, top) } else { (pixel(to.0.saturating_add(FINE - 1)), pixel(to.1.saturating_add(FINE - 1))) };
+        Flat { from, to, left, width: last.saturating_sub(left), top, bottom, cover: Vec::new(), part: 0 }
+    }
+
+    fn row(&mut self, row: usize) -> &[u8] {
+        let top = i64::try_from(row).unwrap_or(0).saturating_mul(FINE);
+        let part = top.saturating_add(FINE).min(self.to.1).saturating_sub(top.max(self.from.1));
+        if part != self.part {
+            self.part = part;
+            self.cover.clear();
+            // Between the first and the last column every pixel is covered alike.
+            self.cover.resize(self.width, share(part.saturating_mul(FINE * 2)));
+            let end = |x: i64| -> u8 {
+                let across = x.saturating_add(FINE).min(self.to.0).saturating_sub(x.max(self.from.0));
+                share(part.saturating_mul(across).saturating_mul(2))
+            };
+            let first = end((self.from.0 / FINE).saturating_mul(FINE));
+            let last = end((self.to.0.saturating_sub(1) / FINE).saturating_mul(FINE));
+            if let Some(cell) = self.cover.first_mut() {
+                *cell = first;
+            }
+            if let Some(cell) = self.cover.last_mut() {
+                *cell = last;
+            }
+        }
+        &self.cover
+    }
+}
+
 /// The lines of a drawing in a rectangle of pixels.
 #[derive(Drop)]
 pub(crate) struct Lines {
@@ -68,18 +292,35 @@ pub(crate) struct Lines {
     lines: Vec<Line>,
     count: usize,
     crossed: u64,
+    /// The most lines and crossed pixels that there may be together.
+    most: u64,
 }
 
 impl Lines {
-    pub(crate) fn new(x: i32, y: i32, width: usize, height: usize) -> Lines {
+    pub(crate) fn new(area: Area, most: u64) -> Lines {
+        let Area { x, y, width, height } = area;
         let (right, bottom) = (u32::try_from(width).unwrap_or(0), u32::try_from(height).unwrap_or(0));
         let (x, y) = (held(x.cast()), held(y.cast()));
-        Lines { x, y, width, height, right: held(right.cast()), bottom: held(bottom.cast()), lines: Vec::new(), count: 0, crossed: 0 }
+        Lines { x, y, width, height, right: held(right.cast()), bottom: held(bottom.cast()), lines: Vec::new(), count: 0, crossed: 0, most }
+    }
+
+    /// Whether there may be more, and if not, why.
+    pub(crate) fn has_room(&self) -> Result<(), DrawError> {
+        has_room(self.count, self.most)?;
+        if self.crossed > MAX_CROSSED || self.crossed.saturating_add(self.count as u64) > self.most {
+            return Err(DrawError::TooMuch);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn most(&self) -> u64 {
+        self.most
     }
 
     /// Adds the inside of a path, each subpath closed.
     pub(crate) fn fill(&mut self, path: &Path, matrix: &Matrix) -> Result<(), DrawError> {
-        for strip in &path.strips(matrix)? {
+        for strip in &path.strips(matrix, self.most)? {
+            self.has_room()?;
             let Some(last) = strip.nodes.last() else { continue };
             let mut from = matrix.apply(last.at);
             for node in &strip.nodes {
@@ -100,12 +341,13 @@ impl Lines {
             self.line(from, to);
             from = to;
         }
-        self.count <= MAX_LINES
+        self.has_room().is_ok()
     }
 
     fn line(&mut self, from: Point, to: Point) {
         self.count = self.count.saturating_add(1);
-        if self.count > MAX_LINES {
+        // Of what is refused no more is kept.
+        if self.count > MAX_LINES || self.crossed > self.most.min(MAX_CROSSED) {
             return;
         }
         let (high, low, turn) = if from.y() < to.y() { (from, to, 1i64) } else { (to, from, -1i64) };
@@ -154,12 +396,7 @@ impl Lines {
 
     /// The coverage of these lines, unless there are too many.
     pub(crate) fn done(self) -> Result<Coverage, DrawError> {
-        if self.count > MAX_LINES {
-            return Err(DrawError::TooLong);
-        }
-        if self.crossed > MAX_CROSSED {
-            return Err(DrawError::TooMuch);
-        }
+        self.has_room()?;
         let mut lines = self.lines;
         lines.sort_unstable_by_key(|line| line.top);
         let (mut left, mut right, mut bottom) = (i64::MAX, 0i64, 0i64);
@@ -172,8 +409,16 @@ impl Lines {
             Some(line) => line.top,
             None => 0,
         };
+        // From here on places across are counted from the first column that a line is in.
+        let left = pixel(left).min(self.width);
+        let width = pixel(right.saturating_add(FINE - 1)).min(self.width).saturating_sub(left);
+        let before = i64::try_from(left).unwrap_or(0).saturating_mul(FINE);
+        for line in lines.iter_mut() {
+            line.top_x = line.top_x.saturating_sub(before);
+            line.bottom_x = line.bottom_x.saturating_sub(before);
+        }
         let mut areas: Vec<i64> = Vec::new();
-        areas.resize(self.width.saturating_add(1), 0);
+        areas.resize(width.saturating_add(1), 0);
         let runs = areas.clone();
         Ok(Coverage {
             lines,
@@ -181,8 +426,8 @@ impl Lines {
             active: Vec::new(),
             top: pixel(top),
             bottom: pixel(bottom.saturating_add(FINE - 1)).min(self.height),
-            left: pixel(left).min(self.width),
-            right: pixel(right.saturating_add(FINE - 1)).min(self.width),
+            left,
+            width,
             pieces: Vec::new(),
             group: Vec::new(),
             live: Vec::new(),
@@ -199,7 +444,7 @@ impl Lines {
 }
 
 /// A length in pixels as steps, to the nearest.
-fn steps(size: f64) -> i64 {
+pub(crate) fn steps(size: f64) -> i64 {
     held((real(size) * real(16384.0) + real(0.5)).floor()).cast()
 }
 
@@ -218,7 +463,7 @@ pub(crate) struct Coverage {
     top: usize,
     bottom: usize,
     left: usize,
-    right: usize,
+    width: usize,
     /// The active lines' parts in the row, from left to right.
     pieces: Vec<Line>,
     /// Those of a group, by their tops.
@@ -231,32 +476,12 @@ pub(crate) struct Coverage {
     /// The doubled area that is covered of each column's pixel, but for whole pixels, which are differences from column to column.
     areas: Vec<i64>,
     runs: Vec<i64>,
-    cover: Vec<u8>,
+    pub(crate) cover: Vec<u8>,
     /// The steps taken so far, for tests of the time that hard drawings take.
     spent: u64,
 }
 
 impl Coverage {
-    /// The first row that lines are in, and the one behind the last.
-    pub(crate) fn top(&self) -> usize {
-        self.top
-    }
-
-    pub(crate) fn bottom(&self) -> usize {
-        self.bottom
-    }
-
-    /// The first column that `cover` tells of.
-    pub(crate) fn left(&self) -> usize {
-        self.left
-    }
-
-    /// The coverage of the row's pixels from the column `left` on.
-    pub(crate) fn cover(&self) -> &[u8] {
-        &self.cover
-    }
-
-    #[cfg(test)]
     pub(crate) fn spent(&self) -> u64 {
         self.spent
     }
@@ -448,10 +673,7 @@ impl Coverage {
     fn finish(&mut self) {
         self.cover.clear();
         let mut run: i64 = 0;
-        let past = self.right.saturating_add(1);
-        let areas = self.areas.get_mut(self.left..past).unwrap_or(&mut []);
-        let runs = self.runs.get_mut(self.left..past).unwrap_or(&mut []);
-        for (area, change) in areas.iter_mut().zip(runs.iter_mut()) {
+        for (area, change) in self.areas.iter_mut().zip(self.runs.iter_mut()) {
             run = run.saturating_add(*change);
             self.cover.push(share(area.saturating_add(run)));
             *area = 0;

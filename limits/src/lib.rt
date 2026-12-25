@@ -71,6 +71,18 @@ pub fn drawn(bytes: Vec<u8>, path: &Path, pen: &Stroke, gradient: &Gradient, mat
     picture.fill(&path.stroked(pen, matrix)?, Rule::NonZero, &Paint::picture(&other, matrix, Spread::Repeat), matrix, Some(&mask))?;
     picture.stroke(path, pen, &Paint::pixel(Pixel::transparent()).opacity(0.5).blend(Blend::Erase), matrix, None)?;
     picture.draw(&other, 1, 2, 100, Some(&mask));
+    picture.lay(&Mask::from_data(0, 0, 1, 1, vec![9])?, 1, 2, &Paint::gradient(gradient), Some(&mask));
+    let mut part = picture.part(1, 1, 5, 5).with_max_work(1000);
+    part.draw(&other, 1, 2, 100, None);
+    part.lay(&mask, 1, 2, &Paint::color(Color::rgb8(1, 2, 3)), None);
+    let took = [part.fill(path, Rule::EvenOdd, &Paint::gradient(gradient), matrix, None)?, part.stroke(path, pen, &Paint::gradient(gradient), matrix, None)?];
+    let (_, whole) = Mask::measured(0, 0, 8, 8, path, Rule::NonZero, matrix, 1000)?;
+    for drawn in [took[0], took[1], whole] {
+        let (x, y) = drawn.place();
+        if drawn.work() < drawn.crossed() || drawn.lines() > 1000 || x > 8 || y > 8 || drawn.width() > 8 || drawn.height() > 8 {
+            return Err(DrawError::TooMuch);
+        }
+    }
     picture.set_pixel(1, 1, Pixel::premultiplied(1, 2, 3, mask.get(0, 0)));
     let [r, g, b, a] = picture.pixel(0, 0).straight();
     let [_, _, _, c] = picture.sample(at, Spread::Pad).channels();

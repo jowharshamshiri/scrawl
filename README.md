@@ -113,9 +113,11 @@ pub struct Picture;                    // Clone, PartialEq
 impl Picture {
     pub fn new(width: usize, height: usize) -> Result<Picture, DrawError>;
     pub fn from_data(width: usize, height: usize, data: Vec<u8>) -> Result<Picture, DrawError>;
-    pub fn fill(&mut self, path: &Path, rule: Rule, paint: &Paint, matrix: &Matrix, mask: Option<&Mask>) -> Result<(), DrawError>;
-    pub fn stroke(&mut self, path: &Path, stroke: &Stroke, paint: &Paint, matrix: &Matrix, mask: Option<&Mask>) -> Result<(), DrawError>;
+    pub fn fill(&mut self, path: &Path, rule: Rule, paint: &Paint, matrix: &Matrix, mask: Option<&Mask>) -> Result<Drawn, DrawError>;
+    pub fn stroke(&mut self, path: &Path, stroke: &Stroke, paint: &Paint, matrix: &Matrix, mask: Option<&Mask>) -> Result<Drawn, DrawError>;
     pub fn draw(&mut self, picture: &Picture, x: i32, y: i32, opacity: u8, mask: Option<&Mask>);
+    pub fn lay(&mut self, shape: &Mask, x: i32, y: i32, paint: &Paint, mask: Option<&Mask>);
+    pub fn part(&mut self, x: i32, y: i32, width: usize, height: usize) -> Part;
     pub fn clear(&mut self, pixel: Pixel);
     pub fn set_pixel(&mut self, x: usize, y: usize, pixel: Pixel);
     pub fn pixel(&self, x: usize, y: usize) -> Pixel;
@@ -123,9 +125,21 @@ impl Picture {
     pub fn data(&self) -> &[u8];       // and into_data(self) -> Vec<u8>, width(), height()
 }
 
+pub struct Part<'a>;                   // a rectangle of a picture, with fill, stroke, draw and lay as above
+impl<'a> Part<'a> {
+    pub fn with_max_work(self, work: u64) -> Part<'a>;
+}
+pub struct Drawn;                      // Copy, Debug, PartialEq, Eq
+impl Drawn {
+    pub fn work(self) -> u64;          // of lines(), crossed(), and the pixels of the rectangle
+    pub fn place(self) -> (usize, usize);        // and width(), height(): what may have changed
+}
+
 pub struct Mask;                       // Clone, Debug, PartialEq
 impl Mask {
     pub fn new(x: i32, y: i32, width: usize, height: usize, path: &Path, rule: Rule, matrix: &Matrix) -> Result<Mask, DrawError>;
+    pub fn measured(x: i32, y: i32, width: usize, height: usize, path: &Path, rule: Rule, matrix: &Matrix, work: u64) -> Result<(Mask, Drawn), DrawError>;
+    pub fn from_data(x: i32, y: i32, width: usize, height: usize, data: Vec<u8>) -> Result<Mask, DrawError>;
     pub fn within(&self, other: &Mask) -> Mask;
     pub fn get(&self, x: i32, y: i32) -> u8;
     pub fn data(&self) -> &[u8];       // and place() -> (i32, i32), width(), height()
@@ -151,7 +165,7 @@ A path is a list of squiggle's steps, and curves stay curves until they are draw
 
 - **The first step is a move.** Another first step gets one: a line only sets the place where the next step begins, a curve begins at its first control point, and an arc or a close leaves nothing. After a close, the path goes on where the subpath began.
 - **`arc`** leads a line to the arc's beginning. A sweep beyond a whole turn is one. **`rounded_rect`** takes the radii of the top left, top right, bottom right and bottom left corner, across and down; if they do not fit, all shrink in proportion.
-- **`bounds` and `contains`** go by the curves, not by control points. Curves count there as lines that stray from them by less than a millionth of the path's size, up to 3,500 lines for each curve. Nothing is kept from call to call. A point on the path itself may be in or out.
+- **`bounds` and `contains`** go by the curves themselves, not by control points or lines in their place. Nothing is kept from call to call. A point on the path itself may be in or out.
 - **`mapped`** makes lines of arcs if the matrix flattens the plane. `fill` and `stroke` take the matrix as it is.
 
 ## Filling
@@ -170,6 +184,13 @@ A path is a list of squiggle's steps, and curves stay curves until they are draw
 Each product is rounded to a byte. Other modes, such as `multiply`, `screen` or `xor`, are not there; they may come, so a `match` on `Blend` needs an arm for the rest.
 
 - **Everything is mixed in sRGB as it stands, not in linear light.** So do browsers, unless told otherwise. It makes smooth edges between bright colors a little darker than light itself would.
+
+## Parts, letters and layers
+
+- **`part` clips along the axes.** Nothing outside of the rectangle is changed or looked at, so it also saves the time. Places are still those of the picture, and the rectangle may reach beyond it. For a clip of any other shape, hand a `Mask` to the call. Both work together.
+- **`lay` draws a paint through a shape that something else made,** such as the letters of a font: `Mask::from_data` takes their bytes without a copy, and one mask can be laid in many places. The paint does not move with it.
+- **`draw` lays a picture over another,** such as a layer.
+- **`Drawn` says what a drawing took and where it drew.** The rectangle holds every pixel that has changed.
 
 ## Strokes
 
@@ -191,10 +212,10 @@ Each product is rounded to a byte. Other modes, such as `multiply`, `screen` or 
 
 | `DrawError` | When |
 |---|---|
-| `Size` | A side of a picture or mask is 0 or above `MAX_SIDE`, or it has more than `MAX_PIXELS` pixels |
+| `Size` | A side of a picture or mask is 0 or above `MAX_SIDE`, or it has more than `MAX_PIXELS` pixels. Those `from_data` may be [longer](#limits) |
 | `Data` | The bytes are not four for each pixel, or a color is above its alpha. `Pixel::new` multiplies colors that are not yet |
-| `TooLong` | The drawing has more than `MAX_LINES` lines, counted once curves, dashes and strokes are lines. A line of a stroke has 6, and more for joins and caps. Or its dashes pass more lengths of their pattern than that |
-| `TooMuch` | Its lines cross more than `MAX_CROSSED` pixels: for each line the rows and the columns that it goes through in the picture |
+| `TooLong` | The drawing has more than `MAX_LINES` lines, counted once curves, dashes and strokes are lines. A line of a stroke has 6, one inside of a curve mostly 3, and joins and caps have more. Or its dashes pass more lengths of their pattern than that |
+| `TooMuch` | Its lines cross more than `MAX_CROSSED` pixels: for each line the rows and the columns that it goes through in the picture. Or the drawing would take more than `with_max_work` or `Mask::measured` allows |
 
 A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is 0 wide or less draws nothing.
 
@@ -204,15 +225,26 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 
 | Into 1000 by 1000 pixels | |
 |---|---|
-| A rectangle, a circle | 8 ms, 6 ms |
-| The rectangle in a gradient; mixed in Oklab | 76 ms; 154 ms |
-| 100,000 triangles of 3 by 4 pixels | 0.33 s |
-| 1,000 lines anywhere, crossing each other | 0.08 s |
+| A rectangle, a circle | 1.1 ms, 4 ms |
+| The rectangle in a gradient down or across; mixed in Oklab | 2 ms; 2 ms |
+| In a slanted one; mixed in Oklab | 38 ms; 120 ms |
+| In a picture as it is; in one of half the size | 8 ms; 41 ms |
+| 100,000 triangles of 3 by 4 pixels | 0.31 s |
+| 1,000 lines anywhere, crossing each other | 0.07 s |
 | 24,000 such lines, almost `MAX_CROSSED`: the slowest found | 22 s |
-| Another picture of 8 by 8 with `draw` | 1 µs |
-| `contains` for one curve | 33 µs |
+| A letter of 8 by 12 with `lay`, a picture of 8 by 8 with `draw` | 0.6 µs, 0.1 µs |
+| `contains` for one curve | 0.9 µs |
 
-If strangers say what is drawn, keep their pictures small: a path can cross no more than there is.
+- **If strangers say what is drawn, say how much it may take:** `picture.part(..).with_max_work(work)` refuses a drawing that would take more, before anything of it is drawn. Work is counted as `Drawn::work` does: one for each line, one for each pixel that a line crosses, and one for each 16 pixels of the rectangle, or for each single one if its
+  color has to be worked out for itself. On that laptop one took 10 to 110 ns in ordinary drawings, and up to 1.6 µs where very many lines meet in a pixel. Finding out that a drawing is too much took 40 ns at most for each one that was allowed.
+
+- **Long pictures:** `from_data` takes sides beyond `MAX_SIDE`, such as a strip of 200 by 40,000 pixels.
+
+| With such a picture | |
+|---|---|
+| As a `Paint`, as what `draw` lays, `sample`, `pixel`, `set_pixel`, `clear`, `data` | works |
+| `draw` and `lay` into it | works |
+| `fill` and `stroke` in it | `Size`, but a `part` of it whose sides are not beyond `MAX_SIDE` works |
 
 - **Memory:** a picture takes 4 bytes for a pixel, so 256 MiB at most, and a mask 1. `draw` and `fill` make no copy of it. A path takes 56 bytes for a step, and a line of a drawing about 60 while it is drawn. Lists double when they are full: a drawing of a million lines took 300 MB, its path included.
 
@@ -231,7 +263,7 @@ If strangers say what is drawn, keep their pictures small: a path can cross no m
 - The three blends, on all pairs of an alpha and a coverage.
 - That time is bounded, by counting steps on paths that are made to be slow, and that each error leaves the picture as it was.
 
-`tools/mutants.sh` breaks scrawl in 133 places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks scrawl in 166 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report states. A program built with proofs off has only the tests.
 

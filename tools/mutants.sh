@@ -55,12 +55,7 @@ mutant first-quad a_first_step_that_is_no_move_has_a_place path.rt 'Step::Quad(c
 mutant first-cubic a_first_step_that_is_no_move_has_a_place path.rt 'Step::Cubic(control, _, _) => self.steps' 'Step::Cubic(_, control, _) => self.steps'
 mutant first-arc a_first_step_that_is_no_move_has_a_place path.rt 'Step::Arc(_) | Step::Close => return,' 'Step::Arc(arc) => self.steps.push(Step::Move(arc.to())),
                 Step::Close => return,'
-mutant after-close a_step_behind_a_close_begins_where_the_subpath_did path.rt 'points.push(self.start);
-                self.at = self.start;' 'points.push(self.start);'
-mutant bounds-from bounds_are_around_curves_and_not_their_control_points path.rt 'found = Some(around(found, from));' 'found = found;'
-mutant bounds-scale bounds_are_around_curves_and_not_their_control_points path.rt 'held(real(4096.0) / size)' '1.0'
 mutant contains-close a_point_is_inside_as_its_pixel_is_covered path.rt 'turns = turns.saturating_add(crossing(pen.at, pen.start, point));' ''
-mutant contains-move a_point_is_inside_as_its_pixel_is_covered path.rt 'turns = turns.saturating_add(crossing(from, start, point));' 'turns = turns;'
 mutant contains-way rules_say_what_is_inside path.rt '} else {
         -1
     }' '} else {
@@ -86,10 +81,6 @@ mutant cubic-curve bounds_are_around_curves_and_not_their_control_points path.rt
 mutant flat-arcs an_ellipse_has_its_area_at_every_size path.rt '(radius * real(scale) * real(128.0)).sqrt()' '(radius * real(scale)).sqrt() * real(0.5)'
 mutant apart lines_meet_by_their_joins path.rt '* real(scale) > real(0.0000152587890625)' '> real(0.0)'
 mutant origin masks_lie_anywhere_and_in_each_other fill.rt '(real(high.x()) - x, real(high.y()) - y)' '(real(high.x()), real(high.y()) - y)'
-mutant line-limit a_drawing_has_its_most_lines fill.rt 'if self.count > MAX_LINES {
-            return Err(DrawError::TooLong);
-        }' ''
-mutant crossed-limit a_drawing_crosses_its_most_pixels fill.rt 'if self.crossed > MAX_CROSSED {' 'if self.crossed > MAX_CROSSED * 2 {'
 mutant crossed-columns a_drawing_crosses_its_most_pixels fill.rt '.saturating_add(columns.unsigned_abs())' ''
 mutant clip-top what_is_outside_of_the_picture_still_bounds_the_path fill.rt 'if y0 < zero { (x0 - y0 * slope, zero) }' 'if y0 < zero { (x0, zero) }'
 mutant clip-bottom what_is_outside_of_the_picture_still_bounds_the_path fill.rt 'if y1 > bottom { (x0 + (bottom - y0) * slope, bottom) }' 'if y1 > bottom { (x1, bottom) }'
@@ -123,11 +114,7 @@ mutant cap-round lines_end_by_their_caps stroke.rt 'Cap::Round => self.round(at,
 mutant cap-first lines_end_by_their_caps stroke.rt 'strip.is_closed || self.end(from, back(along), sink)' 'strip.is_closed || self.end(from, along, sink)'
 mutant join-limit lines_meet_by_their_joins stroke.rt 'ratio <= self.miter_limit' 'true'
 mutant join-default lines_meet_by_their_joins stroke.rt 'miter_limit: 4.0' 'miter_limit: 1.0'
-mutant join-side lines_meet_by_their_joins stroke.rt 'let is_right = cross > zero;' 'let is_right = cross < zero;'
-mutant join-round lines_meet_by_their_joins stroke.rt 'held(cross).atan2(held(dot))' 'held(cross).atan2(held(-dot))'
-mutant join-last a_closed_line_has_joins_and_no_ends stroke.rt 'if strip.is_closed => self.corner(first, last, along, sink)' 'if strip.is_closed => true'
 mutant join-back a_line_that_turns_back_ends_by_its_join stroke.rt 'if cross == zero { -PI }' 'if cross == zero { PI }'
-mutant join-back-seen a_line_that_turns_back_ends_by_its_join stroke.rt 'if cross == zero && dot >= zero {' 'if cross == zero {'
 mutant turned a_stroke_covers_itself_once stroke.rt 'other.reverse();' ''
 mutant shape-turned lines_end_by_their_caps stroke.rt '(sin, cos) = (real(sin), real(cos));
             out.push(moved(center, (start.0 * cos - start.1 * sin' '(sin, cos) = (real(sin), real(cos));
@@ -142,9 +129,6 @@ mutant dot-butt a_subpath_without_a_length_is_a_dot stroke.rt 'match self.cap {
 mutant outline-limit a_drawing_has_its_most_lines stroke.rt 'if *count > MAX_LINES {
                     return false;
                 }' ''
-mutant stroke-room a_drawing_has_its_most_lines stroke.rt 'if !pen.follow(strip, sink) {
-            return Err(DrawError::TooLong);
-        }' 'let _ = pen.follow(strip, sink);'
 mutant dash-odd dashes_follow_their_lengths dash.rt 'if out.len() % 2 == 1 {' 'if false {'
 mutant dash-offset dashes_follow_their_lengths dash.rt 'if rest < real(0.0) { rest + real(self.total) } else { rest }' 'if rest < real(0.0) { real(0.0) } else { rest }'
 mutant dash-below dashes_follow_their_lengths dash.rt 'if length < 0.0 {
@@ -174,9 +158,7 @@ mutant premultiplied colors_are_multiplied_and_rounded pixel.rt 'Pixel { r: red.
 mutant over blends_follow_their_formulas pixel.rt 'under.scaled(self.a.abs_diff(255))' 'under.scaled(self.a)'
 mutant replace blends_follow_their_formulas paint.rt 'pixel.scaled(cover).plus(under.scaled(cover.abs_diff(255)))' 'pixel.scaled(cover)'
 mutant erase blends_follow_their_formulas paint.rt 'times(pixel.alpha(), cover).abs_diff(255)' 'cover.abs_diff(255)'
-mutant opacity opacity_and_masks_thin_a_paint paint.rt 'if self.opacity == 255 { pixel } else { pixel.scaled(self.opacity) }' 'pixel'
 mutant opacity-range opacity_and_masks_thin_a_paint paint.rt '.max(real(0.0)).min(real(1.0))' '.abs()'
-mutant center a_paint_moves_with_its_path paint.rt 'held(x + real(0.5))' 'held(x)'
 mutant size-zero pictures_have_a_size picture.rt 'width > 0 && height > 0 && ' ''
 mutant size-side pictures_have_a_size picture.rt 'width <= MAX_SIDE && height <= MAX_SIDE && ' ''
 mutant size-pixels pictures_have_a_size picture.rt ' && width.saturating_mul(height) <= MAX_PIXELS' ''
@@ -186,12 +168,6 @@ mutant pixel-column pixels_can_be_set picture.rt 'if x < self.width && y < self.
 mutant sample-half pixels_are_mixed_between_their_centers picture.rt 'let steps = steps.saturating_sub(128);' ''
 mutant sample-pad pixels_are_mixed_between_their_centers picture.rt 'Spread::Pad => at.max(0).min(last),' 'Spread::Pad => at.max(0),'
 mutant sample-reflect a_paint_moves_with_its_path picture.rt 'if at > last { period.saturating_sub(1).saturating_sub(at) }' 'if at > last { period.saturating_sub(at) }'
-mutant draw-opacity a_picture_is_laid_over_another picture.rt 'None => opacity,' 'None => 255,'
-mutant fill-mask opacity_and_masks_thin_a_paint picture.rt 'Some(mask) if cover != 0 => times(cover, mask.get(x, y)),' 'Some(_) if cover != 0 => cover,'
-mutant error-first after_an_error_nothing_is_drawn picture.rt '        let coverage = lines.done()?;
-        self.cover(coverage, rule' '        self.clear(Pixel::transparent());
-        let coverage = lines.done()?;
-        self.cover(coverage, rule'
 mutant mask-within masks_lie_anywhere_and_in_each_other mask.rt 'times(*cell, other.get(moved(self.x, column), moved(self.y, row)))' 'other.get(moved(self.x, column), moved(self.y, row))'
 mutant mask-column masks_lie_anywhere_and_in_each_other mask.rt 'if column >= self.width {
             return 0;
@@ -207,8 +183,6 @@ mutant bend-last a_corner_right_behind_a_bend_is_a_corner path.rt '             
                     last.is_bend = false;
                 }
 ' ''
-mutant own-scale-sweep an_arc_is_as_large_as_what_there_is_of_it path.rt 'arcs.max(radius * real(radians(ellipse.sweep())).abs())' 'arcs.max(radius)'
-mutant own-scale-arcs an_arc_is_as_large_as_what_there_is_of_it path.rt '.max(arcs);' ';'
 mutant stretch the_most_that_a_matrix_stretches_is_known real.rt 'size((a + d) / two, (b - c) / two)' 'size((a + d) / two, (b + c) / two)'
 mutant size the_most_that_a_matrix_stretches_is_known real.rt 'held(real(held(x).hypot(held(y))))' 'held((x * x + y * y).sqrt())'
 mutant bend inside_of_a_curve_the_pen_turns stroke.rt 'if node.is_bend { Join::Round } else { self.join }' 'self.join'
@@ -217,7 +191,6 @@ mutant dash-over a_dash_goes_on_over_the_beginning_of_a_closed_line dash.rt 'if 
 ' 'if false {
 '
 mutant dash-between an_offset_and_a_whole_pattern_more_are_the_same dash.rt 'let is_just_over = !is_dash(place)' 'let is_just_over = false && !is_dash(place)'
-mutant dash-count dashes_are_counted_over_all_subpaths dash.rt 'if *passed > MAX_LINES {' 'if *passed > MAX_LINES * 2 {'
 mutant dash-none a_subpath_without_a_length_is_a_dot_if_the_pattern_begins_with_a_dash dash.rt '            if !has_length {
                 if is_dash(start) {' '            if !has_length {
                 if false {'
@@ -234,10 +207,71 @@ mutant no-length a_gradient_without_a_size_is_its_last_color gradient.rt 'if !(s
                     return None;' 'if !(square > real(0.0)) {
                     return Some(0.0);'
 mutant no-place a_gradient_without_a_size_is_its_last_color_however_it_spreads gradient.rt 'None => last.last,' 'None => self.color_at(f64::MAX),'
-mutant draw-skipped a_small_picture_is_laid_over_a_large_one_anywhere picture.rt '(x.min(0).unsigned_abs() as usize, y.min(0).unsigned_abs() as usize)' '(0usize, 0usize)'
-mutant draw-row a_small_picture_is_laid_over_a_large_one_anywhere picture.rt 'top.saturating_add(from_y.saturating_sub(skipped_y))' 'top.saturating_add(from_y)'
-mutant draw-edge a_small_picture_is_laid_over_a_large_one_anywhere picture.rt 'self.width.saturating_sub(left).saturating_mul(4)' 'self.width.saturating_mul(4)'
-mutant draw-mask a_picture_is_laid_over_another picture.rt 'Some(mask) => times(opacity, mask.get(moved(0, column), moved(0, row))),' 'Some(_) => opacity,'
+mutant after-close a_step_behind_a_close_begins_where_the_subpath_did path.rt 'step.end().unwrap_or(self.start);
+        if' 'step.end().unwrap_or(self.at);
+        if'
+mutant bounds-from bounds_are_around_curves_and_not_their_control_points path.rt 'around(Some(around(found, from)), pen.at)' 'around(found, pen.at)'
+mutant bounds-quad bounds_are_around_curves_and_not_their_control_points path.rt 'inner((a - b) / (a - b - (b - c)))' 'inner(a - a)'
+mutant bounds-root bounds_and_the_inside_are_those_of_fine_lines path.rt '(inner(sum / a), inner(c / sum))' '(inner(sum / a), None)'
+mutant bounds-arc bounds_and_the_inside_are_those_of_fine_lines path.rt 'if sweep < real(0.0) { start - angle } else { angle - start }' 'angle - start'
+mutant contains-move a_point_is_inside_as_its_pixel_is_covered path.rt 'turns = turns.saturating_add(crossing(before.at, before.start, point));' 'turns = turns;'
+mutant contains-order bounds_and_the_inside_are_those_of_fine_lines path.rt 'if b < a => [Some(b), Some(a)]' 'if b < a => [Some(a), Some(b)]'
+mutant contains-half bounds_and_the_inside_are_those_of_fine_lines path.rt 'if is_above(at.y()) == is_above(start.y()) {' 'if is_above(at.y()) == is_above(stop.y()) {'
+mutant contains-hull bounds_and_the_inside_are_those_of_fine_lines path.rt 'let r = real(ellipse.radii().x()).max(' 'let r = real(ellipse.radii().x()).min('
+mutant contains-right bounds_and_the_inside_are_those_of_fine_lines path.rt '|| high.x() <= point.x() {' '|| low.x() <= point.x() {'
+mutant corners-rest a_rectangle_is_covered_as_by_its_lines path.rt 'Step::Line(to) if to == a => {}' 'Step::Line(_) => {}'
+mutant corners-side a_rectangle_is_covered_as_by_its_lines path.rt 'c.1 == d.1 && d.0 == a.0;' 'd.0 == a.0;'
+mutant lines-allowed no_drawing_takes_more_than_it_may path.rt 'has_room(count, most)?;' 'has_room(count, u64::MAX)?;'
+mutant lines-made no_drawing_takes_more_than_it_may path.rt 'let limit = limit.saturating_add(2);' 'let limit = u32::MAX;'
+mutant line-limit a_drawing_has_its_most_lines fill.rt 'if count > MAX_LINES {' 'if count > MAX_LINES * 2 {'
+mutant crossed-limit a_drawing_crosses_its_most_pixels fill.rt 'if self.crossed > MAX_CROSSED ||' 'if self.crossed > MAX_CROSSED * 2 ||'
+mutant pixels-allowed no_drawing_takes_more_than_it_may fill.rt 'if work > most { Err' 'if work > most.saturating_add(1) { Err'
+mutant pixels-counted a_drawing_says_what_it_took fill.rt 'if is_even { pixels / 16 } else { pixels }' 'pixels / 16'
+mutant mask-counted a_drawing_says_what_it_took fill.rt 'Drawn { x: 0, y: 0, width, height, ..self }' 'self'
+mutant flat-first a_rectangle_is_covered_as_by_its_lines fill.rt '*cell = first;' '*cell = last;'
+mutant flat-part a_rectangle_is_covered_as_by_its_lines fill.rt 'if part != self.part {' 'if self.part == 0 {'
+mutant flat-down a_rectangle_is_covered_as_by_its_lines fill.rt 'let last = end((self.to.0.saturating_sub(1) / FINE)' 'let last = end((self.to.0 / FINE)'
+mutant columns-moved a_rectangle_is_covered_as_by_its_lines fill.rt 'line.bottom_x = line.bottom_x.saturating_sub(before);' 'line.bottom_x = line.bottom_x;'
+mutant area-from a_part_draws_what_the_picture_does_and_nothing_else fill.rt 'let from = a.max(b);' 'let from = a;'
+mutant drawn-place a_part_draws_what_the_picture_does_and_nothing_else fill.rt 'x: at(area.x, left)' 'x: left'
+mutant fill-side a_long_picture_is_a_source_and_drawn_in_by_parts fill.rt 'if area.width > MAX_SIDE || area.height > MAX_SIDE {' 'if false {'
+mutant stroke-side a_long_picture_is_a_source_and_drawn_in_by_parts part.rt 'if area.width > MAX_SIDE || area.height > MAX_SIDE {' 'if false {'
+mutant long-picture a_long_picture_is_a_source_and_drawn_in_by_parts picture.rt 'if !is_held(width, height) {' 'if !is_size(width, height) {'
+mutant mask-bytes a_mask_may_be_made_of_bytes mask.rt 'if data.len() != width' 'if data.len() > width'
+mutant mask-bytes-from a_mask_may_be_made_of_bytes mask.rt 'self.data.get(start.saturating_add(column)..' 'self.data.get(start..'
+mutant opacity opacity_and_masks_thin_a_paint paint.rt 'if share == 255 { pixel } else { pixel.scaled(share) }' 'pixel'
+mutant center a_paint_moves_with_its_path paint.rt 'x + real(0.5)' 'x'
+mutant upright a_picture_has_the_same_colors_drawn_as_sampled paint.rt 'if b == 0.0 && c == 0.0 {' 'if true {'
+mutant line-varies a_gradient_has_the_same_colors_drawn_as_asked_for paint.rt '(*across != 0.0, *down != 0.0)' '(*across != 0.0, false)'
+mutant line-slope a_gradient_has_the_same_colors_drawn_as_asked_for gradient.rt 'way(real(c), real(d))' 'way(real(d), real(c))'
+mutant draw-opacity a_picture_is_laid_over_another part.rt 'lay(cell, read(pixel), opacity);' 'lay(cell, read(pixel), 255);'
+mutant draw-mask a_picture_is_laid_over_another part.rt 'times(opacity, share)' 'opacity'
+mutant draw-skipped a_small_picture_is_laid_over_a_large_one_anywhere part.rt 'picture.row(area.x.abs_diff(x) as usize,' 'picture.row(0,'
+mutant draw-row a_small_picture_is_laid_over_a_large_one_anywhere part.rt 'row.abs_diff(y) as usize);' 'by);'
+mutant draw-edge a_part_draws_what_the_picture_does_and_nothing_else part.rt '.take(area.width);' ';'
+mutant fill-mask opacity_and_masks_thin_a_paint part.rt 'times(cover, shares.get(column).copied().unwrap_or(0))' 'cover'
+mutant mask-place a_part_draws_what_the_picture_does_and_nothing_else part.rt 'x.abs_diff(left) as usize)' '0)'
+mutant only-mask opacity_and_masks_thin_a_paint part.rt 'if mask.is_none() && paint.is_over()' 'if paint.is_over()'
+mutant only-over blends_follow_their_formulas part.rt 'if mask.is_none() && paint.is_over()' 'if mask.is_none()'
+mutant lay-moved a_mask_may_be_made_of_bytes part.rt 'shape.area(x, y)' 'shape.area(x, 0)'
+mutant error-first after_an_error_nothing_is_drawn part.rt '        let mut lines = Lines::new(area, self.most);' '        self.picture.clear(Pixel::transparent());
+        let mut lines = Lines::new(area, self.most);'
+mutant join-side lines_meet_by_their_joins stroke.rt 'in front of the first line.
+        let is_right = cross > zero;' 'in front of the first line.
+        let is_right = cross < zero;'
+mutant join-round lines_meet_by_their_joins stroke.rt '{ -PI } else { held(cross).atan2(held(dot)) }' '{ -PI } else { held(cross).atan2(held(-dot)) }'
+mutant join-last a_closed_line_has_joins_and_no_ends stroke.rt 'if strip.is_closed { self.corner(first, last, along, sink) }' 'if strip.is_closed { true }'
+mutant join-back-seen a_line_that_turns_back_ends_by_its_join stroke.rt 'if cross == zero && dot >= zero {
+            return true;' 'if cross == zero {
+            return true;'
+mutant stroke-room a_drawing_has_its_most_lines stroke.rt 'if !pen.follow(strip, sink) {
+            return Err(sink.refusal());
+        }' 'let _ = pen.follow(strip, sink);'
+mutant band-fold a_curve_has_the_stroke_of_its_lines stroke.rt '|| !(inner <= band.room && inner <= length)' ''
+mutant band-inside a_curve_has_the_stroke_of_its_lines stroke.rt 'inside.push(meeting);' 'inside.push(node.at);'
+mutant band-corner lines_meet_by_their_joins stroke.rt 'if !node.is_bend || !(dot' 'if !(dot'
+mutant band-lines a_map_of_curves_has_a_stroke stroke.rt 'if !node.is_bend || !(dot' 'if true || !(dot'
+mutant dash-count dashes_are_counted_over_all_subpaths dash.rt 'has_room(passed.count, passed.most)?;' 'has_room(passed.count / 2, passed.most)?;'
 
 [ ${#names[@]} -gt 0 ] || { echo "error: no defect has such a name" >&2; exit 1; }
 status=0

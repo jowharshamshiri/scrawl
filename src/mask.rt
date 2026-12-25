@@ -4,9 +4,9 @@
 //! Masks: how much of each pixel a shape covers, to clip by or to draw through.
 
 use crate::error::DrawError;
-use crate::fill::Lines;
+use crate::fill::{Area, Cover, Drawn};
 use crate::path::{Path, Rule};
-use crate::picture::is_size;
+use crate::picture::{is_held, is_size};
 use crate::pixel::times;
 use squiggle::Matrix;
 use std::vec::Vec;
@@ -27,19 +27,63 @@ impl Mask {
         if !is_size(width, height) {
             return Err(DrawError::Size);
         }
-        let mut lines = Lines::new(x, y, width, height);
-        lines.fill(path, matrix)?;
-        let mut coverage = lines.done()?;
+        Mask::measured(x, y, width, height, path, rule, matrix, u64::MAX).map(|(mask, _)| mask)
+    }
+
+    /// As `new`, and what it took. More than `work`, as `Drawn::work` counts it with all pixels of the rectangle, is `DrawError::TooMuch`, and
+    /// found before the pixels are looked at.
+    pub fn measured(
+        x: i32,
+        y: i32,
+        width: usize,
+        height: usize,
+        path: &Path,
+        rule: Rule,
+        matrix: &Matrix,
+        work: u64,
+    ) -> Result<(Mask, Drawn), DrawError> {
+        if !is_size(width, height) {
+            return Err(DrawError::Size);
+        }
+        let (mut cover, drawn) = Cover::of_path(path, matrix, Area { x, y, width, height }, work)?;
+        let drawn = drawn.over(width, height).with_pixels(true, work)?;
         let mut data: Vec<u8> = Vec::new();
         data.resize(width.saturating_mul(height), 0);
-        for row in coverage.top()..coverage.bottom() {
-            coverage.go(row, rule);
-            let start = row.saturating_mul(width).saturating_add(coverage.left());
-            for (cell, &cover) in data.get_mut(start..).unwrap_or(&mut []).iter_mut().zip(coverage.cover()) {
-                *cell = cover;
+        let (top, bottom) = cover.rows();
+        let left = cover.left();
+        for row in top..bottom {
+            let start = row.saturating_mul(width).saturating_add(left);
+            for (cell, &share) in data.get_mut(start..).unwrap_or(&mut []).iter_mut().zip(cover.row(row, rule)) {
+                *cell = share;
             }
         }
+        Ok((Mask { x, y, width, height, data }, drawn))
+    }
+
+    /// A mask of bytes that something else made, such as the letters of a font: one for each pixel, row by row from the top. They are taken as they
+    /// are, without a copy.
+    pub fn from_data(x: i32, y: i32, width: usize, height: usize, data: Vec<u8>) -> Result<Mask, DrawError> {
+        if !is_held(width, height) {
+            return Err(DrawError::Size);
+        }
+        if data.len() != width.saturating_mul(height) {
+            return Err(DrawError::Data);
+        }
         Ok(Mask { x, y, width, height, data })
+    }
+
+    /// Its rectangle, moved.
+    pub(crate) fn area(&self, x: i32, y: i32) -> Area {
+        Area { x: self.x.saturating_add(x), y: self.y.saturating_add(y), width: self.width, height: self.height }
+    }
+
+    /// The bytes of a row from a column on, both counted from its corner.
+    pub(crate) fn row(&self, row: usize, column: usize) -> &[u8] {
+        if column >= self.width {
+            return &[];
+        }
+        let start = row.saturating_mul(self.width);
+        self.data.get(start.saturating_add(column)..start.saturating_add(self.width)).unwrap_or(&[])
     }
 
     /// The mask where another covers too, as for a clip in a clip: the product of both. Beyond its rectangle the other covers nothing.

@@ -80,6 +80,22 @@ pub(crate) enum Sink<'s> {
 }
 
 impl Sink<'_> {
+    /// The most lines that it takes.
+    fn most(&self) -> u64 {
+        match self {
+            Sink::Lines(lines) => lines.most(),
+            Sink::Path(..) => u64::MAX,
+        }
+    }
+
+    /// Why it took no more.
+    fn refusal(&self) -> DrawError {
+        match self {
+            Sink::Lines(lines) => lines.has_room().err().unwrap_or(DrawError::TooLong),
+            Sink::Path(..) => DrawError::TooLong,
+        }
+    }
+
     /// Adds a polygon. It says whether there is room for more.
     fn polygon(&mut self, points: &[Point], matrix: &Matrix) -> bool {
         match self {
@@ -133,6 +149,28 @@ struct Pen<'p> {
     scale: f64,
 }
 
+/// The outline of lines that follow each other without a corner, between two of which the pen turns.
+#[derive(Drop)]
+struct Band {
+    /// The side that the outline goes along first, and the other, which it comes back by; each from the band's beginning.
+    ahead: Vec<Point>,
+    behind: Vec<Point>,
+    /// How much of the last line the inner side of the turn before it left.
+    room: Real,
+}
+
+impl Band {
+    fn begin(&mut self, from: Point, along: Way, length: Real) {
+        let side = turned(along);
+        self.ahead.clear();
+        self.behind.clear();
+        self.ahead.push(moved(from, back(side)));
+        self.behind.push(from);
+        self.behind.push(moved(from, side));
+        self.room = length;
+    }
+}
+
 /// Draws the stroke of a path into `sink`, to be filled by `Rule::NonZero`: its shapes all go around the same way, so what several cover is
 /// covered once.
 pub(crate) fn draw(path: &Path, stroke: &Stroke, matrix: &Matrix, sink: &mut Sink<'_>) -> Result<(), DrawError> {
@@ -140,14 +178,15 @@ pub(crate) fn draw(path: &Path, stroke: &Stroke, matrix: &Matrix, sink: &mut Sin
     if !(half > real(0.0)) {
         return Ok(());
     }
-    let mut strips = path.strips(matrix)?;
+    let most = sink.most();
+    let mut strips = path.strips(matrix, most)?;
     if let Some(pattern) = &stroke.pattern {
-        strips = pattern.cut(&strips)?;
+        strips = pattern.cut(&strips, most)?;
     }
     let pen = Pen { half, cap: stroke.cap, join: stroke.join, miter_limit: real(stroke.miter_limit), matrix, scale: stretch(matrix) };
     for strip in &strips {
         if !pen.follow(strip, sink) {
-            return Err(DrawError::TooLong);
+            return Err(sink.refusal());
         }
     }
     Ok(())
@@ -181,6 +220,7 @@ impl Pen<'_> {
         }
         let mut before: Option<(Node, Way)> = None;
         let mut begin: Option<Way> = None;
+        let mut band = Band { ahead: Vec::new(), behind: Vec::new(), room: real(0.0) };
         for &to in &nodes {
             let Some((node, last)) = before else {
                 before = Some((to, (real(0.0), real(0.0))));
@@ -193,23 +233,62 @@ impl Pen<'_> {
             let has_room = match begin {
                 None => {
                     begin = Some(along);
+                    band.begin(from, along, length);
                     strip.is_closed || self.end(from, back(along), sink)
                 }
-                Some(_) => self.corner(node, last, along, sink),
+                Some(_) if self.bend(node, last, along, length, &mut band) => true,
+                Some(_) => {
+                    let has_room = self.close(&mut band, from, last, sink) && self.corner(node, last, along, sink);
+                    band.begin(from, along, length);
+                    has_room
+                }
             };
-            let side = turned(along);
-            // It passes through both ends, so that it meets the shapes there point for point, and no seam opens between them.
-            let shape = [moved(from, side), moved(end, side), end, moved(end, back(side)), moved(from, back(side)), from];
-            if !has_room || !self.shape(&shape, sink) {
+            if !has_room {
                 return false;
             }
             before = Some((to, along));
         }
-        match (before, begin) {
-            (Some((_, last)), Some(along)) if strip.is_closed => self.corner(first, last, along, sink),
-            (Some((to, last)), _) => self.end(to.at, last, sink),
-            _ => true,
+        let (Some((to, last)), Some(along)) = (before, begin) else { return true };
+        self.close(&mut band, to.at, last, sink) && if strip.is_closed { self.corner(first, last, along, sink) } else { self.end(to.at, last, sink) }
+    }
+
+    /// Goes on with a band around a turn, if it is inside of a curve, or none, and so gentle that the band's inner side does not fold: then its outline is
+    /// that of the lines and the pen's turn between them.
+    fn bend(&self, node: Node, last: Way, next: Way, length: Real, band: &mut Band) -> bool {
+        let (cross, dot) = (last.0 * next.1 - last.1 * next.0, last.0 * next.0 + last.1 * next.1);
+        let zero = real(0.0);
+        if cross == zero && dot >= zero {
+            band.room = length;
+            return true;
         }
+        let square = self.half * self.half;
+        // Where the inner sides meet: so far from the turn along both lines.
+        let inner = self.half * cross.abs() / (square + dot);
+        if !node.is_bend || !(dot > zero) || !(inner <= band.room && inner <= length) {
+            return false;
+        }
+        band.room = length - inner;
+        let is_right = cross > zero;
+        let (from, to) = if is_right { (back(turned(last)), back(turned(next))) } else { (turned(last), turned(next)) };
+        let share = square / (square + dot);
+        let meeting = moved(node.at, (-(from.0 + to.0) * share, -(from.1 + to.1) * share));
+        let (outside, inside) = if is_right { (&mut band.ahead, &mut band.behind) } else { (&mut band.behind, &mut band.ahead) };
+        inside.push(meeting);
+        outside.push(moved(node.at, from));
+        self.round(node.at, from, held(cross).atan2(held(dot)), outside);
+        outside.push(moved(node.at, to));
+        true
+    }
+
+    /// Adds a band that ends at a point, where its last line arrives along `along`. It passes through both ends of its lines, so that it meets the
+    /// shapes there point for point, and no seam opens between them.
+    fn close(&self, band: &mut Band, end: Point, along: Way, sink: &mut Sink<'_>) -> bool {
+        let side = turned(along);
+        band.ahead.push(moved(end, back(side)));
+        band.ahead.push(end);
+        band.ahead.push(moved(end, side));
+        band.ahead.extend(band.behind.iter().rev().copied());
+        sink.polygon(&band.ahead, self.matrix)
     }
 
     /// Adds a polygon, turned around if it goes around the other way.

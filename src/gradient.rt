@@ -144,6 +144,20 @@ impl Gradient {
         }
     }
 
+    /// For a linear gradient, how its places go in a picture from which `back` leads to where it is drawn: a step across, a step down, and the place at
+    /// 0, 0.
+    pub(crate) fn slope(&self, back: &Matrix) -> Option<[f64; 3]> {
+        let (Shape::Linear(from, along), Some(own)) = (self.shape, self.back) else { return None };
+        let (dx, dy) = (real(along.x()), real(along.y()));
+        let square = dx * dx + dy * dy;
+        if !(square > real(0.0)) {
+            return None;
+        }
+        let [a, b, c, d, e, f] = back.then(&own).parts();
+        let way = |x: Real, y: Real| held((x * dx + y * dy) / square);
+        Some([way(real(a), real(b)), way(real(c), real(d)), way(real(e) - real(from.x()), real(f) - real(from.y()))])
+    }
+
     /// How far along the gradient a point is. A gradient without a length or a radius has no places.
     fn place(&self, p: Point) -> Option<f64> {
         Some(match self.shape {
@@ -176,7 +190,7 @@ impl Gradient {
         })
     }
 
-    fn color_at(&self, place: f64) -> Pixel {
+    pub(crate) fn color_at(&self, place: f64) -> Pixel {
         let (Some(first), Some(last)) = (self.stops.first(), self.stops.last()) else { return Pixel::transparent() };
         let place = within(place, first.at, last.at, self.spread);
         if place < first.at {
@@ -195,7 +209,7 @@ impl Gradient {
         if to.is_plain && self.space == Space::Srgb && self.hue == Hue::Shorter {
             // Straight between two colors, for which a mix of the bytes is enough.
             let weight: i64 = held((part * real(4294967296.0)).floor()).cast();
-            return to.first.towards(to.last, weight, 4294967296);
+            return to.first.towards(to.last, weight);
         }
         Pixel::of(to.mix.at(held(part)))
     }

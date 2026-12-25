@@ -1,0 +1,259 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Drawing in a rectangle of a picture, and all that changes pixels by what covers them.
+
+use crate::error::DrawError;
+use crate::fill::{Area, Cover, Drawn, Lines};
+use crate::mask::{Mask, moved};
+use crate::paint::{Colors, Paint};
+use crate::path::{Path, Rule};
+use crate::picture::{Between, MAX_SIDE, Picture, read, write};
+use crate::pixel::{Pixel, times};
+use crate::real::inverse;
+use crate::stroke::{self, Sink, Stroke};
+use squiggle::Matrix;
+use std::vec::Vec;
+
+/// A rectangle of a picture, to draw in as in the picture itself, whose places it keeps. It is what clips along the axes: what is outside of it is
+/// neither changed nor looked at, and takes no time.
+#[derive(Drop)]
+pub struct Part<'a> {
+    picture: &'a mut Picture,
+    area: Area,
+    most: u64,
+}
+
+impl<'a> Part<'a> {
+    /// `area` is inside of the picture.
+    pub(crate) fn new(picture: &'a mut Picture, area: Area) -> Part<'a> {
+        Part { picture, area, most: u64::MAX }
+    }
+
+    /// The most that a call of `fill` or `stroke` may take, as `Drawn::work` counts it. One that would take more is `DrawError::TooMuch`: that is found
+    /// before anything is drawn, and has itself taken no more than going through the path once and making three times that many lines.
+    pub fn with_max_work(self, work: u64) -> Part<'a> {
+        Part { most: work, ..self }
+    }
+
+    /// As `Picture::fill`.
+    pub fn fill(&mut self, path: &Path, rule: Rule, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<Drawn, DrawError> {
+        let area = self.shown(mask);
+        if area.is_empty() {
+            return Ok(Drawn::nothing());
+        }
+        let (cover, drawn) = Cover::of_path(path, matrix, area, self.most)?;
+        self.cover(area, cover, drawn, rule, paint, matrix, mask)
+    }
+
+    /// As `Picture::stroke`.
+    pub fn stroke(&mut self, path: &Path, stroke: &Stroke, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<Drawn, DrawError> {
+        let area = self.shown(mask);
+        if area.is_empty() {
+            return Ok(Drawn::nothing());
+        }
+        if area.width > MAX_SIDE || area.height > MAX_SIDE {
+            return Err(DrawError::Size);
+        }
+        let mut lines = Lines::new(area, self.most);
+        stroke::draw(path, stroke, matrix, &mut Sink::Lines(&mut lines))?;
+        let (cover, drawn) = Cover::of_lines(lines, area)?;
+        self.cover(area, cover, drawn, Rule::NonZero, paint, matrix, mask)
+    }
+
+    /// As `Picture::draw`.
+    pub fn draw(&mut self, picture: &Picture, x: i32, y: i32, opacity: u8, mask: Option<&Mask>) {
+        let area = self.shown(mask).within(Area { x, y, width: picture.width(), height: picture.height() });
+        let rows = self.picture.rows_mut(area.x.unsigned_abs() as usize, area.y.unsigned_abs() as usize);
+        for (by, cells) in rows.take(area.height).enumerate() {
+            let row = moved(area.y, by);
+            let from = picture.row(area.x.abs_diff(x) as usize, row.abs_diff(y) as usize);
+            let shares = shares(mask, area.x, row);
+            let pairs = cells.chunks_exact_mut(4).zip(from.chunks_exact(4)).take(area.width);
+            match shares {
+                None if opacity == 255 => {
+                    for (cell, pixel) in pairs {
+                        lay(cell, read(pixel), 255);
+                    }
+                }
+                None => {
+                    for (cell, pixel) in pairs {
+                        lay(cell, read(pixel), opacity);
+                    }
+                }
+                Some(shares) => {
+                    for ((cell, pixel), &share) in pairs.zip(shares) {
+                        lay(cell, read(pixel), times(opacity, share));
+                    }
+                }
+            }
+        }
+    }
+
+    /// As `Picture::lay`.
+    pub fn lay(&mut self, shape: &Mask, x: i32, y: i32, paint: &Paint<'_>, mask: Option<&Mask>) {
+        let place = shape.area(x, y);
+        let area = self.shown(mask).within(place);
+        let mut brush = Brush::new(paint, &Some(Matrix::identity()), mask, area.x);
+        let rows = self.picture.rows_mut(area.x.unsigned_abs() as usize, area.y.unsigned_abs() as usize);
+        for (by, cells) in rows.take(area.height).enumerate() {
+            let row = moved(area.y, by);
+            let shares = shape.row(row.abs_diff(place.y) as usize, area.x.abs_diff(place.x) as usize);
+            brush.row(cells, row, shares.get(..area.width).unwrap_or(shares));
+        }
+    }
+
+    /// The pixels that may be seen through a mask.
+    fn shown(&self, mask: Option<&Mask>) -> Area {
+        match mask {
+            Some(mask) => self.area.within(mask.area(0, 0)),
+            None => self.area,
+        }
+    }
+
+    fn cover(
+        &mut self,
+        area: Area,
+        cover: Cover,
+        drawn: Drawn,
+        rule: Rule,
+        paint: &Paint<'_>,
+        matrix: &Matrix,
+        mask: Option<&Mask>,
+    ) -> Result<Drawn, DrawError> {
+        let mut cover = cover;
+        let back = if paint.only().is_some() { None } else { inverse(matrix) };
+        let left = moved(area.x, cover.left());
+        let mut brush = Brush::new(paint, &back, mask, left);
+        let drawn = drawn.with_pixels(brush.is_even(), self.most)?;
+        let (top, bottom) = cover.rows();
+        let rows = self.picture.rows_mut(left.unsigned_abs() as usize, moved(area.y, top).unsigned_abs() as usize);
+        for (by, cells) in (top..bottom).zip(rows) {
+            brush.row(cells, moved(area.y, by), cover.row(by, rule));
+        }
+        Ok(drawn)
+    }
+}
+
+/// What a mask shows of a row from a column on.
+fn shares<'m>(mask: Option<&'m Mask>, x: i32, y: i32) -> Option<&'m [u8]> {
+    let mask = mask?;
+    let (left, top) = mask.place();
+    Some(mask.row(y.abs_diff(top) as usize, x.abs_diff(left) as usize))
+}
+
+/// Lays a color over a pixel, at `share` / 255 of its strength.
+fn lay(cell: &mut [u8], pixel: Pixel, share: u8) {
+    if share == 0 || pixel.alpha() == 0 {
+        return;
+    }
+    let laid = if share == 255 { pixel } else { pixel.scaled(share) };
+    write(cell, if laid.alpha() == 255 { laid } else { laid.over(read(cell)) });
+}
+
+/// A paint, as rows of pixels take it that all begin in the same column.
+#[derive(Drop)]
+struct Brush<'b> {
+    paint: &'b Paint<'b>,
+    colors: Colors<'b>,
+    /// The color, if there is only one and it is laid over what is there, through no mask.
+    only: Option<Pixel>,
+    mask: Option<&'b Mask>,
+    left: i32,
+    /// Whether the color changes from column to column, and from row to row.
+    is_across: bool,
+    is_down: bool,
+    /// What is the same for a column in every row, once a row was drawn: its color, or where it is between those of a picture.
+    pixels: Vec<Pixel>,
+    places: Vec<Between>,
+}
+
+impl<'b> Brush<'b> {
+    fn new(paint: &'b Paint<'b>, back: &Option<Matrix>, mask: Option<&'b Mask>, left: i32) -> Brush<'b> {
+        let colors = paint.colors(back);
+        let (is_across, is_down) = colors.varies();
+        let only = if mask.is_none() && paint.is_over() { paint.only() } else { None };
+        Brush { paint, colors, only, mask, left, is_across, is_down, pixels: Vec::new(), places: Vec::new() }
+    }
+
+    /// Whether the color of a pixel is known from its row or its column.
+    fn is_even(&self) -> bool {
+        !(self.is_across && self.is_down)
+    }
+
+    /// Draws a row, of whose pixels `cover` says how much is covered. `cells` begin where `cover` does.
+    fn row(&mut self, cells: &mut [u8], row: i32, cover: &[u8]) {
+        // Most of what is drawn is this: letters, lines and boxes.
+        if let Some(pixel) = self.only {
+            for (cell, &share) in cells.chunks_exact_mut(4).zip(cover) {
+                lay(cell, pixel, share);
+            }
+            return;
+        }
+        let y = row.unsigned_abs();
+        let left = self.left;
+        let x = |column: usize| moved(left, column).unsigned_abs();
+        let down = self.colors.row(y);
+        if self.is_across && !self.is_down {
+            for column in self.pixels.len()..cover.len() {
+                self.pixels.push(self.colors.at(x(column), y));
+            }
+        } else if down.is_some() {
+            for column in self.places.len()..cover.len() {
+                if let Some(place) = self.colors.column(x(column)) {
+                    self.places.push(place);
+                }
+            }
+        }
+        let ink = if !self.is_across {
+            Ink::One(self.colors.at(left.unsigned_abs(), y))
+        } else if !self.is_down {
+            Ink::Columns(&self.pixels)
+        } else if let Some(down) = down {
+            Ink::Places(&self.colors, &self.places, down)
+        } else {
+            Ink::Each(&self.colors, left, y)
+        };
+        let shares = shares(self.mask, left, row);
+        let is_over = self.paint.is_over();
+        for (column, (cell, &cover)) in cells.chunks_exact_mut(4).zip(cover).enumerate() {
+            let share = match shares {
+                Some(shares) if cover != 0 => times(cover, shares.get(column).copied().unwrap_or(0)),
+                _ => cover,
+            };
+            if share == 0 {
+                continue;
+            }
+            if is_over {
+                lay(cell, ink.at(column), share);
+            } else {
+                write(cell, self.paint.onto(ink.at(column), share, read(cell)));
+            }
+        }
+    }
+}
+
+/// The colors of a row.
+#[derive(Clone, Copy)]
+enum Ink<'i> {
+    One(Pixel),
+    Columns(&'i [Pixel]),
+    /// Those of an upright picture: where its columns are, and the row.
+    Places(&'i Colors<'i>, &'i [Between], Between),
+    /// Those from a column on, each worked out for itself.
+    Each(&'i Colors<'i>, i32, u32),
+}
+
+impl Ink<'_> {
+    fn at(&self, column: usize) -> Pixel {
+        match self {
+            Ink::One(pixel) => *pixel,
+            Ink::Columns(pixels) => pixels.get(column).copied().unwrap_or(Pixel::transparent()),
+            Ink::Places(colors, places, down) => match places.get(column) {
+                Some(&across) => colors.mix(across, *down),
+                None => Pixel::transparent(),
+            },
+            Ink::Each(colors, left, y) => colors.at(moved(*left, column).unsigned_abs(), *y),
+        }
+    }
+}

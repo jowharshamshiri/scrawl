@@ -4,7 +4,7 @@
 //! What a drawing puts on each pixel, and how.
 
 use crate::gradient::{Gradient, Spread};
-use crate::picture::Picture;
+use crate::picture::{Between, Picture};
 use crate::pixel::{Pixel, times};
 use crate::real::{Real, held, inverse, real};
 use core::num::casts::FloatCast;
@@ -71,20 +71,41 @@ impl<'a> Paint<'a> {
         Paint { blend, ..self }
     }
 
-    /// The color for the pixel `x`, `y`, where `back` leads from the picture to the path.
-    pub(crate) fn at(&self, x: u32, y: u32, back: &Option<Matrix>) -> Pixel {
-        let pixel = match self.source {
-            Source::Pixel(pixel) => pixel,
-            Source::Gradient(gradient) => match back {
-                Some(back) => gradient.at(back.apply(center(x, y))),
-                None => return Pixel::transparent(),
+    /// The one color of the paint, if it has no more.
+    pub(crate) fn only(&self) -> Option<Pixel> {
+        match self.source {
+            Source::Pixel(pixel) => Some(thinned(pixel, self.opacity)),
+            Source::Gradient(_) | Source::Picture(..) => None,
+        }
+    }
+
+    pub(crate) fn is_over(&self) -> bool {
+        self.blend == Blend::Over
+    }
+
+    /// The paint's colors in a picture from which `back` leads to where it is drawn.
+    pub(crate) fn colors(&self, back: &Option<Matrix>) -> Colors<'a> {
+        if let Some(pixel) = self.only() {
+            return Colors::One(pixel);
+        }
+        let Some(back) = back else { return Colors::One(Pixel::transparent()) };
+        match self.source {
+            Source::Pixel(pixel) => Colors::One(thinned(pixel, self.opacity)),
+            Source::Gradient(gradient) => match gradient.slope(back) {
+                Some(slope) => Colors::Line(gradient, slope, self.opacity),
+                None => Colors::Gradient(gradient, *back, self.opacity),
             },
-            Source::Picture(picture, ref way, spread) => match (back, way) {
-                (Some(back), Some(way)) => picture.sample(way.apply(back.apply(center(x, y))), spread),
-                _ => return Pixel::transparent(),
-            },
-        };
-        if self.opacity == 255 { pixel } else { pixel.scaled(self.opacity) }
+            Source::Picture(_, None, _) => Colors::One(Pixel::transparent()),
+            Source::Picture(picture, Some(way), spread) => {
+                let way = back.then(&way);
+                let [a, b, c, d, e, f] = way.parts();
+                if b == 0.0 && c == 0.0 {
+                    Colors::Upright(picture, spread, [a, e, d, f], self.opacity)
+                } else {
+                    Colors::Picture(picture, way, spread, self.opacity)
+                }
+            }
+        }
     }
 
     /// What becomes of `under` where the paint has the color `pixel` and covers `cover` / 255.
@@ -100,7 +121,82 @@ impl<'a> Paint<'a> {
     }
 }
 
+/// The colors of a paint, by the pixels of the picture that it is drawn in. The last number is how much of them, from 0 to 255.
+#[derive(Clone, Copy)]
+pub(crate) enum Colors<'a> {
+    One(Pixel),
+    /// A linear gradient, and its places: a step across, a step down, and the place at 0, 0.
+    Line(&'a Gradient, [f64; 3], u8),
+    Gradient(&'a Gradient, Matrix, u8),
+    /// A picture that is not turned: a step of its columns and their beginning, and those of its rows.
+    Upright(&'a Picture, Spread, [f64; 4], u8),
+    Picture(&'a Picture, Matrix, Spread, u8),
+}
+
+impl Colors<'_> {
+    /// Whether the color changes from column to column, and from row to row.
+    pub(crate) fn varies(&self) -> (bool, bool) {
+        match self {
+            Colors::One(_) => (false, false),
+            Colors::Line(_, [across, down, _], _) => (*across != 0.0, *down != 0.0),
+            _ => (true, true),
+        }
+    }
+
+    /// Where a column is between those of an upright picture.
+    pub(crate) fn column(&self, x: u32) -> Option<Between> {
+        match self {
+            Colors::Upright(picture, spread, [step, begin, _, _], _) => Some(Between::new(on_line(*step, x, *begin), picture.width(), *spread)),
+            _ => None,
+        }
+    }
+
+    /// Where a row is between those of an upright picture.
+    pub(crate) fn row(&self, y: u32) -> Option<Between> {
+        match self {
+            Colors::Upright(picture, spread, [_, _, step, begin], _) => Some(Between::new(on_line(*step, y, *begin), picture.height(), *spread)),
+            _ => None,
+        }
+    }
+
+    /// The color where a column and a row of an upright picture meet.
+    pub(crate) fn mix(&self, column: Between, row: Between) -> Pixel {
+        match self {
+            Colors::Upright(picture, _, _, share) => thinned(picture.mix(column, row), *share),
+            _ => Pixel::transparent(),
+        }
+    }
+
+    pub(crate) fn at(&self, x: u32, y: u32) -> Pixel {
+        match self {
+            Colors::One(pixel) => *pixel,
+            Colors::Line(gradient, [across, down, begin], share) => {
+                thinned(gradient.color_at(held(middle(x) * real(*across) + middle(y) * real(*down) + real(*begin))), *share)
+            }
+            Colors::Gradient(gradient, back, share) => thinned(gradient.at(back.apply(center(x, y))), *share),
+            Colors::Upright(..) => match (self.column(x), self.row(y)) {
+                (Some(column), Some(row)) => self.mix(column, row),
+                _ => Pixel::transparent(),
+            },
+            Colors::Picture(picture, way, spread, share) => thinned(picture.sample(way.apply(center(x, y)), *spread), *share),
+        }
+    }
+}
+
+fn thinned(pixel: Pixel, share: u8) -> Pixel {
+    if share == 255 { pixel } else { pixel.scaled(share) }
+}
+
+/// The middle of a pixel.
+fn middle(x: u32) -> Real {
+    let x: Real = x.cast();
+    x + real(0.5)
+}
+
+fn on_line(step: f64, x: u32, begin: f64) -> f64 {
+    held(middle(x) * real(step) + real(begin))
+}
+
 fn center(x: u32, y: u32) -> Point {
-    let (x, y): (Real, Real) = (x.cast(), y.cast());
-    Point::new(held(x + real(0.5)), held(y + real(0.5)))
+    Point::new(held(middle(x)), held(middle(y)))
 }

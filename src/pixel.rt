@@ -69,12 +69,12 @@ impl Pixel {
         }
     }
 
-    /// `weight` / `whole` of the way to another color, each channel rounded.
-    pub(crate) fn towards(self, other: Pixel, weight: i64, whole: i64) -> Pixel {
+    /// `weight` / 2^32 of the way to another color, each channel rounded.
+    pub(crate) fn towards(self, other: Pixel, weight: i64) -> Pixel {
         let way = |x: u8, y: u8| -> u8 {
             let (x, y) = (x as i64, y as i64);
-            let sum = x.saturating_mul(whole).saturating_add(y.saturating_sub(x).saturating_mul(weight)).saturating_add(whole / 2);
-            byte(sum.checked_div(whole).unwrap_or(0))
+            let sum = x.saturating_mul(4294967296).saturating_add(y.saturating_sub(x).saturating_mul(weight)).saturating_add(2147483648);
+            byte(sum >> 32)
         };
         Pixel { r: way(self.r, other.r), g: way(self.g, other.g), b: way(self.b, other.b), a: way(self.a, other.a) }
     }

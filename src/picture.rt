@@ -4,19 +4,21 @@
 //! Pictures, and all that writes to their pixels.
 
 use crate::error::DrawError;
-use crate::fill::{Coverage, Lines};
+use crate::fill::{Area, Drawn};
 use crate::gradient::Spread;
-use crate::mask::{Mask, moved};
+use crate::mask::Mask;
 use crate::paint::Paint;
+use crate::part::Part;
 use crate::path::{Path, Rule};
-use crate::pixel::{Pixel, times};
-use crate::real::{Real, held, inverse, real};
-use crate::stroke::{self, Sink, Stroke};
+use crate::pixel::Pixel;
+use crate::real::{held, real};
+use crate::stroke::Stroke;
 use core::num::casts::FloatCast;
 use squiggle::{Matrix, Point};
+use std::slice::ChunksMut;
 use std::vec::Vec;
 
-/// The most pixels that a picture or a mask may be wide or high.
+/// The most pixels that a picture or a mask that is drawn may be wide or high.
 pub const MAX_SIDE: usize = 16_384;
 
 /// The most pixels that one may have: 256 MiB of a picture.
@@ -31,7 +33,12 @@ pub struct Picture {
 }
 
 pub(crate) fn is_size(width: usize, height: usize) -> bool {
-    width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE && width.saturating_mul(height) <= MAX_PIXELS
+    width <= MAX_SIDE && height <= MAX_SIDE && is_held(width, height)
+}
+
+/// Whether bytes that come from elsewhere may have this size: they may be longer than what is drawn.
+pub(crate) fn is_held(width: usize, height: usize) -> bool {
+    width > 0 && height > 0 && width.saturating_mul(height) <= MAX_PIXELS
 }
 
 impl Picture {
@@ -47,8 +54,9 @@ impl Picture {
 
     /// A picture of bytes as `data` gives them. It is an error if there are not four for each pixel, or if a color is above its alpha:
     /// such bytes are not multiplied by it yet, which `Pixel::new` does.
+    /// Its sides may be longer than `MAX_SIDE`: it serves as a paint or to be drawn, but a path is drawn in it only through a `part` that is not.
     pub fn from_data(width: usize, height: usize, data: Vec<u8>) -> Result<Picture, DrawError> {
-        if !is_size(width, height) {
+        if !is_held(width, height) {
             return Err(DrawError::Size);
         }
         if data.len() != width.saturating_mul(height).saturating_mul(4) {
@@ -114,106 +122,103 @@ impl Picture {
     /// The color at a point between the centers of pixels, which lie at halves: a mix of the four around it, to 1/256 of a pixel. At a center
     /// it is that pixel.
     pub fn sample(&self, point: Point, spread: Spread) -> Pixel {
-        let (x, x_part) = parted(point.x());
-        let (y, y_part) = parted(point.y());
-        let (left, right) = (brought(x, self.width, spread), brought(x.saturating_add(1), self.width, spread));
-        let (top, bottom) = (brought(y, self.height, spread), brought(y.saturating_add(1), self.height, spread));
+        self.mix(Between::new(point.x(), self.width, spread), Between::new(point.y(), self.height, spread))
+    }
+
+    /// The color between two columns and two rows.
+    pub(crate) fn mix(&self, across: Between, down: Between) -> Pixel {
         let row = |y: usize| {
-            let first = self.pixel(left, y);
-            if x_part == 0 { first } else { first.towards(self.pixel(right, y), x_part, 256) }
+            let first = self.pixel(across.first, y);
+            if across.part == 0 { first } else { first.towards(self.pixel(across.second, y), across.part) }
         };
-        let first = row(top);
-        if y_part == 0 { first } else { first.towards(row(bottom), y_part, 256) }
+        let first = row(down.first);
+        if down.part == 0 { first } else { first.towards(row(down.second), down.part) }
     }
 
     /// Fills a path, brought to the picture by `matrix`, which also moves the paint. Only what `mask` covers is drawn. After an error nothing is.
-    pub fn fill(&mut self, path: &Path, rule: Rule, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<(), DrawError> {
-        let mut lines = Lines::new(0, 0, self.width, self.height);
-        lines.fill(path, matrix)?;
-        let coverage = lines.done()?;
-        self.cover(coverage, rule, paint, matrix, mask);
-        Ok(())
+    pub fn fill(&mut self, path: &Path, rule: Rule, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<Drawn, DrawError> {
+        self.whole().fill(path, rule, paint, matrix, mask)
     }
 
     /// Draws along a path with a pen, which goes through `matrix` with the path: where it stretches one way, lines across are wider.
-    pub fn stroke(&mut self, path: &Path, stroke: &Stroke, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<(), DrawError> {
-        let mut lines = Lines::new(0, 0, self.width, self.height);
-        stroke::draw(path, stroke, matrix, &mut Sink::Lines(&mut lines))?;
-        let coverage = lines.done()?;
-        self.cover(coverage, Rule::NonZero, paint, matrix, mask);
-        Ok(())
+    pub fn stroke(&mut self, path: &Path, stroke: &Stroke, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<Drawn, DrawError> {
+        self.whole().stroke(path, stroke, paint, matrix, mask)
     }
 
     /// Lays another picture over this one, its left top corner at `x`, `y`, at `opacity` / 255.
     pub fn draw(&mut self, picture: &Picture, x: i32, y: i32, opacity: u8, mask: Option<&Mask>) {
-        // Of the other picture only what lies on this one is looked at.
-        let (left, top) = (x.max(0).unsigned_abs() as usize, y.max(0).unsigned_abs() as usize);
-        let (skipped_x, skipped_y) = (x.min(0).unsigned_abs() as usize, y.min(0).unsigned_abs() as usize);
-        for from_y in skipped_y..picture.height {
-            let row = top.saturating_add(from_y.saturating_sub(skipped_y));
-            let Some(start) = self.place(left, row) else { break };
-            let end = start.saturating_add(self.width.saturating_sub(left).saturating_mul(4));
-            let (mut column, mut from_x) = (left, skipped_x);
-            for cell in self.data.get_mut(start..end).unwrap_or(&mut []).chunks_exact_mut(4) {
-                if from_x >= picture.width {
-                    break;
-                }
-                let pixel = picture.pixel(from_x, from_y);
-                let share = match mask {
-                    Some(mask) => times(opacity, mask.get(moved(0, column), moved(0, row))),
-                    None => opacity,
-                };
-                if pixel.alpha() != 0 && share != 0 {
-                    write(cell, pixel.scaled(share).over(read(cell)));
-                }
-                column = column.saturating_add(1);
-                from_x = from_x.saturating_add(1);
-            }
-        }
+        self.whole().draw(picture, x, y, opacity, mask);
     }
 
-    fn cover(&mut self, mut coverage: Coverage, rule: Rule, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) {
-        let back = inverse(matrix);
-        for row in coverage.top()..coverage.bottom() {
-            coverage.go(row, rule);
-            let Some(start) = self.place(coverage.left(), row) else { continue };
-            let cells = self.data.get_mut(start..).unwrap_or(&mut []);
-            let mut column = coverage.left();
-            for (cell, &cover) in cells.chunks_exact_mut(4).zip(coverage.cover()) {
-                let (x, y) = (moved(0, column), moved(0, row));
-                column = column.saturating_add(1);
-                let cover = match mask {
-                    Some(mask) if cover != 0 => times(cover, mask.get(x, y)),
-                    _ => cover,
-                };
-                if cover != 0 {
-                    let pixel = paint.at(x.unsigned_abs(), y.unsigned_abs(), &back);
-                    write(cell, paint.onto(pixel, cover, read(cell)));
-                }
-            }
-        }
+    /// Draws a paint through a shape, moved by `x`, `y`, such as a letter. The paint is where it is in the picture, and does not move with it.
+    pub fn lay(&mut self, shape: &Mask, x: i32, y: i32, paint: &Paint<'_>, mask: Option<&Mask>) {
+        self.whole().lay(shape, x, y, paint, mask);
+    }
+
+    /// A rectangle of the picture to draw in. Nothing outside of it is changed or looked at. Places are still counted from the picture's corner. The
+    /// rectangle may reach beyond the picture.
+    pub fn part(&mut self, x: i32, y: i32, width: usize, height: usize) -> Part<'_> {
+        let area = self.area().within(Area { x, y, width, height });
+        Part::new(self, area)
+    }
+
+    fn whole(&mut self) -> Part<'_> {
+        let area = self.area();
+        Part::new(self, area)
+    }
+
+    fn area(&self) -> Area {
+        Area { x: 0, y: 0, width: self.width, height: self.height }
+    }
+
+    /// The bytes of a row from a column on.
+    pub(crate) fn row(&self, x: usize, y: usize) -> &[u8] {
+        let Some(start) = self.place(x, y) else { return &[] };
+        self.data.get(start..start.saturating_add(self.width.saturating_sub(x).saturating_mul(4))).unwrap_or(&[])
+    }
+
+    /// The bytes of the rows from `y` on, each from the column `x` on. Each goes on into the next row, up to that column.
+    pub(crate) fn rows_mut(&mut self, x: usize, y: usize) -> ChunksMut<'_, u8> {
+        let row = self.width.max(1).saturating_mul(4);
+        let start = self.place(x, y).unwrap_or(self.data.len());
+        self.data.get_mut(start..).unwrap_or(&mut []).chunks_mut(row)
     }
 }
 
-fn read(cell: &[u8]) -> Pixel {
+/// The two columns or rows whose centers a place is between, and how far it is on the way, in parts of 2^32.
+#[derive(Clone, Copy)]
+pub(crate) struct Between {
+    first: usize,
+    second: usize,
+    part: i64,
+}
+
+impl Between {
+    pub(crate) fn new(place: f64, count: usize, spread: Spread) -> Between {
+        let (at, part) = parted(place);
+        Between { first: brought(at, count, spread), second: brought(at.saturating_add(1), count, spread), part }
+    }
+}
+
+pub(crate) fn read(cell: &[u8]) -> Pixel {
     match *cell {
         [r, g, b, a] => Pixel::premultiplied(r, g, b, a),
         _ => Pixel::transparent(),
     }
 }
 
-fn write(cell: &mut [u8], pixel: Pixel) {
+pub(crate) fn write(cell: &mut [u8], pixel: Pixel) {
     if let [r, g, b, a] = cell {
         [*r, *g, *b, *a] = pixel.channels();
     }
 }
 
-/// The pixel whose center is at or before a place, and how many 256ths of a pixel the place is beyond it. The hair that is added takes back
+/// The pixel whose center is at or before a place, and how far the place is beyond it: whole 256ths of a pixel, in parts of 2^32. The hair that is added takes back
 /// the rounding of a place that should be at a 256th.
 fn parted(place: f64) -> (i64, i64) {
     let steps: i64 = held((real(place) * real(256.0) + real(0.00000095367431640625)).floor()).cast();
     let steps = steps.saturating_sub(128);
-    (steps.div_euclid(256), steps.rem_euclid(256))
+    (steps.div_euclid(256), steps.rem_euclid(256).saturating_mul(16_777_216))
 }
 
 /// The column or row of `count` that stands for one beyond them.
