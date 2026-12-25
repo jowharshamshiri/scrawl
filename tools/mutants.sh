@@ -99,7 +99,7 @@ mutant crossings what_shapes_share_is_covered_once fill.rt 'self.cuts.push(meeti
 mutant meeting what_shapes_share_is_covered_once fill.rt '    from.saturating_add(part)
 ' '    from.saturating_add(part / 2)
 '
-mutant budget no_row_takes_more_steps_than_its_lines_allow fill.rt 'let most = self.group.len().saturating_mul(HEIGHTS);' 'let most = self.group.len().saturating_mul(HEIGHTS * 100);'
+mutant budget no_row_takes_more_steps_than_its_lines_allow fill.rt 'let most = self.group.len().saturating_mul(HEIGHTS);' 'let most = self.group.len().saturating_mul(HEIGHTS * 4);'
 mutant budget-slabs no_row_takes_more_steps_than_its_lines_allow fill.rt 'if taken.saturating_add(sides) > most {' 'if false {'
 mutant heights-place a_crowded_row_is_near_its_areas fill.rt '.saturating_add(FINE / 128);' ';'
 mutant heights-only a_pixel_is_covered_by_its_area fill.rt 'if self.find_cuts(top, bottom) {' 'if false {'
@@ -155,7 +155,7 @@ mutant dash-anew each_subpath_begins_its_dashes_anew dash.rt 'let mut place = st
             let Some' 'let mut place = self.after(start.index);
             let Some'
 mutant dash-dot a_dash_of_no_length_is_a_dot dash.rt 'let is_dot = length == 0.0 && skip == real(0.0) && index % 2 == 0;' 'let is_dot = false;'
-mutant dash-whole a_dash_goes_on_over_the_beginning_of_a_closed_line dash.rt 'None => out.push(strip.clone()),' 'None => out.push(Strip { points: piece, is_closed: false }),'
+mutant dash-whole a_dash_goes_on_over_the_beginning_of_a_closed_line dash.rt 'None => out.push(strip.clone()),' 'None => out.push(Strip { nodes: piece, is_closed: false }),'
 mutant dash-place dashes_are_measured_along_curves dash.rt 'real(place.left) - rest)' 'real(place.left) - rest * real(0.98))'
 mutant spread-repeat a_gradient_goes_along_its_line gradient.rt 'if rest < real(0.0) { rest + period } else { rest }' 'rest'
 mutant spread-reflect a_gradient_goes_along_its_line gradient.rt 'length * real(2.0)' 'length'
