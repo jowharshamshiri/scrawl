@@ -1,0 +1,285 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Draws the cases of `areas.txt`, `canvas.txt` and `pictures.txt`, and fails if a pixel is not as they say. README.md has their words.
+
+#![dialect(Rust)]
+
+use coral::Color;
+use scrawl::{Blend, Cap, Gradient, Join, Mask, Paint, Path, Picture, Pixel, Rule, Spread, Stroke};
+use squiggle::{Matrix, Point, Step, Steps};
+use std::env;
+use std::fs;
+use std::process::ExitCode;
+
+/// How far an exact area may be from the byte that stands for it, in 255ths: the rounding, and places on 1/16,384 of a pixel.
+const ROUNDED: f64 = 0.53;
+/// The same in rows that are taken at 64 heights.
+const TAKEN: f64 = 4.0;
+/// How far a color may be from tiny-skia's away from any edge, which mixes and rounds in its own way.
+const FLAT: u8 = 3;
+/// The same in a gradient between colors of different alpha, which tiny-skia mixes before they are multiplied by it.
+const MIXED: u8 = 5;
+/// How far at an edge, whose coverage it takes at 4 heights and in 1/4 of a pixel across: a quarter and the rounding.
+const EDGE: u8 = 68;
+
+fn numbers(text: &str) -> Vec<f64> {
+    text.split_whitespace().map(|word| word.parse::<f64>().expect("a number")).collect()
+}
+
+fn matrix(n: &[f64]) -> Matrix {
+    Matrix::new(n[0], n[1], n[2], n[3], n[4], n[5])
+}
+
+fn color(n: &[f64]) -> Color {
+    Color::rgb8(n[0].round() as u8, n[1].round() as u8, n[2].round() as u8).with_alpha(n[3])
+}
+
+fn rule(word: &str) -> Rule {
+    match word {
+        "nonzero" => Rule::NonZero,
+        "evenodd" => Rule::EvenOdd,
+        _ => panic!("the rule {word}"),
+    }
+}
+
+/// What the next drawing is done with.
+struct Easel {
+    picture: Picture,
+    path: Path,
+    matrix: Matrix,
+    solid: Color,
+    gradient: Option<Gradient>,
+    opacity: f64,
+    blend: Blend,
+    pen: Stroke,
+    clip: Option<Mask>,
+}
+
+impl Easel {
+    fn new(width: usize, height: usize) -> Easel {
+        Easel {
+            picture: Picture::new(width, height).unwrap(),
+            path: Path::new(),
+            matrix: Matrix::identity(),
+            solid: Color::rgb8(0, 0, 0),
+            gradient: None,
+            opacity: 1.0,
+            blend: Blend::Over,
+            pen: Stroke::new(1.0),
+            clip: None,
+        }
+    }
+
+    fn do_word(&mut self, word: &str, rest: &str) {
+        match word {
+            "path" => {
+                self.path = Path::new();
+                for step in Steps::new(rest) {
+                    self.path.push(&step.expect("path data"));
+                }
+            }
+            "add" => {
+                let words: Vec<&str> = rest.splitn(7, ' ').collect();
+                let through = matrix(&numbers(&words[..6].join(" ")));
+                // What is before the bar is only there since path data begins with a move.
+                let left_out = if words[6].contains('|') { 1 } else { 0 };
+                let steps: Vec<Step> = Steps::new(&words[6].replace("|", "")).map(|step| step.expect("path data")).collect();
+                for step in &steps[left_out..] {
+                    self.path.push(&step.mapped(&through));
+                }
+            }
+            "round" => {
+                let n = numbers(rest);
+                let mut made = Path::new();
+                let corner = |k: usize| Point::new(n[k], n[k + 1]);
+                made.rounded_rect(n[6], n[7], n[8], n[9], [corner(10), corner(12), corner(14), corner(16)]);
+                self.path.append(&made.mapped(&matrix(&n)));
+            }
+            "pull" => self.path = self.path.mapped(&matrix(&numbers(rest))),
+            "matrix" => self.matrix = matrix(&numbers(rest)),
+            "paint" => {
+                let (kind, rest) = rest.split_once(' ').unwrap();
+                if kind == "color" {
+                    self.solid = color(&numbers(rest));
+                    self.gradient = None;
+                    return;
+                }
+                let (rest, spread) = rest.rsplit_once(' ').unwrap();
+                let n = numbers(rest);
+                let made = match kind {
+                    "linear" => Gradient::linear(Point::new(n[0], n[1]), Point::new(n[2], n[3])),
+                    "radial" => Gradient::radial(Point::new(n[0], n[1]), n[2], Point::new(n[3], n[4])),
+                    "conic" => Gradient::conic(Point::new(n[0], n[1]), n[2]),
+                    _ => panic!("the paint {kind}"),
+                };
+                self.gradient = Some(made.spread(match spread {
+                    "pad" => Spread::Pad,
+                    "repeat" => Spread::Repeat,
+                    "reflect" => Spread::Reflect,
+                    _ => panic!("the spread {spread}"),
+                }));
+            }
+            "stop" => {
+                let n = numbers(rest);
+                self.gradient = self.gradient.take().map(|gradient| gradient.stop(n[0], color(&n[1..])));
+            }
+            "gmatrix" => self.gradient = self.gradient.take().map(|gradient| gradient.mapped(&matrix(&numbers(rest)))),
+            "opacity" => self.opacity = numbers(rest)[0],
+            "blend" => {
+                self.blend = match rest {
+                    "over" => Blend::Over,
+                    "replace" => Blend::Replace,
+                    "erase" => Blend::Erase,
+                    _ => panic!("the blend {rest}"),
+                }
+            }
+            "pen" => {
+                let words: Vec<&str> = rest.split(' ').collect();
+                let cap = match words[1] {
+                    "butt" => Cap::Butt,
+                    "round" => Cap::Round,
+                    "square" => Cap::Square,
+                    _ => panic!("the cap {}", words[1]),
+                };
+                let join = match words[2] {
+                    "miter" => Join::Miter,
+                    "round" => Join::Round,
+                    "bevel" => Join::Bevel,
+                    _ => panic!("the join {}", words[2]),
+                };
+                self.pen = Stroke::new(numbers(words[0])[0]).cap(cap).join(join).miter_limit(numbers(words[3])[0]);
+            }
+            "dash" => {
+                let n = numbers(rest);
+                self.pen = self.pen.clone().dashes(&n[1..], n[0]);
+            }
+            "clip" => {
+                let made = Mask::new(0, 0, self.picture.width(), self.picture.height(), &self.path, rule(rest), &self.matrix).unwrap();
+                self.clip = Some(match &self.clip {
+                    Some(clip) => made.within(clip),
+                    None => made,
+                });
+            }
+            "fill" | "draw" => {
+                let paint = match &self.gradient {
+                    Some(gradient) => Paint::gradient(gradient),
+                    None => Paint::color(self.solid),
+                };
+                let paint = paint.opacity(self.opacity).blend(self.blend);
+                if word == "fill" {
+                    self.picture.fill(&self.path, rule(rest), &paint, &self.matrix, self.clip.as_ref()).unwrap();
+                } else {
+                    self.picture.stroke(&self.path, &self.pen, &paint, &self.matrix, self.clip.as_ref()).unwrap();
+                }
+            }
+            _ => panic!("the word {word}"),
+        }
+    }
+}
+
+/// What is said of a picture: how many pixels, how many are wrong, and the farthest that one is off.
+struct Tally {
+    cases: usize,
+    pixels: usize,
+    wrong: usize,
+    worst: f64,
+    name: String,
+}
+
+impl Tally {
+    fn add(&mut self, off: f64, bound: f64, x: usize, y: usize, wanted: &str, found: &[u8]) {
+        self.pixels += 1;
+        self.worst = self.worst.max(off);
+        if off > bound {
+            self.wrong += 1;
+            if self.wrong <= 40 {
+                println!("{}: pixel {x},{y}: {wanted} wanted, {found:?} found", self.name);
+            }
+        }
+    }
+
+    fn areas(&mut self, easel: &Easel, rest: &str) {
+        let (rule_word, rest) = rest.split_once(' ').unwrap();
+        let (width, height) = (easel.picture.width(), easel.picture.height());
+        let mask = Mask::new(0, 0, width, height, &easel.path, rule(rule_word), &Matrix::identity()).unwrap();
+        let bound = if self.name.starts_with("crowded") { TAKEN } else { ROUNDED };
+        for (k, (&found, wanted)) in mask.data().iter().zip(numbers(rest)).enumerate() {
+            self.add((f64::from(found) - wanted).abs(), bound, k % width, k / width, &format!("{wanted}"), &[found]);
+        }
+    }
+
+    fn pixel(&mut self, easel: &Easel, rest: &str) {
+        let n: Vec<usize> = rest.split(' ').map(|word| word.parse::<usize>().unwrap()).collect();
+        let found = easel.picture.pixel(n[0], n[1]).straight();
+        let off = (0..4).map(|k| (f64::from(found[k]) - n[k + 2] as f64).abs()).fold(0.0, f64::max);
+        self.add(off, n[6] as f64, n[0], n[1], &format!("{:?} within {}", &n[2..6], n[6]), &found);
+    }
+
+    fn picture(&mut self, easel: &Easel, rest: &str) {
+        let (step, rest) = rest.split_once(' ').unwrap();
+        let step = step.parse::<usize>().unwrap();
+        // Without antialiasing a pixel at an edge is there or not.
+        let (kind, rest) = rest.split_once(' ').unwrap();
+        let flat = if step == 1 { FLAT } else { MIXED };
+        let edge = if kind == "hard" { 255 } else { EDGE };
+        let width = easel.picture.width();
+        let mut wanted: Vec<Pixel> = Vec::new();
+        for run in rest.split(' ') {
+            let (count, hex) = run.split_once(':').unwrap();
+            let byte = |k: usize| u8::from_str_radix(&hex[2 * k..2 * k + 2], 16).unwrap();
+            wanted.resize(wanted.len() + count.parse::<usize>().unwrap(), Pixel::new(byte(0), byte(1), byte(2), byte(3)));
+        }
+        assert!(wanted.len() == width * easel.picture.height().div_ceil(step));
+        let far = |a: Pixel, b: Pixel| a.channels().iter().zip(b.channels().iter()).map(|(x, y)| x.abs_diff(*y)).max().unwrap();
+        let mut found: Vec<Pixel> = Vec::new();
+        for k in 0..wanted.len() {
+            found.push(easel.picture.pixel(k % width, k / width * step));
+        }
+        for k in 0..wanted.len() {
+            let (x, y) = (k % width, k / width);
+            // An edge is where a neighbor differs in either picture. Of a gradient, whose rows are not all here, only those beside it are looked at.
+            let is_same = |dx: usize, dy: usize| {
+                let (x, y) = (x as i64 + dx as i64 - 1, y as i64 + dy as i64 - 1);
+                if x < 0 || x >= width as i64 || y < 0 || y as usize >= wanted.len() / width {
+                    return true;
+                }
+                let other = y as usize * width + x as usize;
+                far(wanted[other], wanted[k]) <= FLAT && far(found[other], found[k]) <= FLAT
+            };
+            let is_flat = if step == 1 { (0..9).all(|n| is_same(n % 3, n / 3)) } else { is_same(0, 1) && is_same(2, 1) };
+            let found = found[k];
+            let bound = if is_flat { flat } else { edge };
+            self.add(f64::from(far(found, wanted[k])), f64::from(bound), x, y * step, &format!("{:?} within {bound}", wanted[k].channels()), &found.channels());
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    let mut is_right = true;
+    for file in env::args().skip(1) {
+        let text = fs::read_to_string(&file).expect("a file of cases");
+        let mut easel = Easel::new(1, 1);
+        let mut tally = Tally { cases: 0, pixels: 0, wrong: 0, worst: 0.0, name: String::new() };
+        for line in text.lines() {
+            let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
+            match word {
+                "name" => {
+                    tally.cases += 1;
+                    tally.name = rest.to_string();
+                }
+                "size" => {
+                    let n = numbers(rest);
+                    easel = Easel::new(n[0] as usize, n[1] as usize);
+                }
+                "cover" => tally.areas(&easel, rest),
+                "pixel" => tally.pixel(&easel, rest),
+                "picture" => tally.picture(&easel, rest),
+                _ => easel.do_word(word, rest),
+            }
+        }
+        println!("{file}: {} cases, {} pixels, {} wrong, {:.3} the farthest off", tally.cases, tally.pixels, tally.wrong, tally.worst);
+        is_right = is_right && tally.wrong == 0 && tally.pixels > 0;
+    }
+    if is_right { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}

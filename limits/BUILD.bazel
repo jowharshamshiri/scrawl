@@ -6,7 +6,9 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 rattle_library(
     name = "limits",
     deps = [
-        "@scrawl//:scrawl",
+        "@coral//:coral",
         "@rattle//library/std",
+        "@scrawl//:scrawl",
+        "@squiggle//:squiggle",
     ],
 )

@@ -9,4 +9,4 @@ set -euo pipefail
 cd "$(dirname "$(realpath "$0")")"
 sha256sum --check --strict --quiet SHA256SUMS
 ../tools/bazel.sh build //:conformance
-bazel-bin/conformance
+bazel-bin/conformance areas.txt canvas.txt pictures.txt

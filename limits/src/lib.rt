@@ -7,4 +7,80 @@
 #![targets("x86_64-linux")]
 #![total]
 
-// <A function or more that call every public function of scrawl.>
+use coral::{Color, Hue, Space};
+use scrawl::{Blend, Cap, DrawError, Gradient, Join, Mask, Paint, Path, Picture, Pixel, Rule, Spread, Stroke};
+use squiggle::{Matrix, Point, Step};
+
+/// A star in a circle, and its edge: the example of README.md.
+pub fn badge() -> Result<Picture, DrawError> {
+    let mut picture = Picture::new(200, 200)?;
+    let mut star = Path::new();
+    for k in 0..5u8 {
+        let angle = -90.0 + 144.0 * f64::from(k);
+        let [cos, sin, _, _, _, _] = Matrix::rotate(angle).parts();
+        star.line_to(Point::new(cos, sin));
+    }
+    star.close();
+    let mut circle = Path::new();
+    circle.ellipse(Point::new(0.0, 0.0), Point::new(1.2, 1.2));
+    let night = Gradient::linear(Point::new(0.0, -1.2), Point::new(0.0, 1.2)).stop(0.0, Color::rgb8(20, 30, 90)).stop(1.0, Color::rgb8(90, 60, 160));
+    let place = Matrix::scale(80.0, 80.0).then(&Matrix::translate(100.0, 100.0));
+    picture.fill(&circle, Rule::NonZero, &Paint::gradient(&night), &place, None)?;
+    picture.fill(&star, Rule::NonZero, &Paint::color(Color::rgb8(255, 210, 60)), &place, None)?;
+    picture.stroke(&star, &Stroke::new(0.05).join(Join::Round), &Paint::color(Color::rgb8(255, 255, 255)), &place, None)?;
+    Ok(picture)
+}
+
+pub fn path(step: &Step, at: Point, matrix: &Matrix) -> Path {
+    let mut path = Path::new();
+    path.push(step);
+    path.move_to(at);
+    path.line_to(at);
+    path.quad_to(at, at);
+    path.cubic_to(at, at, at);
+    path.arc(at, at, 1.0, 2.0, 3.0);
+    path.close();
+    path.rect(1.0, 2.0, 3.0, 4.0);
+    path.rounded_rect(1.0, 2.0, 3.0, 4.0, [at, at, at, at]);
+    path.append(&path.mapped(matrix));
+    path
+}
+
+pub fn asked(path: &Path, at: Point) -> (usize, bool, bool) {
+    (path.steps().len(), path.bounds().is_some(), path.contains(at, Rule::EvenOdd))
+}
+
+pub fn pen(lengths: &[f64]) -> Stroke {
+    Stroke::new(3.0).cap(Cap::Square).join(Join::Bevel).miter_limit(2.0).dashes(lengths, 1.0)
+}
+
+pub fn gradients(at: Point, matrix: &Matrix) -> [Gradient; 2] {
+    let color = Color::rgb8(1, 2, 3);
+    [
+        Gradient::radial(at, 5.0, at).stop(0.0, color).stop_after(0.3, 1.0, color).mixed_in(Space::Oklab, Hue::Longer),
+        Gradient::conic(at, 10.0).spread(Spread::Reflect).mapped(matrix),
+    ]
+}
+
+pub fn drawn(bytes: Vec<u8>, path: &Path, pen: &Stroke, gradient: &Gradient, matrix: &Matrix, at: Point) -> Result<Vec<u8>, DrawError> {
+    let mut picture = Picture::from_data(8, 8, bytes)?;
+    let other = picture.clone();
+    picture.clear(gradient.at(at).over(Pixel::new(1, 2, 3, 4)).scaled(9));
+    let mask = Mask::new(-1, -1, 9, 9, path, Rule::NonZero, matrix)?;
+    let mask = mask.within(&mask);
+    picture.fill(&path.stroked(pen, matrix)?, Rule::NonZero, &Paint::picture(&other, matrix, Spread::Repeat), matrix, Some(&mask))?;
+    picture.stroke(path, pen, &Paint::pixel(Pixel::transparent()).opacity(0.5).blend(Blend::Erase), matrix, None)?;
+    picture.draw(&other, 1, 2, 100, Some(&mask));
+    picture.set_pixel(1, 1, Pixel::premultiplied(1, 2, 3, mask.get(0, 0)));
+    let [r, g, b, a] = picture.pixel(0, 0).straight();
+    let [_, _, _, c] = picture.sample(at, Spread::Pad).channels();
+    let (x, y) = mask.place();
+    if mask.width() > picture.width() || mask.height() > picture.height() || x > y || mask.data().len() > picture.data().len() {
+        return Ok(vec![r, g, b, a, c, Pixel::of(Color::rgb8(1, 2, 3)).alpha()]);
+    }
+    Ok(picture.into_data())
+}
+
+pub fn told(error: DrawError) -> String {
+    error.to_string()
+}

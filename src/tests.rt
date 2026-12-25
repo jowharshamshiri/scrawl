@@ -835,6 +835,24 @@ fn a_dash_goes_on_over_the_beginning_of_a_closed_line() {
 #[test]
 #[partial]
 #[unconfined]
+fn dashes_are_measured_along_curves() {
+    // Eighths of a circle, drawn and left out in turn.
+    let mut circle = Path::new();
+    circle.ellipse(p(64.0, 64.0), p(50.0, 50.0));
+    let eighth = 50.0 * 3.141592653589793 / 4.0;
+    let found = pen(&circle, &Stroke::new(8.0).dashes(&[eighth], 0.0), 128, 128);
+    for k in 0..80u32 {
+        let angle = f64::from(k) * 4.5 + 2.25;
+        // At 1.7 degrees from where a dash ends, 1.5 pixels, it is all there or all gone.
+        let (y, x) = angle.to_radians().sin_cos();
+        let at = (64.0 + 50.0 * y) as usize * 128 + (64.0 + 50.0 * x) as usize;
+        assert!(found[at] == if (k / 10) % 2 == 0 { 255 } else { 0 });
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
 fn dashes_are_counted_before_they_are_cut() {
     let path = line(&[0.0, 0.5, 4.0, 0.5]);
     let one = Matrix::identity();

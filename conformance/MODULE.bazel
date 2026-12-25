@@ -13,3 +13,7 @@ local_path_override(
     module_name = "can.scrawl",
     path = "..",
 )
+
+bazel_dep(name = "can.coral", version = "0.2.62", repo_name = "coral")
+
+bazel_dep(name = "can.squiggle", version = "0.3.258", repo_name = "squiggle")

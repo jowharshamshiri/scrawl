@@ -7,7 +7,9 @@ rattle_binary(
     name = "conformance",
     o3 = True,
     deps = [
-        "@scrawl//:scrawl",
+        "@coral//:coral",
         "@rattle//library/std",
+        "@scrawl//:scrawl",
+        "@squiggle//:squiggle",
     ],
 )

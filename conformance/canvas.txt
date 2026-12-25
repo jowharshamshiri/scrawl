@@ -1,0 +1,6489 @@
+name 2d.composite.globalAlpha.fill
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 0.01
+fill nonzero
+pixel 50 25 2 253 0 255 2
+name 2d.clearRect.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+pixel 50 25 0 0 0 0 0
+name 2d.clearRect.path
+size 100 50
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.clearRect.zero
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+pixel 50 25 0 255 0 255 0
+name 2d.clearRect.negative
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 50
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 50
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+pixel 25 12 0 0 0 0 0
+pixel 75 12 0 0 0 0 0
+pixel 25 37 0 0 0 0 0
+pixel 75 37 0 0 0 0 0
+name 2d.clearRect.transform
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 10 0 0 10 0 50 M0 -5
+add 10 0 0 10 0 50 M0 0|L10 -5
+add 10 0 0 10 0 50 M0 0|L10 0
+add 10 0 0 10 0 50 M0 0|L0 0
+add 10 0 0 10 0 50 M0 0|Z
+add 10 0 0 10 0 50 M0 -5
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+pixel 50 25 0 0 0 0 0
+name 2d.clearRect.globalalpha
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+pixel 50 25 0 0 0 0 0
+name 2d.clearRect.clip
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+clip nonzero
+blend erase
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+blend over
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.fillRect.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.fillRect.path
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.fillRect.zero
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.fillRect.negative
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 25 12 0 255 0 255 0
+pixel 75 12 0 255 0 255 0
+pixel 25 37 0 255 0 255 0
+pixel 75 37 0 255 0 255 0
+name 2d.fillRect.transform
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 10 0 0 10 0 50 M0 -5
+add 10 0 0 10 0 50 M0 0|L10 -5
+add 10 0 0 10 0 50 M0 0|L10 0
+add 10 0 0 10 0 50 M0 0|L0 0
+add 10 0 0 10 0 50 M0 0|Z
+add 10 0 0 10 0 50 M0 -5
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.fillRect.clip
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.strokeRect.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 24
+add 1 0 0 1 0 0 M0 0|L75 24
+add 1 0 0 1 0 0 M0 0|L75 26
+add 1 0 0 1 0 0 M0 0|L25 26
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.strokeRect.path
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 5 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.strokeRect.zero.1
+size 100 50
+pixel 50 25 0 0 0 0 0
+name 2d.strokeRect.zero.2
+size 100 50
+pixel 50 25 0 0 0 0 0
+name 2d.strokeRect.zero.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.strokeRect.zero.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L200 25
+add 1 0 0 1 0 0 M0 0|L200 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 250 round miter 10
+draw
+pixel 50 25 0 0 0 0 0
+name 2d.strokeRect.zero.5
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L200 25
+add 1 0 0 1 0 0 M0 0|L200 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 250 butt round 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.strokeRect.negative
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M12 12
+add 1 0 0 1 0 0 M0 0|L38 12
+add 1 0 0 1 0 0 M0 0|L38 13
+add 1 0 0 1 0 0 M0 0|L12 13
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 25 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M88 12
+add 1 0 0 1 0 0 M0 0|L62 12
+add 1 0 0 1 0 0 M0 0|L62 13
+add 1 0 0 1 0 0 M0 0|L88 13
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 25 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M12 38
+add 1 0 0 1 0 0 M0 0|L38 38
+add 1 0 0 1 0 0 M0 0|L38 37
+add 1 0 0 1 0 0 M0 0|L12 37
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 25 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M88 38
+add 1 0 0 1 0 0 M0 0|L62 38
+add 1 0 0 1 0 0 M0 0|L62 37
+add 1 0 0 1 0 0 M0 0|L88 37
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 25 butt miter 10
+draw
+pixel 25 12 0 255 0 255 0
+pixel 75 12 0 255 0 255 0
+pixel 25 37 0 255 0 255 0
+pixel 75 37 0 255 0 255 0
+name 2d.strokeRect.transform
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 10 0 0 10 0 50 M2.5 -2.6
+add 10 0 0 10 0 50 M0 0|L7.5 -2.6
+add 10 0 0 10 0 50 M0 0|L7.5 -2.4
+add 10 0 0 10 0 50 M0 0|L2.5 -2.4
+add 10 0 0 10 0 50 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 0.1 -0 -0 0.1 0 -5
+matrix 10 0 0 10 0 50
+pen 5 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.strokeRect.globalalpha
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 24
+add 1 0 0 1 0 0 M0 0|L75 24
+add 1 0 0 1 0 0 M0 0|L75 26
+add 1 0 0 1 0 0 M0 0|L25 26
+add 1 0 0 1 0 0 M0 0|Z
+paint color 255 0 0 1
+opacity 0
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 0 0 0 0
+name 2d.strokeRect.clip
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L16 0
+add 1 0 0 1 0 0 M0 0|L16 16
+add 1 0 0 1 0 0 M0 0|L0 16
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.gradient.interpolate.solid
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 0 0 100 0 pad
+stop 0 0 255 0 1
+stop 1 0 255 0 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.gradient.interpolate.color
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 0 0 100 0 pad
+stop 0 255 255 0 1
+stop 1 0 0 255 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 25 25 191 191 63 255 3
+pixel 50 25 127 127 127 255 3
+pixel 75 25 63 63 191 255 3
+name 2d.gradient.interpolate.alpha
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 0 0 100 0 pad
+stop 0 0 0 255 0
+stop 1 0 0 255 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 25 25 191 191 63 255 3
+pixel 50 25 127 127 127 255 3
+pixel 75 25 63 63 191 255 3
+name 2d.gradient.interpolate.outside
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 25 0 75 0 pad
+stop 0.4 0 255 0 1
+stop 0.6 0 255 0 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 20 25 0 255 0 255 2
+pixel 50 25 0 255 0 255 2
+pixel 80 25 0 255 0 255 2
+name 2d.gradient.interpolate.vertical
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 0 0 0 50 pad
+stop 0 255 255 0 1
+stop 1 0 0 255 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 50 12 191 191 63 255 10
+pixel 50 25 127 127 127 255 5
+pixel 50 37 63 63 191 255 10
+name 2d.gradient.empty
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 0 0 0 50 pad
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 2
+name 2d.gradient.object.update
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear -100 0 200 0 pad
+stop 0 255 0 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear -100 0 200 0 pad
+stop 0 255 0 0 1
+stop 0.1 0 255 0 1
+stop 0.9 0 255 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 2
+name 2d.gradient.linear.transform.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -50 0 M50 0
+add 1 0 0 1 -50 0 M0 0|L150 0
+add 1 0 0 1 -50 0 M0 0|L150 50
+add 1 0 0 1 -50 0 M0 0|L50 50
+add 1 0 0 1 -50 0 M0 0|Z
+add 1 0 0 1 -50 0 M50 0
+paint linear 0 0 200 0 pad
+stop 0 255 0 0 1
+stop 0.25 0 255 0 1
+stop 0.75 0 255 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 -50 0
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.gradient.linear.transform.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -50 0 M50 0
+add 1 0 0 1 -50 0 M0 0|L150 0
+add 1 0 0 1 -50 0 M0 0|L150 50
+add 1 0 0 1 -50 0 M0 0|L50 50
+add 1 0 0 1 -50 0 M0 0|Z
+add 1 0 0 1 -50 0 M50 0
+paint linear 0 0 200 0 pad
+stop 0 255 0 0 1
+stop 0.25 0 255 0 1
+stop 0.75 0 255 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 -50 0
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.gradient.linear.transform.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint linear 0 0 200 0 pad
+stop 0 255 0 0 1
+stop 0.25 0 255 0 1
+stop 0.75 0 255 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -50 0 M50 0
+add 1 0 0 1 -50 0 M0 0|L150 0
+add 1 0 0 1 -50 0 M0 0|L150 50
+add 1 0 0 1 -50 0 M0 0|L50 50
+add 1 0 0 1 -50 0 M0 0|Z
+add 1 0 0 1 -50 0 M50 0
+paint linear 0 0 200 0 pad
+stop 0 255 0 0 1
+stop 0.25 0 255 0 1
+stop 0.75 0 255 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 -50 0
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.gradient.radial.transform.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 10 0 0 10 50 25 M-5 -2.5
+add 10 0 0 10 50 25 M0 0|L5 -2.5
+add 10 0 0 10 50 25 M0 0|L5 2.5
+add 10 0 0 10 50 25 M0 0|L-5 2.5
+add 10 0 0 10 50 25 M0 0|Z
+add 10 0 0 10 50 25 M-5 -2.5
+paint radial 0 0 11.2 0 0 pad
+stop 0 0 255 0 1
+stop 0.5 0 255 0 1
+stop 0.51 255 0 0 1
+stop 1 255 0 0 1
+gmatrix 10 0 0 10 50 25
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.gradient.radial.transform.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 10 0 0 10 50 25 M-5 -2.5
+add 10 0 0 10 50 25 M0 0|L5 -2.5
+add 10 0 0 10 50 25 M0 0|L5 2.5
+add 10 0 0 10 50 25 M0 0|L-5 2.5
+add 10 0 0 10 50 25 M0 0|Z
+add 10 0 0 10 50 25 M-5 -2.5
+paint radial 0 0 11.2 0 0 pad
+stop 0 0 255 0 1
+stop 0.5 0 255 0 1
+stop 0.51 255 0 0 1
+stop 1 255 0 0 1
+gmatrix 10 0 0 10 50 25
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.gradient.radial.transform.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint radial 0 0 11.2 0 0 pad
+stop 0 0 255 0 1
+stop 0.5 0 255 0 1
+stop 0.51 255 0 0 1
+stop 1 255 0 0 1
+gmatrix 1 0 0 1 0 0
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 10 0 0 10 50 25 M-5 -2.5
+add 10 0 0 10 50 25 M0 0|L5 -2.5
+add 10 0 0 10 50 25 M0 0|L5 2.5
+add 10 0 0 10 50 25 M0 0|L-5 2.5
+add 10 0 0 10 50 25 M0 0|Z
+add 10 0 0 10 50 25 M-5 -2.5
+paint radial 0 0 11.2 0 0 pad
+stop 0 0 255 0 1
+stop 0.5 0 255 0 1
+stop 0.51 255 0 0 1
+stop 1 255 0 0 1
+gmatrix 10 0 0 10 50 25
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.line.width.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M15 15
+add 1 0 0 1 0 0 M0 0|L35 15
+add 1 0 0 1 0 0 M0 0|L35 35
+add 1 0 0 1 0 0 M0 0|L15 35
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M15 15
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 15
+add 1 0 0 1 0 0 M0 0|L25 35
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M75 15
+add 1 0 0 1 0 0 M0 0|L75 35
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M65 15
+add 1 0 0 1 0 0 M0 0|L85 15
+add 1 0 0 1 0 0 M0 0|L85 35
+add 1 0 0 1 0 0 M0 0|L65 35
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M65 15
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 14 25 0 255 0 255 0
+pixel 15 25 0 255 0 255 0
+pixel 16 25 0 255 0 255 0
+pixel 25 25 0 255 0 255 0
+pixel 34 25 0 255 0 255 0
+pixel 35 25 0 255 0 255 0
+pixel 36 25 0 255 0 255 0
+pixel 64 25 0 255 0 255 0
+pixel 65 25 0 255 0 255 0
+pixel 66 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+pixel 84 25 0 255 0 255 0
+pixel 85 25 0 255 0 255 0
+pixel 86 25 0 255 0 255 0
+name 2d.line.width.transformed
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M15 15
+add 1 0 0 1 0 0 M0 0|L35 15
+add 1 0 0 1 0 0 M0 0|L35 35
+add 1 0 0 1 0 0 M0 0|L15 35
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M15 15
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 5 0 0 1 0 0 M5 15
+add 5 0 0 1 0 0 M0 0|L5 35
+paint color 0 255 0 1
+opacity 1
+pull 0.2 -0 -0 1 0 0
+matrix 5 0 0 1 0 0
+pen 4 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add -5 0 0 1 0 0 M-15 15
+add -5 0 0 1 0 0 M0 0|L-15 35
+paint color 255 0 0 1
+opacity 1
+pull -0.2 0 0 1 -0 -0
+matrix -5 0 0 1 0 0
+pen 4 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M65 15
+add 1 0 0 1 0 0 M0 0|L85 15
+add 1 0 0 1 0 0 M0 0|L85 35
+add 1 0 0 1 0 0 M0 0|L65 35
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M65 15
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 14 25 0 255 0 255 0
+pixel 15 25 0 255 0 255 0
+pixel 16 25 0 255 0 255 0
+pixel 25 25 0 255 0 255 0
+pixel 34 25 0 255 0 255 0
+pixel 35 25 0 255 0 255 0
+pixel 36 25 0 255 0 255 0
+pixel 64 25 0 255 0 255 0
+pixel 65 25 0 255 0 255 0
+pixel 66 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+pixel 84 25 0 255 0 255 0
+pixel 85 25 0 255 0 255 0
+pixel 86 25 0 255 0 255 0
+name 2d.line.width.scaledefault
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 50 0 0 50 0 0 M0 0.5
+add 50 0 0 50 0 0 M0 0|L2 0.5
+paint color 0 255 0 1
+opacity 1
+pull 0.02 -0 -0 0.02 0 0
+matrix 50 0 0 50 0 0
+pen 1 butt miter 10
+draw
+pixel 25 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+pixel 50 5 0 255 0 255 0
+pixel 50 45 0 255 0 255 0
+name 2d.line.cap.butt
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M15 15
+add 1 0 0 1 0 0 M0 0|L35 15
+add 1 0 0 1 0 0 M0 0|L35 35
+add 1 0 0 1 0 0 M0 0|L15 35
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M15 15
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 15
+add 1 0 0 1 0 0 M0 0|L25 35
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M75 15
+add 1 0 0 1 0 0 M0 0|L75 35
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M65 15
+add 1 0 0 1 0 0 M0 0|L85 15
+add 1 0 0 1 0 0 M0 0|L85 35
+add 1 0 0 1 0 0 M0 0|L65 35
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M65 15
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 25 14 0 255 0 255 0
+pixel 25 15 0 255 0 255 0
+pixel 25 16 0 255 0 255 0
+pixel 25 34 0 255 0 255 0
+pixel 25 35 0 255 0 255 0
+pixel 25 36 0 255 0 255 0
+pixel 75 14 0 255 0 255 0
+pixel 75 15 0 255 0 255 0
+pixel 75 16 0 255 0 255 0
+pixel 75 34 0 255 0 255 0
+pixel 75 35 0 255 0 255 0
+pixel 75 36 0 255 0 255 0
+name 2d.line.cap.round
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M34 15
+add 1 0 0 1 0 0 M0 0|L34 15
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 25 6
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 16 14.999999999999998
+add 1 0 0 1 0 0 M0 0|L16 35
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 25 44
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 34 35
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 15
+add 1 0 0 1 0 0 M0 0|L25 35
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 round miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M75 15
+add 1 0 0 1 0 0 M0 0|L75 35
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 round miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M86 15
+add 1 0 0 1 0 0 M0 0|L86 15
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 75 4
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 64 14.999999999999998
+add 1 0 0 1 0 0 M0 0|L64 35
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 75 46
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 86 35
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 17 6 0 255 0 255 0
+pixel 25 6 0 255 0 255 0
+pixel 32 6 0 255 0 255 0
+pixel 17 43 0 255 0 255 0
+pixel 25 43 0 255 0 255 0
+pixel 32 43 0 255 0 255 0
+pixel 67 6 0 255 0 255 0
+pixel 75 6 0 255 0 255 0
+pixel 82 6 0 255 0 255 0
+pixel 67 43 0 255 0 255 0
+pixel 75 43 0 255 0 255 0
+pixel 82 43 0 255 0 255 0
+name 2d.line.cap.square
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M15 5
+add 1 0 0 1 0 0 M0 0|L35 5
+add 1 0 0 1 0 0 M0 0|L35 45
+add 1 0 0 1 0 0 M0 0|L15 45
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M15 5
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 15
+add 1 0 0 1 0 0 M0 0|L25 35
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 square miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M75 15
+add 1 0 0 1 0 0 M0 0|L75 35
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 square miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M65 5
+add 1 0 0 1 0 0 M0 0|L85 5
+add 1 0 0 1 0 0 M0 0|L85 45
+add 1 0 0 1 0 0 M0 0|L65 45
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M65 5
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 25 4 0 255 0 255 0
+pixel 25 5 0 255 0 255 0
+pixel 25 6 0 255 0 255 0
+pixel 25 44 0 255 0 255 0
+pixel 25 45 0 255 0 255 0
+pixel 25 46 0 255 0 255 0
+pixel 75 4 0 255 0 255 0
+pixel 75 5 0 255 0 255 0
+pixel 75 6 0 255 0 255 0
+pixel 75 44 0 255 0 255 0
+pixel 75 45 0 255 0 255 0
+pixel 75 46 0 255 0 255 0
+name 2d.line.cap.open
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M200 200
+add 1 0 0 1 0 0 M0 0|L200 1000
+add 1 0 0 1 0 0 M0 0|L1000 1000
+add 1 0 0 1 0 0 M0 0|L1000 200
+add 1 0 0 1 0 0 M0 0|L200 200
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 400 square bevel 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.cap.closed
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M200 200
+add 1 0 0 1 0 0 M0 0|L200 1000
+add 1 0 0 1 0 0 M0 0|L1000 1000
+add 1 0 0 1 0 0 M0 0|L1000 200
+add 1 0 0 1 0 0 M0 0|Z
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 400 square bevel 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.fill.noop
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M0 0|L90 30
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 24 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 50 26 0 255 0 255 0
+name 2d.line.join.bevel
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 10
+add 1 0 0 1 0 0 M0 0|L30 10
+add 1 0 0 1 0 0 M0 0|L30 30
+add 1 0 0 1 0 0 M0 0|L10 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 10
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M20 20
+add 1 0 0 1 0 0 M0 0|L40 20
+add 1 0 0 1 0 0 M0 0|L40 40
+add 1 0 0 1 0 0 M0 0|L20 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M20 20
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M30 20
+add 1 0 0 1 0 0 M0 0|L39 20
+add 1 0 0 1 0 0 M0 0|L30 11
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M0 0|L30 20
+add 1 0 0 1 0 0 M0 0|L30 40
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt bevel 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M60 20
+add 1 0 0 1 0 0 M0 0|L80 20
+add 1 0 0 1 0 0 M0 0|L80 40
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt bevel 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M60 10
+add 1 0 0 1 0 0 M0 0|L80 10
+add 1 0 0 1 0 0 M0 0|L80 30
+add 1 0 0 1 0 0 M0 0|L60 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M60 10
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M70 20
+add 1 0 0 1 0 0 M0 0|L90 20
+add 1 0 0 1 0 0 M0 0|L90 40
+add 1 0 0 1 0 0 M0 0|L70 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M70 20
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M80 20
+add 1 0 0 1 0 0 M0 0|L91 20
+add 1 0 0 1 0 0 M0 0|L80 9
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 34 16 0 255 0 255 0
+pixel 34 15 0 255 0 255 0
+pixel 35 15 0 255 0 255 0
+pixel 36 15 0 255 0 255 0
+pixel 36 14 0 255 0 255 0
+pixel 84 16 0 255 0 255 0
+pixel 84 15 0 255 0 255 0
+pixel 85 15 0 255 0 255 0
+pixel 86 15 0 255 0 255 0
+pixel 86 14 0 255 0 255 0
+name 2d.line.join.round
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 10
+add 1 0 0 1 0 0 M0 0|L30 10
+add 1 0 0 1 0 0 M0 0|L30 30
+add 1 0 0 1 0 0 M0 0|L10 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 10
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M20 20
+add 1 0 0 1 0 0 M0 0|L40 20
+add 1 0 0 1 0 0 M0 0|L40 40
+add 1 0 0 1 0 0 M0 0|L20 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M20 20
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M30 20
+add 1 0 0 1 0 0 M0 0|L39 20
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 25.5 12.205771365940052
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 25.499999999999996 27.794228634059944
+add 1 0 0 1 0 0 M0 0|A9 9 0 0 0 39 20.000000000000004
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M0 0|L30 20
+add 1 0 0 1 0 0 M0 0|L30 40
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt round 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M60 20
+add 1 0 0 1 0 0 M0 0|L80 20
+add 1 0 0 1 0 0 M0 0|L80 40
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt round 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M60 10
+add 1 0 0 1 0 0 M0 0|L80 10
+add 1 0 0 1 0 0 M0 0|L80 30
+add 1 0 0 1 0 0 M0 0|L60 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M60 10
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M70 20
+add 1 0 0 1 0 0 M0 0|L90 20
+add 1 0 0 1 0 0 M0 0|L90 40
+add 1 0 0 1 0 0 M0 0|L70 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M70 20
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M80 20
+add 1 0 0 1 0 0 M0 0|L91 20
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 74.5 10.473720558371173
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 74.5 29.526279441628823
+add 1 0 0 1 0 0 M0 0|A11 11 0 0 0 91 20.000000000000004
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 36 14 0 255 0 255 0
+pixel 36 13 0 255 0 255 0
+pixel 37 13 0 255 0 255 0
+pixel 38 13 0 255 0 255 0
+pixel 38 12 0 255 0 255 0
+pixel 86 14 0 255 0 255 0
+pixel 86 13 0 255 0 255 0
+pixel 87 13 0 255 0 255 0
+pixel 88 13 0 255 0 255 0
+pixel 88 12 0 255 0 255 0
+name 2d.line.join.miter
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 10
+add 1 0 0 1 0 0 M0 0|L40 10
+add 1 0 0 1 0 0 M0 0|L40 30
+add 1 0 0 1 0 0 M0 0|L10 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 10
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M20 10
+add 1 0 0 1 0 0 M0 0|L40 10
+add 1 0 0 1 0 0 M0 0|L40 40
+add 1 0 0 1 0 0 M0 0|L20 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M20 10
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M0 0|L30 20
+add 1 0 0 1 0 0 M0 0|L30 40
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M60 20
+add 1 0 0 1 0 0 M0 0|L80 20
+add 1 0 0 1 0 0 M0 0|L80 40
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 20 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M60 10
+add 1 0 0 1 0 0 M0 0|L90 10
+add 1 0 0 1 0 0 M0 0|L90 30
+add 1 0 0 1 0 0 M0 0|L60 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M60 10
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M70 10
+add 1 0 0 1 0 0 M0 0|L90 10
+add 1 0 0 1 0 0 M0 0|L90 40
+add 1 0 0 1 0 0 M0 0|L70 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M70 10
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 38 12 0 255 0 255 0
+pixel 39 11 0 255 0 255 0
+pixel 40 10 0 255 0 255 0
+pixel 41 9 0 255 0 255 0
+pixel 42 8 0 255 0 255 0
+pixel 88 12 0 255 0 255 0
+pixel 89 11 0 255 0 255 0
+pixel 90 10 0 255 0 255 0
+pixel 91 9 0 255 0 255 0
+pixel 92 8 0 255 0 255 0
+name 2d.line.join.open
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L100 1000
+add 1 0 0 1 0 0 M0 0|L1000 1000
+add 1 0 0 1 0 0 M0 0|L1000 50
+add 1 0 0 1 0 0 M0 0|L100 50
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.join.closed
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L100 1000
+add 1 0 0 1 0 0 M0 0|L1000 1000
+add 1 0 0 1 0 0 M0 0|L1000 50
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.join.parallel
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|L-100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 300 butt round 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.miter.exceeded
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M200 1000
+add 1 0 0 1 0 0 M0 0|L200 200
+add 1 0 0 1 0 0 M0 0|L1000 201
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 400 butt miter 1.414
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.miter.acute
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 1000
+add 1 0 0 1 0 0 M0 0|L100 100
+add 1 0 0 1 0 0 M0 0|L1000 1000
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 2.614
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 1000
+add 1 0 0 1 0 0 M0 0|L100 100
+add 1 0 0 1 0 0 M0 0|L1000 1000
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 2.613
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.miter.obtuse
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M800 10000
+add 1 0 0 1 0 0 M0 0|L800 300
+add 1 0 0 1 0 0 M0 0|L10000 -8900
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 1600 butt miter 1.083
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M800 10000
+add 1 0 0 1 0 0 M0 0|L800 300
+add 1 0 0 1 0 0 M0 0|L10000 -8900
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 1600 butt miter 1.082
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.miter.rightangle
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M200 1000
+add 1 0 0 1 0 0 M0 0|L200 200
+add 1 0 0 1 0 0 M0 0|L1000 200
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 400 butt miter 1.414
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.miter.lineedge
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L300 25
+add 1 0 0 1 0 0 M0 0|L300 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 1.414
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.miter.within
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M200 1000
+add 1 0 0 1 0 0 M0 0|L200 200
+add 1 0 0 1 0 0 M0 0|L1000 201
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 400 butt miter 1.416
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.cross
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M110 50
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L100 60
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt bevel 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.line.union
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 24
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L0 26
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 round miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 25 1 0 255 0 255 0
+pixel 48 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 25 1 0 255 0 255 0
+pixel 48 48 0 255 0 255 0
+name 2d.path.initial
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.beginPath
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.moveTo.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L10 0
+add 1 0 0 1 0 0 M0 0|L10 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L10 0
+add 1 0 0 1 0 0 M0 0|L10 50
+add 1 0 0 1 0 0 M0 0|L100 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 90 25 0 255 0 255 0
+name 2d.path.moveTo.newsubpath
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 50
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.moveTo.multiple
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.closePath.empty
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.closePath.newline
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L-100 -100
+add 1 0 0 1 0 0 M0 0|L200 -100
+add 1 0 0 1 0 0 M0 0|L200 25
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.closePath.nextpoint
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L-100 -1000
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0|L1000 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.lineTo.ensuresubpath.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.lineTo.ensuresubpath.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.lineTo.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.lineTo.nextpoint
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 -100
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.quadraticCurveTo.ensuresubpath.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|Q100 50 200 50
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 95 45 0 255 0 255 0
+name 2d.path.quadraticCurveTo.ensuresubpath.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|Q0 25 100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 5 45 0 255 0 255 0
+name 2d.path.quadraticCurveTo.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|Q100 25 100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.quadraticCurveTo.shape
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-1000 1050
+add 1 0 0 1 0 0 M0 0|Q0 -1000 1200 1050
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 55 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.quadraticCurveTo.scaled
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1000 0 0 1000 0 0 M-1 1.05
+add 1000 0 0 1000 0 0 M0 0|Q0 -1 1.2 1.05
+paint color 0 255 0 1
+opacity 1
+pull 0.001 -0 -0 0.001 0 0
+matrix 1000 0 0 1000 0 0
+pen 0.055 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.bezierCurveTo.ensuresubpath.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|C100 50 200 50 200 50
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 95 45 0 255 0 255 0
+name 2d.path.bezierCurveTo.ensuresubpath.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|C0 25 100 25 100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 5 45 0 255 0 255 0
+name 2d.path.bezierCurveTo.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|C100 25 100 25 100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.bezierCurveTo.shape
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-2000 3100
+add 1 0 0 1 0 0 M0 0|C-2000 -1000 2100 -1000 2100 3100
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 55 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.bezierCurveTo.scaled
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1000 0 0 1000 0 0 M-2 3.1
+add 1000 0 0 1000 0 0 M0 0|C-2 -1 2.1 -1 2.1 3.1
+paint color 0 255 0 1
+opacity 1
+pull 0.001 -0 -0 0.001 0 0
+matrix 1000 0 0 1000 0 0
+pen 0.055 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arcTo.ensuresubpath.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.ensuresubpath.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.ensuresubpath.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 0
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.coincide.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L50 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 1 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 50 48 0 255 0 255 0
+name 2d.path.arcTo.coincide.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.collinear.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.collinear.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L200 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.collinear.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L200 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.shape.curve1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 25
+add 1 0 0 1 0 0 M0 0|L55 25
+add 1 0 0 1 0 0 M0 0|A20 20 0 0 1 75 45
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 10 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M0 0|L55 20
+add 1 0 0 1 0 0 M0 0|L55 30
+add 1 0 0 1 0 0 M0 0|L10 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M80 45
+add 1 0 0 1 0 0 M0 0|L81.5 45
+add 1 0 0 1 0 0 M0 0|A26.5 26.5 0 0 0 55 18.5
+add 1 0 0 1 0 0 M0 0|L55 31.5
+add 1 0 0 1 0 0 M0 0|A13.5 13.5 0 0 1 68.5 45
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+pixel 55 19 0 255 0 255 0
+pixel 55 20 0 255 0 255 0
+pixel 55 21 0 255 0 255 0
+pixel 64 22 0 255 0 255 0
+pixel 65 21 0 255 0 255 0
+pixel 72 28 0 255 0 255 0
+pixel 73 27 0 255 0 255 0
+pixel 78 36 0 255 0 255 0
+pixel 79 35 0 255 0 255 0
+pixel 80 44 0 255 0 255 0
+pixel 80 45 0 255 0 255 0
+pixel 80 46 0 255 0 255 0
+pixel 65 45 0 255 0 255 0
+name 2d.path.arcTo.shape.curve2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M0 0|L55 20
+add 1 0 0 1 0 0 M0 0|L55 30
+add 1 0 0 1 0 0 M0 0|L10 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 20
+add 1 0 0 1 0 0 M80 45
+add 1 0 0 1 0 0 M0 0|L78.5 45
+add 1 0 0 1 0 0 M0 0|A23.5 23.5 0 0 0 55 21.5
+add 1 0 0 1 0 0 M0 0|L55 28.5
+add 1 0 0 1 0 0 M0 0|A16.5 16.5 0 0 1 71.5 45
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M10 25
+add 1 0 0 1 0 0 M0 0|L55 25
+add 1 0 0 1 0 0 M0 0|A20 20 0 0 1 75 45
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 10 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 55 19 0 255 0 255 0
+pixel 55 20 0 255 0 255 0
+pixel 55 21 0 255 0 255 0
+pixel 64 22 0 255 0 255 0
+pixel 65 21 0 255 0 255 0
+pixel 72 28 0 255 0 255 0
+pixel 73 27 0 255 0 255 0
+pixel 78 36 0 255 0 255 0
+pixel 79 35 0 255 0 255 0
+pixel 80 44 0 255 0 255 0
+pixel 80 45 0 255 0 255 0
+pixel 80 46 0 255 0 255 0
+name 2d.path.arcTo.shape.start
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L190 25
+add 1 0 0 1 0 0 M0 0|A10 10 0 0 1 200 35
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arcTo.shape.end
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 -100
+add 1 0 0 1 0 0 M0 0|L-100 15
+add 1 0 0 1 0 0 M0 0|A10 10 0 0 0 -90 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arcTo.zero.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 -25
+add 1 0 0 1 0 0 M0 0|L50 -25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.zero.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L200 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arcTo.transformation
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 50
+add 1 0 0 1 100 0 M0 0|L0 50
+add 1 0 0 1 100 0 M0 0|A50 50 0 0 0 50 0
+add 1 0 0 1 100 0 M0 0|L-100 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 0 0 0 255 0 255 0
+pixel 50 0 0 255 0 255 0
+pixel 99 0 0 255 0 255 0
+pixel 0 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 99 25 0 255 0 255 0
+pixel 0 49 0 255 0 255 0
+pixel 50 49 0 255 0 255 0
+pixel 99 49 0 255 0 255 0
+name 2d.path.arcTo.scale
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 50
+add 0.1 0 0 1 100 0 M0 0|L0 50
+add 0.1 0 0 1 100 0 M0 0|A50 50 0 0 0 50 0
+add 0.1 0 0 1 100 0 M0 0|L-1000 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 0 0 0 255 0 255 0
+pixel 50 0 0 255 0 255 0
+pixel 99 0 0 255 0 255 0
+pixel 0 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 99 25 0 255 0 255 0
+pixel 0 49 0 255 0 255 0
+pixel 50 49 0 255 0 255 0
+pixel 99 49 0 255 0 255 0
+name 2d.path.arc.empty
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M205 25
+add 1 0 0 1 0 0 M0 0|A5 5 0 0 0 197.5 20.669872981077805
+add 1 0 0 1 0 0 M0 0|A5 5 0 0 0 197.5 29.33012701892219
+add 1 0 0 1 0 0 M0 0|A5 5 0 0 0 205 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.nonempty
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L205 25
+add 1 0 0 1 0 0 M0 0|A5 5 0 0 0 197.5 20.669872981077805
+add 1 0 0 1 0 0 M0 0|A5 5 0 0 0 197.5 29.33012701892219
+add 1 0 0 1 0 0 M0 0|A5 5 0 0 0 205 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.end
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 0
+add 1 0 0 1 0 0 M0 0|L-100 -25
+add 1 0 0 1 0 0 M0 0|A25 25 0 0 0 -125 -3.061616997868383e-15
+add 1 0 0 1 0 0 M0 0|A25 25 0 0 0 -100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.default
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L-50 -1.8369701987210297e-14
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 1 100.00000000000001 -150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 1 250 0
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 1 100.00000000000001 150
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.angle.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L100.00000000000001 150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 250 0
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 100.00000000000001 -150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 -50 -1.8369701987210297e-14
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.angle.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L99.99999999999997 150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 250 3.6739403974420595e-14
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 100.00000000000004 -150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 -50 -5.510910596163089e-14
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.angle.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L100.00000000000934 150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 250 0
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 100.00000000000934 -150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 0 -50 -1.867011651568984e-11
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.angle.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L50.00000000000374 85
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 1 -1.961524227068196 -4.999999999996756
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 1 101.96152422706444 -5.000000000003258
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 1 50.00000000000375 85
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.angle.5
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L-50 -1.863337711171542e-11
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 1 100.0000000000093 -150
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 1 250 -3.6739403974420595e-14
+add 1 0 0 1 0 0 M0 0|A150 150 0 0 1 100.00000000000936 150
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.angle.6
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L-10 24.999999999992546
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 0 79.99999999999353 76.96152422707004
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 0 80.00000000000648 -26.961524227062576
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 0 -10 24.999999999992532
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.angle.7
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L110 25
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 1 20.000000000000014 76.96152422706632
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 1 19.99999999999997 -26.961524227066306
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 1 110 24.999999999999986
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.angle.8
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L94.97250834853136 -14.717420520991503
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 0 -6.882549318233693 5.911375558759829
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 0 61.91004096970231 83.80604496223167
+add 1 0 0 1 0 0 M0 0|A60 60 0 0 0 94.97250834853136 -14.717420520991489
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.zero.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 20 0 255 0 255 0
+name 2d.path.arc.zero.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 20 0 255 0 255 0
+name 2d.path.arc.twopie.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 99.99999975 24.995000000008346
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 20 0 255 0 255 0
+name 2d.path.arc.twopie.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 25.001443389561594 68.30210349849885
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 24.997113304211744 -18.29960342633146
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 99.99999975 24.995000000008332
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 20 0 255 0 255 0
+name 2d.path.arc.twopie.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 25.001443389561594 -18.30210349849885
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 24.997113304211744 68.29960342633146
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 99.99999975 25.004999999991668
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 20 0 255 0 255 0
+name 2d.path.arc.twopie.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 25.00000000000001 68.30127018922194
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 24.99999999999998 -18.301270189221917
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 100 24.99999999999999
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 20 0 255 0 255 0
+name 2d.path.arc.twopie.5
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 255 255 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L29.19265817264288 70.4648713412841
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 21.02993735233543 -15.752122278359806
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 99.77740447502165 20.287250937075726
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 29.19265817264289 70.4648713412841
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+pixel 95 25 0 0 0 255 0
+name 2d.path.arc.twopie.6
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 255 255 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L64.1831092731613 -22.946213733156924
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 84.4310844716116 61.256039801786784
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 1.3858062552271377 36.69017393137018
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 64.1831092731613 -22.94621373315693
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+pixel 5 25 0 0 0 255 0
+name 2d.path.arc.shape.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 50 100
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 0 50.00000000000001
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 20 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.shape.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 50 0
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 0 0 49.99999999999999
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 20 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.shape.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 50
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 3.061616997868383e-15 100
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 -50 50.00000000000001
+add 1 0 0 1 0 0 M0 0|A50 50 0 0 1 -9.184850993605149e-15 0
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.shape.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 50
+add 1 0 0 1 0 0 M0 0|A100 100 0 0 0 -49.99999999999999 -50
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 150 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.shape.5
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M400 0
+add 1 0 0 1 0 0 M0 0|A100 100 0 0 1 250.00000000000003 86.60254037844388
+add 1 0 0 1 0 0 M0 0|A100 100 0 0 1 249.99999999999994 -86.60254037844383
+add 1 0 0 1 0 0 M0 0|A100 100 0 0 1 400 -2.4492935982947064e-14
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.arc.selfintersect.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M125 50
+add 1 0 0 1 0 0 M0 0|A25 25 0 0 0 100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 0
+add 1 0 0 1 0 0 M0 0|A25 25 0 0 0 1.5308084989341915e-15 -25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+name 2d.path.arc.selfintersect.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-25 50
+add 1 0 0 1 0 0 M0 0|A25 25 0 0 0 -50 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 180 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M125 0
+add 1 0 0 1 0 0 M0 0|A25 25 0 0 0 100 -25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 180 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+pixel 90 10 0 255 0 255 0
+pixel 97 1 0 255 0 255 0
+pixel 97 2 0 255 0 255 0
+pixel 97 3 0 255 0 255 0
+pixel 2 48 0 255 0 255 0
+name 2d.path.arc.scale.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 2 0 0 0.5 0 0 M81 50
+add 2 0 0 0.5 0 0 M0 0|A56 56 0 0 1 -2.999999999999986 98.49742261192857
+add 2 0 0 0.5 0 0 M0 0|A56 56 0 0 1 -3.000000000000025 1.502577388071451
+add 2 0 0 0.5 0 0 M0 0|A56 56 0 0 1 81 49.999999999999986
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 2 0 0 0.5 0 0 M-25 50
+add 2 0 0 0.5 0 0 M0 0|L-1 50
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 -36.99999999999999 70.78460969082653
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 -37.000000000000014 29.21539030917348
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 -1 49.99999999999999
+add 2 0 0 0.5 0 0 M75 50
+add 2 0 0 0.5 0 0 M0 0|L99 50
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 63.00000000000001 70.78460969082653
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 62.999999999999986 29.21539030917348
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 99 49.99999999999999
+add 2 0 0 0.5 0 0 M25 -25
+add 2 0 0 0.5 0 0 M0 0|L49 -25
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 13.000000000000005 -4.215390309173472
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 12.99999999999999 -45.78460969082652
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 49 -25.000000000000007
+add 2 0 0 0.5 0 0 M25 125
+add 2 0 0 0.5 0 0 M0 0|L49 125
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 13.000000000000005 145.78460969082653
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 12.99999999999999 104.21539030917347
+add 2 0 0 0.5 0 0 M0 0|A24 24 0 0 1 49 125
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 0 0 0 255 0 255 0
+pixel 50 0 0 255 0 255 0
+pixel 99 0 0 255 0 255 0
+pixel 0 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 99 25 0 255 0 255 0
+pixel 0 49 0 255 0 255 0
+pixel 50 49 0 255 0 255 0
+pixel 99 49 0 255 0 255 0
+name 2d.path.arc.scale.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 100 0 0 100 0 0 M0.6 0
+add 100 0 0 100 0 0 M0 0|A0.6 0.6 0 0 1 3.6739403974420595e-17 0.6
+paint color 0 255 0 1
+opacity 1
+pull 0.01 -0 -0 0.01 0 0
+matrix 100 0 0 100 0 0
+pen 1.2 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 50 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 98 25 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 50 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.rect.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.newsubpath
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L-50 25
+add 1 0 0 1 0 0 M200 25
+add 1 0 0 1 0 0 M0 0|L201 25
+add 1 0 0 1 0 0 M0 0|L201 26
+add 1 0 0 1 0 0 M0 0|L200 26
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M200 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.closed
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L200 50
+add 1 0 0 1 0 0 M0 0|L200 150
+add 1 0 0 1 0 0 M0 0|L100 150
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 50
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.end.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M200 100
+add 1 0 0 1 0 0 M0 0|L600 100
+add 1 0 0 1 0 0 M0 0|L600 1100
+add 1 0 0 1 0 0 M0 0|L200 1100
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M200 100
+add 1 0 0 1 0 0 M0 0|L-2000 -1000
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.end.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M150 150
+add 1 0 0 1 0 0 M0 0|L2150 150
+add 1 0 0 1 0 0 M0 0|L2150 2150
+add 1 0 0 1 0 0 M0 0|L150 2150
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M150 150
+add 1 0 0 1 0 0 M0 0|L160 160
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 450 round bevel 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.rect.zero.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 50
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.zero.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 -100
+add 1 0 0 1 0 0 M0 0|L50 -100
+add 1 0 0 1 0 0 M0 0|L50 150
+add 1 0 0 1 0 0 M0 0|L50 150
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M50 -100
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.zero.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M50 25
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M50 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.zero.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.zero.5
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.zero.6
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L1100 25
+add 1 0 0 1 0 0 M0 0|L1100 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 1.5
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.rect.negative
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 0
+add 1 0 0 1 0 0 M0 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 50
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 25 12 0 255 0 255 0
+pixel 75 12 0 255 0 255 0
+pixel 25 37 0 255 0 255 0
+pixel 75 37 0 255 0 255 0
+name 2d.path.rect.winding
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 0|L50 50
+add 1 0 0 1 0 0 M0 0|L50 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 50
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M0 0|L100 25
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 25
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M100 25
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 25 12 0 255 0 255 0
+pixel 75 12 0 255 0 255 0
+pixel 25 37 0 255 0 255 0
+pixel 75 37 0 255 0 255 0
+name 2d.path.rect.selfintersect
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M45 20
+add 1 0 0 1 0 0 M0 0|L55 20
+add 1 0 0 1 0 0 M0 0|L55 30
+add 1 0 0 1 0 0 M0 0|L45 30
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M45 20
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 90 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.newsubpath
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L-50 25
+round 1 0 0 1 0 0 200 25 1 1 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M200 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.closed
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 100 50 100 100 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M100 50
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.end.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 200 100 400 1000 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M200 100
+add 1 0 0 1 0 0 M0 0|L-2000 -1000
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.end.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 150 150 2000 2000 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M150 150
+add 1 0 0 1 0 0 M0 0|L160 160
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 450 round bevel 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.roundrect.end.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 101 51 2000 2000 500 500 500 500 500 500 500 500
+add 1 0 0 1 0 0 M101 51
+add 1 0 0 1 0 0 M0 0|L-1 -1
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.roundrect.end.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 -1 -1 2000 2000 1000 1000 1000 1000 1000 1000 1000 1000
+add 1 0 0 1 0 0 M-1 -1
+add 1 0 0 1 0 0 M0 0|L-150 -150
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 10 butt miter 10
+draw
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+name 2d.path.roundrect.zero.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 50 100 0 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M0 50
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.zero.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 50 -100 0 250 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M50 -100
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.zero.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 50 25 0 0 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M50 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.zero.4
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 100 25 0 0 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M100 25
+add 1 0 0 1 0 0 M0 0|L0 25
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.zero.5
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+round 1 0 0 1 0 0 100 25 0 0 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.zero.6
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 100 25 1000 0 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 200 butt miter 1.5
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.selfintersect
+size 100 50
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 45 20 10 10 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M45 20
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 90 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.roundrect.4.radii.1.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 20 20 0 0 0 0 0 0
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 255 0 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.path.roundrect.4.radii.2.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 0 0 20 20 0 0 0 0
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 98 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.path.roundrect.4.radii.3.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 0 0 0 0 20 20 0 0
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 255 0 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.path.roundrect.4.radii.4.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 0 0 0 0 0 0 20 20
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+pixel 1 48 255 0 0 255 0
+name 2d.path.roundrect.3.radii.1.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 20 20 0 0 0 0 0 0
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 255 0 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 0 255 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.path.roundrect.3.radii.2.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 0 0 20 20 0 0 20 20
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 98 48 0 255 0 255 0
+pixel 1 48 255 0 0 255 0
+name 2d.path.roundrect.3.radii.3.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 0 0 0 0 20 20 0 0
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 255 0 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.path.roundrect.2.radii.1.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 20 20 0 0 20 20 0 0
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 255 0 0 255 0
+pixel 98 1 0 255 0 255 0
+pixel 98 48 255 0 0 255 0
+pixel 1 48 0 255 0 255 0
+name 2d.path.roundrect.2.radii.2.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 0 0 20 20 0 0 20 20
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 0 255 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 98 48 0 255 0 255 0
+pixel 1 48 255 0 0 255 0
+name 2d.path.roundrect.1.radius.double
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 20 20 20 20 20 20 20 20
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 255 0 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 98 48 255 0 0 255 0
+pixel 1 48 255 0 0 255 0
+name 2d.path.roundrect.1.radius.double.single.argument
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 20 20 20 20 20 20 20 20
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 1 1 255 0 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 98 48 255 0 0 255 0
+pixel 1 48 255 0 0 255 0
+name 2d.path.roundrect.radius.intersecting.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 40 40 40 40 40 40 40 40
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 2 25 0 255 0 255 0
+pixel 50 1 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 50 48 0 255 0 255 0
+pixel 97 25 0 255 0 255 0
+pixel 1 1 255 0 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 1 48 255 0 0 255 0
+pixel 98 48 255 0 0 255 0
+name 2d.path.roundrect.radius.intersecting.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 0 0 100 50 1000 1000 1000 1000 1000 1000 1000 1000
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 2 25 0 255 0 255 0
+pixel 50 1 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 50 48 0 255 0 255 0
+pixel 97 25 0 255 0 255 0
+pixel 1 1 255 0 0 255 0
+pixel 98 1 255 0 0 255 0
+pixel 1 48 255 0 0 255 0
+pixel 98 48 255 0 0 255 0
+name 2d.path.roundrect.radius.noargument
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+round 1 0 0 1 0 0 10 10 80 30 0 0 0 0 0 0 0 0
+add 1 0 0 1 0 0 M10 10
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 10 9 255 0 0 255 0
+pixel 9 10 255 0 0 255 0
+pixel 10 10 0 255 0 255 0
+pixel 90 10 255 0 0 255 0
+pixel 89 9 255 0 0 255 0
+pixel 89 10 0 255 0 255 0
+pixel 89 40 255 0 0 255 0
+pixel 90 39 255 0 0 255 0
+pixel 89 39 0 255 0 255 0
+pixel 9 39 255 0 0 255 0
+pixel 10 40 255 0 0 255 0
+pixel 10 39 0 255 0 255 0
+name 2d.path.fill.overlap
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 10
+add 1 0 0 1 0 0 M0 0|L90 10
+add 1 0 0 1 0 0 M0 0|L90 40
+add 1 0 0 1 0 0 M0 0|L10 40
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M10 10
+paint color 0 255 0 0.5
+opacity 1
+fill nonzero
+pixel 50 25 0 127 0 255 1
+name 2d.path.fill.winding.evenodd.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill evenodd
+pixel 50 25 0 255 0 255 0
+name 2d.path.fill.winding.add
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-10 -10
+add 1 0 0 1 0 0 M0 0|L110 -10
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L-10 60
+add 1 0 0 1 0 0 M0 0|L-10 -10
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.fill.winding.subtract.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-10 -10
+add 1 0 0 1 0 0 M0 0|L110 -10
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L-10 60
+add 1 0 0 1 0 0 M0 0|L-10 -10
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.fill.winding.subtract.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-10 -10
+add 1 0 0 1 0 0 M0 0|L110 -10
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L-10 60
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.fill.winding.subtract.3
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-10 -10
+add 1 0 0 1 0 0 M0 0|L110 -10
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L-10 60
+add 1 0 0 1 0 0 M0 0|L-10 -10
+add 1 0 0 1 0 0 M0 0|L-20 -20
+add 1 0 0 1 0 0 M0 0|L120 -20
+add 1 0 0 1 0 0 M0 0|L120 70
+add 1 0 0 1 0 0 M0 0|L-20 70
+add 1 0 0 1 0 0 M0 0|L-20 -20
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.fill.closed.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.fill.closed.unaffected
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 255 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 90 10 0 255 0 255 0
+pixel 10 40 0 255 0 255 0
+name 2d.path.stroke.overlap
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 20
+add 1 0 0 1 0 0 M0 0|L100 20
+add 1 0 0 1 0 0 M0 30
+add 1 0 0 1 0 0 M0 0|L100 30
+paint color 0 255 0 0.5
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 127 0 255 1
+name 2d.path.stroke.union
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 10
+add 1 0 0 1 0 0 M0 0|L100 10
+add 1 0 0 1 0 0 M100 40
+add 1 0 0 1 0 0 M0 0|L0 40
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 40 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.stroke.unaffected
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L-100 -100
+add 1 0 0 1 0 0 M0 0|L200 -100
+add 1 0 0 1 0 0 M0 0|L200 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 25
+add 1 0 0 1 0 0 M0 0|L-100 -100
+add 1 0 0 1 0 0 M0 0|L200 -100
+add 1 0 0 1 0 0 M0 0|L200 25
+add 1 0 0 1 0 0 M0 0|Z
+paint color 0 255 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.stroke.scale1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 12.5
+add 1 0 0 1 0 0 M0 0|L75 12.5
+add 1 0 0 1 0 0 M0 0|L75 37.5
+add 1 0 0 1 0 0 M0 0|L25 37.5
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M25 12.5
+paint color 0 255 0 1
+opacity 1
+pull 0.02 -0 -0 0.04 0 0
+matrix 50 0 0 25 0 0
+pen 1 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-25 -12.5
+add 1 0 0 1 0 0 M0 0|L125 -12.5
+add 1 0 0 1 0 0 M0 0|L125 62.5
+add 1 0 0 1 0 0 M0 0|L-25 62.5
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M-25 -12.5
+paint color 255 0 0 1
+opacity 1
+pull 0.02 -0 -0 0.04 0 0
+matrix 50 0 0 25 0 0
+pen 1 butt miter 10
+draw
+pixel 0 0 0 255 0 255 0
+pixel 50 0 0 255 0 255 0
+pixel 99 0 0 255 0 255 0
+pixel 0 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 99 25 0 255 0 255 0
+pixel 0 49 0 255 0 255 0
+pixel 50 49 0 255 0 255 0
+pixel 99 49 0 255 0 255 0
+name 2d.path.stroke.scale2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M25 12.5
+add 1 0 0 1 0 0 M0 0|L75 12.5
+add 1 0 0 1 0 0 M0 0|L75 37.5
+add 1 0 0 1 0 0 M0 0|L25 37.5
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M25 12.5
+paint color 0 255 0 1
+opacity 1
+pull 2.4492935982947064e-18 -0.02 0.04 1.2246467991473532e-18 -0 0
+matrix 1.5308084989341915e-15 25 -50 3.061616997868383e-15 0 0
+pen 1 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-25 -12.5
+add 1 0 0 1 0 0 M0 0|L125 -12.5
+add 1 0 0 1 0 0 M0 0|L125 62.5
+add 1 0 0 1 0 0 M0 0|L-25 62.5
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M-25 -12.5
+paint color 255 0 0 1
+opacity 1
+pull 2.4492935982947064e-18 -0.02 0.04 1.2246467991473532e-18 -0 0
+matrix 1.5308084989341915e-15 25 -50 3.061616997868383e-15 0 0
+pen 1 butt miter 10
+draw
+pixel 0 0 0 255 0 255 0
+pixel 50 0 0 255 0 255 0
+pixel 99 0 0 255 0 255 0
+pixel 0 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 99 25 0 255 0 255 0
+pixel 0 49 0 255 0 255 0
+pixel 50 49 0 255 0 255 0
+pixel 99 49 0 255 0 255 0
+name 2d.path.stroke.skew
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M49 -50
+add 1 0 0 1 0 0 M0 0|L201 -50
+paint color 0 255 0 1
+opacity 1
+pull 0.7071067811865476 -0.002498610534228083 0.7071067811865475 0.0024986105342280833 -0 0
+matrix 0.7071067811865476 0.7071067811865475 -200.11121907579295 200.11121907579297 0 0
+pen 1 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -150 0 M49 -50
+add 1 0 0 1 -150 0 M0 0|L199 -50
+paint color 255 0 0 1
+opacity 1
+pull 0.7071067811865476 -0.004979625219623573 0.7071067811865475 0.004979625219623574 106.06601717798213 -0.746943782943536
+matrix 0.7071067811865476 0.7071067811865475 -100.40916292848974 100.40916292848975 -150 0
+pen 1 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -150 0 M49 -50
+add 1 0 0 1 -150 0 M0 0|L199 -50
+paint color 255 0 0 1
+opacity 1
+pull 0.7071067811865476 -0.004979625219623573 0.7071067811865475 0.004979625219623574 106.06601717798213 -0.746943782943536
+matrix 0.7071067811865476 0.7071067811865475 -100.40916292848974 100.40916292848975 -150 0
+pen 1 butt miter 10
+draw
+pixel 0 0 0 255 0 255 0
+pixel 50 0 0 255 0 255 0
+pixel 99 0 0 255 0 255 0
+pixel 0 25 0 255 0 255 0
+pixel 50 25 0 255 0 255 0
+pixel 99 25 0 255 0 255 0
+pixel 0 49 0 255 0 255 0
+pixel 50 49 0 255 0 255 0
+pixel 99 49 0 255 0 255 0
+name 2d.path.stroke.empty
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M40 25
+add 1 0 0 1 0 0 M60 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 100 round round 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.stroke.prune.corner
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-1000 200
+add 1 0 0 1 0 0 M0 0|L-100 200
+add 1 0 0 1 0 0 M0 0|L-100 200
+add 1 0 0 1 0 0 M0 0|L-100 200
+add 1 0 0 1 0 0 M0 0|L-100 1000
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 400 butt miter 1.4
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.transformation.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -100 0 M100 0
+add 1 0 0 1 -100 0 M0 0|L200 0
+add 1 0 0 1 -100 0 M0 0|L200 50
+add 1 0 0 1 -100 0 M0 0|L100 50
+add 1 0 0 1 -100 0 M0 0|Z
+add 1 0 0 1 -100 0 M100 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.transformation.multiple
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -100 0 M0 0
+add 1 0 0 1 -100 0 M0 0|L100 0
+add 1 0 0 1 -100 0 M0 0|L100 50
+add 1 0 0 1 -100 0 M0 0|L0 50
+add 1 0 0 1 -100 0 M0 0|Z
+add 1 0 0 1 -100 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 -100 0 M0 0
+add 1 0 0 1 -100 0 M0 0|L100 0
+add 1 0 0 1 -100 0 M0 0|L100 50
+add 1 0 0 1 -100 0 M0 0|L0 50
+add 1 0 0 1 -100 0 M0 0|Z
+add 1 0 0 1 -100 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 -50 M0 25
+add 1 0 0 1 0 -50 M0 0|L100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 -0 50
+matrix 1 0 0 1 0 -50
+pen 50 butt miter 10
+draw
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 -50 M0 25
+add 1 0 0 1 0 -50 M0 0|L100 25
+paint color 255 0 0 1
+opacity 1
+pull 1 -0 -0 1 0 0
+matrix 1 0 0 1 0 0
+pen 50 butt miter 10
+draw
+pixel 50 25 0 255 0 255 0
+name 2d.path.transformation.changing
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 100 0 M0 0|L0 0
+add 1 0 0 1 100 50 M0 0|L0 0
+add 1 0 0 1 0 50 M0 0|L0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.empty
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.basic.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.basic.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-100 0
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L-100 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M-100 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.winding.evenodd.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+clip evenodd
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.winding.1
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-10 -10
+add 1 0 0 1 0 0 M0 0|L110 -10
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L-10 60
+add 1 0 0 1 0 0 M0 0|L-10 -10
+add 1 0 0 1 0 0 M0 0|L0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.winding.2
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-10 -10
+add 1 0 0 1 0 0 M0 0|L110 -10
+add 1 0 0 1 0 0 M0 0|L110 60
+add 1 0 0 1 0 0 M0 0|L-10 60
+add 1 0 0 1 0 0 M0 0|L-10 -10
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L0 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.path.clip.unaffected
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+clip nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.state.saverestore.transformation
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M-200 0
+add 1 0 0 1 0 0 M0 0|L-100 0
+add 1 0 0 1 0 0 M0 0|L-100 50
+add 1 0 0 1 0 0 M0 0|L-200 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M-200 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.state.saverestore.path
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.state.saverestore.bitmap
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.order
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1.2246467991473532e-16 1 -2 6.123233995736766e-17 0 0 M0 -50
+add 1.2246467991473532e-16 1 -2 6.123233995736766e-17 0 0 M0 0|L50 -50
+add 1.2246467991473532e-16 1 -2 6.123233995736766e-17 0 0 M0 0|L50 0
+add 1.2246467991473532e-16 1 -2 6.123233995736766e-17 0 0 M0 0|L0 0
+add 1.2246467991473532e-16 1 -2 6.123233995736766e-17 0 0 M0 0|Z
+add 1.2246467991473532e-16 1 -2 6.123233995736766e-17 0 0 M0 -50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 75 25 0 255 0 255 0
+name 2d.transformation.scale.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 2 0 0 4 0 0 M0 0
+add 2 0 0 4 0 0 M0 0|L50 0
+add 2 0 0 4 0 0 M0 0|L50 12.5
+add 2 0 0 4 0 0 M0 0|L0 12.5
+add 2 0 0 4 0 0 M0 0|Z
+add 2 0 0 4 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 90 40 0 255 0 255 0
+name 2d.transformation.scale.zero
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 0 0 0 1 50 0 M0 0
+add 0 0 0 1 50 0 M0 0|L100 0
+add 0 0 0 1 50 0 M0 0|L100 50
+add 0 0 0 1 50 0 M0 0|L0 50
+add 0 0 0 1 50 0 M0 0|Z
+add 0 0 0 1 50 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 0 0 25 M0 0
+add 1 0 0 0 0 25 M0 0|L100 0
+add 1 0 0 0 0 25 M0 0|L100 50
+add 1 0 0 0 0 25 M0 0|L0 50
+add 1 0 0 0 0 25 M0 0|Z
+add 1 0 0 0 0 25 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.scale.negative
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add -1 0 0 1 0 0 M-50 0
+add -1 0 0 1 0 0 M0 0|L0 0
+add -1 0 0 1 0 0 M0 0|L0 50
+add -1 0 0 1 0 0 M0 0|L-50 50
+add -1 0 0 1 0 0 M0 0|Z
+add -1 0 0 1 0 0 M-50 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 -1 0 0 M50 -50
+add 1 0 0 -1 0 0 M0 0|L100 -50
+add 1 0 0 -1 0 0 M0 0|L100 0
+add 1 0 0 -1 0 0 M0 0|L50 0
+add 1 0 0 -1 0 0 M0 0|Z
+add 1 0 0 -1 0 0 M50 -50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 25 25 0 255 0 255 0
+pixel 75 25 0 255 0 255 0
+name 2d.transformation.scale.large
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 100000 0 0 100000 0 0 M0 0
+add 100000 0 0 100000 0 0 M0 0|L1 0
+add 100000 0 0 100000 0 0 M0 0|L1 1
+add 100000 0 0 100000 0 0 M0 0|L0 1
+add 100000 0 0 100000 0 0 M0 0|Z
+add 100000 0 0 100000 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.rotate.zero
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.rotate.radians
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add -1 1.2246467991473532e-16 -1.2246467991473532e-16 -1 0 0 M-100 -50
+add -1 1.2246467991473532e-16 -1.2246467991473532e-16 -1 0 0 M0 0|L0 -50
+add -1 1.2246467991473532e-16 -1.2246467991473532e-16 -1 0 0 M0 0|L0 0
+add -1 1.2246467991473532e-16 -1.2246467991473532e-16 -1 0 0 M0 0|L-100 0
+add -1 1.2246467991473532e-16 -1.2246467991473532e-16 -1 0 0 M0 0|Z
+add -1 1.2246467991473532e-16 -1.2246467991473532e-16 -1 0 0 M-100 -50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.rotate.direction
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 6.123233995736766e-17 1 -1 6.123233995736766e-17 0 0 M0 -100
+add 6.123233995736766e-17 1 -1 6.123233995736766e-17 0 0 M0 0|L50 -100
+add 6.123233995736766e-17 1 -1 6.123233995736766e-17 0 0 M0 0|L50 0
+add 6.123233995736766e-17 1 -1 6.123233995736766e-17 0 0 M0 0|L0 0
+add 6.123233995736766e-17 1 -1 6.123233995736766e-17 0 0 M0 0|Z
+add 6.123233995736766e-17 1 -1 6.123233995736766e-17 0 0 M0 -100
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.rotate.wrap
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add -1 1.7133542148222402e-13 -1.7133542148222402e-13 -1 0 0 M-100 -50
+add -1 1.7133542148222402e-13 -1.7133542148222402e-13 -1 0 0 M0 0|L0 -50
+add -1 1.7133542148222402e-13 -1.7133542148222402e-13 -1 0 0 M0 0|L0 0
+add -1 1.7133542148222402e-13 -1.7133542148222402e-13 -1 0 0 M0 0|L-100 0
+add -1 1.7133542148222402e-13 -1.7133542148222402e-13 -1 0 0 M0 0|Z
+add -1 1.7133542148222402e-13 -1.7133542148222402e-13 -1 0 0 M-100 -50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+pixel 98 2 0 255 0 255 0
+pixel 98 47 0 255 0 255 0
+name 2d.transformation.rotate.wrapnegative
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add -1 -1.7133542148222402e-13 1.7133542148222402e-13 -1 0 0 M-100 -50
+add -1 -1.7133542148222402e-13 1.7133542148222402e-13 -1 0 0 M0 0|L0 -50
+add -1 -1.7133542148222402e-13 1.7133542148222402e-13 -1 0 0 M0 0|L0 0
+add -1 -1.7133542148222402e-13 1.7133542148222402e-13 -1 0 0 M0 0|L-100 0
+add -1 -1.7133542148222402e-13 1.7133542148222402e-13 -1 0 0 M0 0|Z
+add -1 -1.7133542148222402e-13 1.7133542148222402e-13 -1 0 0 M-100 -50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+pixel 98 2 0 255 0 255 0
+pixel 98 47 0 255 0 255 0
+name 2d.transformation.translate.basic
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 100 50 M-100 -50
+add 1 0 0 1 100 50 M0 0|L0 -50
+add 1 0 0 1 100 50 M0 0|L0 0
+add 1 0 0 1 100 50 M0 0|L-100 0
+add 1 0 0 1 100 50 M0 0|Z
+add 1 0 0 1 100 50 M-100 -50
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 90 40 0 255 0 255 0
+name 2d.transformation.transform.identity
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
+name 2d.transformation.transform.multiply
+size 100 50
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 255 0 0 1
+opacity 1
+fill nonzero
+matrix 1 0 0 1 0 0
+path
+add 1 0 0 1 0 0 M0 0
+add 1 0 0 1 0 0 M0 0|L100 0
+add 1 0 0 1 0 0 M0 0|L100 50
+add 1 0 0 1 0 0 M0 0|L0 50
+add 1 0 0 1 0 0 M0 0|Z
+add 1 0 0 1 0 0 M0 0
+paint color 0 255 0 1
+opacity 1
+fill nonzero
+pixel 50 25 0 255 0 255 0
