@@ -1,0 +1,10 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! A crate that proves of itself that it does nothing but allocate (`specs/Allows.antt`), and calls all of scrawl. Its proof
+//! fails if scrawl does not say the same of its own functions.
+
+#![targets("x86_64-linux")]
+#![total]
+
+// <A function or more that call every public function of scrawl.>

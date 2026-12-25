@@ -1,0 +1,428 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Paths: how they are built, and the lines that their curves become.
+
+use crate::error::DrawError;
+use crate::fill::MAX_LINES;
+use crate::real::{Real, distance, held, real, stretch, whole};
+use crate::stroke::{self, Stroke};
+use core::num::casts::FloatCast;
+use squiggle::{Arc, Matrix, Point, Step};
+use std::vec::Vec;
+
+/// Which places are inside of a path that goes around them more than once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rule {
+    /// Those that it goes around more often one way than the other.
+    NonZero,
+    /// Those that it goes around an odd number of times.
+    EvenOdd,
+}
+
+/// Lines, curves and arcs, each from where the last one ended. Its first step is a move.
+#[derive(Clone, Debug, PartialEq, Drop)]
+pub struct Path {
+    steps: Vec<Step>,
+}
+
+/// The lines of a subpath, whose curves are lines too.
+#[derive(Clone, Drop)]
+pub(crate) struct Strip {
+    pub(crate) points: Vec<Point>,
+    pub(crate) is_closed: bool,
+}
+
+impl Path {
+    pub fn new() -> Path {
+        Path { steps: Vec::new() }
+    }
+
+    /// Adds a step, as squiggle's `Steps` reads them from path data. In an empty path a line only sets the place where the next step begins,
+    /// a curve begins at its first control point, and an arc or a close leaves nothing.
+    pub fn push(&mut self, step: &Step) {
+        if self.steps.is_empty() {
+            match *step {
+                Step::Move(_) => {}
+                Step::Line(to) => {
+                    self.steps.push(Step::Move(to));
+                    return;
+                }
+                Step::Quad(control, _) => self.steps.push(Step::Move(control)),
+                Step::Cubic(control, _, _) => self.steps.push(Step::Move(control)),
+                Step::Arc(_) | Step::Close => return,
+            }
+        }
+        self.steps.push(*step);
+    }
+
+    pub fn move_to(&mut self, to: Point) {
+        self.push(&Step::Move(to));
+    }
+
+    pub fn line_to(&mut self, to: Point) {
+        self.push(&Step::Line(to));
+    }
+
+    pub fn quad_to(&mut self, control: Point, to: Point) {
+        self.push(&Step::Quad(control, to));
+    }
+
+    pub fn cubic_to(&mut self, first: Point, second: Point, to: Point) {
+        self.push(&Step::Cubic(first, second, to));
+    }
+
+    /// A line back to where the subpath began. A step behind it that is no move begins there.
+    pub fn close(&mut self) {
+        self.push(&Step::Close);
+    }
+
+    /// A closed rectangle, clockwise where y points down.
+    pub fn rect(&mut self, x: f64, y: f64, width: f64, height: f64) {
+        let (right, bottom) = (held(real(x) + real(width)), held(real(y) + real(height)));
+        self.move_to(Point::new(x, y));
+        self.line_to(Point::new(right, y));
+        self.line_to(Point::new(right, bottom));
+        self.line_to(Point::new(x, bottom));
+        self.close();
+    }
+
+    /// A closed rectangle whose corners are quarters of ellipses: `radii` are those of the top left, top right, bottom right and bottom left
+    /// corner, across and down. If two do not fit on a side, all shrink in proportion until they do. A radius below 0 is 0.
+    pub fn rounded_rect(&mut self, x: f64, y: f64, width: f64, height: f64, radii: [Point; 4]) {
+        let (left, top) = (real(x).min(real(x) + real(width)), real(y).min(real(y) + real(height)));
+        let (across, down) = (real(width).abs(), real(height).abs());
+        let (right, bottom) = (left + across, top + down);
+        let zero = real(0.0);
+        let radius = |p: Point| (real(p.x()).max(zero), real(p.y()).max(zero));
+        let (tl, tr, br, bl) = (radius(radii[0]), radius(radii[1]), radius(radii[2]), radius(radii[3]));
+        let mut share = real(1.0);
+        for (sum, side) in [(tl.0 + tr.0, across), (bl.0 + br.0, across), (tl.1 + bl.1, down), (tr.1 + br.1, down)] {
+            if sum > side {
+                share = share.min(side / sum);
+            }
+        }
+        let point = |x: Real, y: Real| Point::new(held(x), held(y));
+        let shrunk = |r: (Real, Real)| (r.0 * share, r.1 * share);
+        let (tl, tr, br, bl) = (shrunk(tl), shrunk(tr), shrunk(br), shrunk(bl));
+        let corner = |r: (Real, Real), to: Point| Step::Arc(Arc::new(point(r.0, r.1), 0.0, false, true, to));
+        self.move_to(point(left + tl.0, top));
+        self.line_to(point(right - tr.0, top));
+        self.push(&corner(tr, point(right, top + tr.1)));
+        self.line_to(point(right, bottom - br.1));
+        self.push(&corner(br, point(right - br.0, bottom)));
+        self.line_to(point(left + bl.0, bottom));
+        self.push(&corner(bl, point(left, bottom - bl.1)));
+        self.line_to(point(left, top + tl.1));
+        self.push(&corner(tl, point(left + tl.0, top)));
+        self.close();
+    }
+
+    /// A whole ellipse, closed. It begins at its right and goes clockwise where y points down. A radius counts without its sign.
+    pub fn ellipse(&mut self, center: Point, radii: Point) {
+        self.move_to(on(center, radii, 0.0, 0.0));
+        self.turn(center, radii, 0.0, 0.0, 360.0);
+        self.close();
+    }
+
+    /// Part of an ellipse whose first radius is turned by `rotation`: from the angle `start` through `sweep`, all in degrees, clockwise where y
+    /// points down and `sweep` is above 0. A line leads to it from where the path is. A sweep beyond a whole turn is one.
+    pub fn arc(&mut self, center: Point, radii: Point, rotation: f64, start: f64, sweep: f64) {
+        self.line_to(on(center, radii, rotation, start));
+        self.turn(center, radii, rotation, start, held(real(sweep).max(real(-360.0)).min(real(360.0))));
+    }
+
+    /// An arc from where the path is, in pieces of 120 degrees at most: the center of such a piece is well known from its ends.
+    fn turn(&mut self, center: Point, radii: Point, rotation: f64, start: f64, sweep: f64) {
+        let size = real(sweep).abs();
+        let count: u32 = if size > real(240.0) {
+            3
+        } else if size > real(120.0) {
+            2
+        } else {
+            1
+        };
+        for k in 1..=count {
+            let angle = held(real(start) + real(sweep) * whole(k) / whole(count));
+            self.push(&Step::Arc(Arc::new(radii, rotation, false, sweep > 0.0, on(center, radii, rotation, angle))));
+        }
+    }
+
+    /// Adds all steps of another path.
+    pub fn append(&mut self, other: &Path) {
+        self.steps.extend_from_slice(&other.steps);
+    }
+
+    /// The path with every point moved through `matrix`. A matrix that flattens the plane makes a line of an arc. To draw through one, hand it
+    /// to `Picture::fill`.
+    pub fn mapped(&self, matrix: &Matrix) -> Path {
+        let mut steps = Vec::new();
+        for step in &self.steps {
+            steps.push(step.mapped(matrix));
+        }
+        Path { steps }
+    }
+
+    /// The steps, of which the first is a move.
+    pub fn steps(&self) -> &[Step] {
+        &self.steps
+    }
+
+    /// The top left and the bottom right corner of the box around all lines and curves, but not around control points. It is None if there are none.
+    /// Curves count as lines that stray from them by less than a millionth of the path's size.
+    pub fn bounds(&self) -> Option<(Point, Point)> {
+        let scale = self.own_scale();
+        let mut found: Option<(Point, Point)> = None;
+        let mut pen = Pen::new();
+        let mut points = Vec::new();
+        for step in &self.steps {
+            let from = pen.at;
+            pen.go(step, scale, &mut points);
+            if !points.is_empty() {
+                found = Some(around(found, from));
+            }
+            for &p in &points {
+                found = Some(around(found, p));
+            }
+        }
+        found
+    }
+
+    /// Whether a point is inside of the path, each subpath closed. Curves count as in `bounds`. A point on the path itself may be either.
+    pub fn contains(&self, point: Point, rule: Rule) -> bool {
+        let scale = self.own_scale();
+        let mut turns: i64 = 0;
+        let mut pen = Pen::new();
+        let mut points = Vec::new();
+        for step in &self.steps {
+            let (mut from, start) = (pen.at, pen.start);
+            pen.go(step, scale, &mut points);
+            if let Step::Move(_) = *step {
+                turns = turns.saturating_add(crossing(from, start, point));
+            }
+            for &p in &points {
+                turns = turns.saturating_add(crossing(from, p, point));
+                from = p;
+            }
+        }
+        turns = turns.saturating_add(crossing(pen.at, pen.start, point));
+        is_inside(turns, rule)
+    }
+
+    /// The outline of the path's stroke, as a picture has it to which `matrix` leads: lines, to be filled by `Rule::NonZero`. The pen is drawn
+    /// where the path is, and goes through the matrix with it.
+    pub fn stroked(&self, stroke: &Stroke, matrix: &Matrix) -> Result<Path, DrawError> {
+        let mut out = Path::new();
+        let mut sink = stroke::Sink::Path(&mut out, 0);
+        stroke::draw(self, stroke, matrix, &mut sink)?;
+        Ok(out)
+    }
+
+    /// How finely the path's own curves are taken where no picture says so: 4096 times 1/1024 of its size.
+    fn own_scale(&self) -> f64 {
+        let mut found: Option<(Point, Point)> = None;
+        let mut radius = real(0.0);
+        for step in &self.steps {
+            match *step {
+                Step::Move(p) | Step::Line(p) => found = Some(around(found, p)),
+                Step::Quad(c, p) => found = Some(around(Some(around(found, c)), p)),
+                Step::Cubic(c, d, p) => found = Some(around(Some(around(Some(around(found, c)), d)), p)),
+                Step::Arc(arc) => {
+                    found = Some(around(found, arc.to()));
+                    radius = radius.max(real(arc.radii().x()).abs()).max(real(arc.radii().y()).abs());
+                }
+                Step::Close => {}
+            }
+        }
+        let Some((low, high)) = found else { return 1.0 };
+        let size = (real(high.x()) - real(low.x())).max(real(high.y()) - real(low.y())).max(radius);
+        if size > real(0.0) { held(real(4096.0) / size) } else { 1.0 }
+    }
+
+    /// The subpaths as lines, each of which strays from its curve by 1/1024 of a pixel at most through `matrix`. A move alone is none.
+    pub(crate) fn strips(&self, matrix: &Matrix) -> Result<Vec<Strip>, DrawError> {
+        let scale = stretch(matrix);
+        let mut out: Vec<Strip> = Vec::new();
+        let mut current: Vec<Point> = Vec::new();
+        let mut pen = Pen::new();
+        let mut points = Vec::new();
+        let mut count: usize = 0;
+        for step in &self.steps {
+            let from = pen.at;
+            pen.go(step, scale, &mut points);
+            count = count.saturating_add(points.len());
+            if count > MAX_LINES {
+                return Err(DrawError::TooLong);
+            }
+            if let Step::Move(_) = *step {
+                if !current.is_empty() {
+                    out.push(Strip { points: current, is_closed: false });
+                    current = Vec::new();
+                }
+                continue;
+            }
+            if current.is_empty() {
+                current.push(from);
+            }
+            if let Step::Close = *step {
+                out.push(Strip { points: current, is_closed: true });
+                current = Vec::new();
+            } else {
+                current.extend_from_slice(&points);
+            }
+        }
+        if !current.is_empty() {
+            out.push(Strip { points: current, is_closed: false });
+        }
+        Ok(out)
+    }
+}
+
+/// The point of an ellipse at an angle.
+fn on(center: Point, radii: Point, rotation: f64, angle: f64) -> Point {
+    let [cos, sin, _, _, _, _] = Matrix::rotate(angle).parts();
+    let (x, y) = (real(cos) * real(radii.x()).abs(), real(sin) * real(radii.y()).abs());
+    let [c, s, _, _, _, _] = Matrix::rotate(rotation).parts();
+    let (c, s) = (real(c), real(s));
+    Point::new(held(real(center.x()) + (c * x - s * y)), held(real(center.y()) + (s * x + c * y)))
+}
+
+/// The box around `found` and `p`.
+fn around(found: Option<(Point, Point)>, p: Point) -> (Point, Point) {
+    let Some((low, high)) = found else { return (p, p) };
+    (Point::new(low.x().min(p.x()), low.y().min(p.y())), Point::new(high.x().max(p.x()), high.y().max(p.y())))
+}
+
+pub(crate) fn is_inside(turns: i64, rule: Rule) -> bool {
+    match rule {
+        Rule::NonZero => turns != 0,
+        Rule::EvenOdd => turns & 1 == 1,
+    }
+}
+
+/// 1 or -1 if the line from `a` to `b` passes to the right of `p`, down or up; else 0.
+fn crossing(a: Point, b: Point, p: Point) -> i64 {
+    let (is_above, is_next_above) = (a.y() <= p.y(), b.y() <= p.y());
+    if is_above == is_next_above {
+        return 0;
+    }
+    let (ax, ay) = (real(a.x()), real(a.y()));
+    let x = ax + (real(p.y()) - ay) / (real(b.y()) - ay) * (real(b.x()) - ax);
+    if x <= real(p.x()) {
+        0
+    } else if is_above {
+        1
+    } else {
+        -1
+    }
+}
+
+/// Where a path is as its steps are followed.
+#[derive(Clone, Copy)]
+struct Pen {
+    at: Point,
+    start: Point,
+}
+
+impl Pen {
+    fn new() -> Pen {
+        let origin = Point::new(0.0, 0.0);
+        Pen { at: origin, start: origin }
+    }
+
+    /// Follows a step. `points` gets the ends of its lines: none for a move.
+    fn go(&mut self, step: &Step, scale: f64, points: &mut Vec<Point>) {
+        points.clear();
+        let from = self.at;
+        match *step {
+            Step::Move(to) => {
+                self.start = to;
+                self.at = to;
+            }
+            Step::Close => {
+                points.push(self.start);
+                self.at = self.start;
+            }
+            Step::Line(to) => {
+                points.push(to);
+                self.at = to;
+            }
+            Step::Quad(control, to) => {
+                // The curve's second derivative.
+                let bend = second_difference(from, control, to) * real(2.0);
+                let count = lines_of(bend, scale);
+                for k in 1..count {
+                    let t = whole(k) / whole(count);
+                    let u = real(1.0) - t;
+                    let (a, b, c) = (u * u, u * t * real(2.0), t * t);
+                    let at = |p: f64, q: f64, r: f64| held(a * real(p) + b * real(q) + c * real(r));
+                    points.push(Point::new(at(from.x(), control.x(), to.x()), at(from.y(), control.y(), to.y())));
+                }
+                points.push(to);
+                self.at = to;
+            }
+            Step::Cubic(first, second, to) => {
+                let bend = second_difference(from, first, second).max(second_difference(first, second, to)) * real(6.0);
+                let count = lines_of(bend, scale);
+                for k in 1..count {
+                    let t = whole(k) / whole(count);
+                    let u = real(1.0) - t;
+                    let (a, b, c, d) = (u * u * u, u * u * t * real(3.0), u * t * t * real(3.0), t * t * t);
+                    let at = |p: f64, q: f64, r: f64, s: f64| held(a * real(p) + b * real(q) + c * real(r) + d * real(s));
+                    points.push(Point::new(at(from.x(), first.x(), second.x(), to.x()), at(from.y(), first.y(), second.y(), to.y())));
+                }
+                points.push(to);
+                self.at = to;
+            }
+            Step::Arc(arc) => {
+                let to = arc.to();
+                if let Some(ellipse) = arc.ellipse(from) {
+                    let radius = real(ellipse.radii().x()).max(real(ellipse.radii().y()));
+                    let count = lines_of_turn(radius, held(real(ellipse.sweep()) * real(crate::real::PI) / real(180.0)), scale);
+                    for k in 1..count {
+                        points.push(ellipse.at(held(real(ellipse.start()) + real(ellipse.sweep()) * whole(k) / whole(count))));
+                    }
+                }
+                points.push(to);
+                self.at = to;
+            }
+        }
+    }
+}
+
+/// At least the length of a - 2b + c.
+fn second_difference(a: Point, b: Point, c: Point) -> Real {
+    let along = |a: f64, b: f64, c: f64| (real(a) - real(b) - (real(b) - real(c))).abs();
+    along(a.x(), b.x(), c.x()) + along(a.y(), b.y(), c.y())
+}
+
+/// How many lines a curve becomes whose second derivative is `bend` at most. A line over 1/n of it strays by bend / 8n² at most, so this keeps
+/// to 1/1024 of a pixel, if `scale` pixels are 1.
+fn lines_of(bend: Real, scale: f64) -> u32 {
+    counted((bend * real(scale) * real(128.0)).sqrt())
+}
+
+/// The same for a turn, in radians, on a circle: a line over an angle d strays by r·d² / 8.
+pub(crate) fn lines_of_turn(radius: Real, sweep: f64, scale: f64) -> u32 {
+    counted(real(sweep).abs() * (radius * real(scale) * real(128.0)).sqrt())
+}
+
+/// A count from 1 up. One beyond `MAX_LINES` stands for all above.
+fn counted(size: Real) -> u32
+    ensures { 1 ≤ result }
+{
+    let count: u32 = held(size.ceil()).cast();
+    let most: u32 = 1_048_577;
+    if count < 1 {
+        1
+    } else if count > most {
+        most
+    } else {
+        count
+    }
+}
+
+/// Whether two points are apart by more than 1/65,536 of a pixel, so that a line between them has a direction.
+pub(crate) fn is_apart(a: Point, b: Point, scale: f64) -> bool {
+    real(distance(a, b)) * real(scale) > real(0.0000152587890625)
+}

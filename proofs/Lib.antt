@@ -1,0 +1,17 @@
+-- Copyright 2026 The scrawl contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.scrawl.crate.needs use error-impl-Display-for-DrawError-fmt-returns-goal
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- What is written is the text of the error.
+pub error-impl-Display-for-DrawError-fmt-returns {𝓁} : error-impl-Display-for-DrawError-fmt-returns-goal {𝓁}
+error-impl-Display-for-DrawError-fmt-returns known =
+  let (passes, appends) = known.write_str.ensures.value in
+  (passes, λ stated plain done.
+    let (still_plain, appended) = appends stated plain done in
+    (still_plain, (known.text_of.result.now, tt, appended)))

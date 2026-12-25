@@ -1,0 +1,106 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! What a drawing puts on each pixel, and how.
+
+use crate::gradient::{Gradient, Spread};
+use crate::picture::Picture;
+use crate::pixel::{Pixel, times};
+use crate::real::{Real, held, inverse, real};
+use core::num::casts::FloatCast;
+use coral::Color;
+use squiggle::{Matrix, Point};
+
+/// How a color meets the one that is there. Others may join these.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Blend {
+    /// It is laid over it.
+    Over,
+    /// It takes its place, and its alpha too.
+    Replace,
+    /// Its alpha is taken away from what is there, whatever its color.
+    Erase,
+}
+
+#[derive(Clone, Copy)]
+enum Source<'a> {
+    Pixel(Pixel),
+    Gradient(&'a Gradient),
+    /// The picture, and the way from the path to it; None if there is no way back.
+    Picture(&'a Picture, Option<Matrix>, Spread),
+}
+
+/// A color, a gradient or a picture, how much of it, and how it meets what is there.
+#[derive(Clone, Copy)]
+pub struct Paint<'a> {
+    source: Source<'a>,
+    opacity: u8,
+    blend: Blend,
+}
+
+impl<'a> Paint<'a> {
+    fn new(source: Source<'a>) -> Paint<'a> {
+        Paint { source, opacity: 255, blend: Blend::Over }
+    }
+
+    pub fn color(color: Color) -> Paint<'a> {
+        Paint::new(Source::Pixel(Pixel::of(color)))
+    }
+
+    pub fn pixel(pixel: Pixel) -> Paint<'a> {
+        Paint::new(Source::Pixel(pixel))
+    }
+
+    pub fn gradient(gradient: &'a Gradient) -> Paint<'a> {
+        Paint::new(Source::Gradient(gradient))
+    }
+
+    /// A picture, whose pixels are 1 wide and high, brought to the path's place by `matrix`. `spread` says what is beyond its edges.
+    pub fn picture(picture: &'a Picture, matrix: &Matrix, spread: Spread) -> Paint<'a> {
+        Paint::new(Source::Picture(picture, inverse(matrix), spread))
+    }
+
+    /// From 0, which draws nothing, to 1.
+    pub fn opacity(self, opacity: f64) -> Paint<'a> {
+        let share: Real = real(opacity).max(real(0.0)).min(real(1.0)) * real(255.0);
+        Paint { opacity: held(share.round()).cast(), ..self }
+    }
+
+    pub fn blend(self, blend: Blend) -> Paint<'a> {
+        Paint { blend, ..self }
+    }
+
+    /// The color for the pixel `x`, `y`, where `back` leads from the picture to the path.
+    pub(crate) fn at(&self, x: u32, y: u32, back: &Option<Matrix>) -> Pixel {
+        let pixel = match self.source {
+            Source::Pixel(pixel) => pixel,
+            Source::Gradient(gradient) => match back {
+                Some(back) => gradient.at(back.apply(center(x, y))),
+                None => return Pixel::transparent(),
+            },
+            Source::Picture(picture, ref way, spread) => match (back, way) {
+                (Some(back), Some(way)) => picture.sample(way.apply(back.apply(center(x, y))), spread),
+                _ => return Pixel::transparent(),
+            },
+        };
+        if self.opacity == 255 { pixel } else { pixel.scaled(self.opacity) }
+    }
+
+    /// What becomes of `under` where the paint has the color `pixel` and covers `cover` / 255.
+    pub(crate) fn onto(&self, pixel: Pixel, cover: u8, under: Pixel) -> Pixel {
+        match self.blend {
+            Blend::Over => {
+                let laid = if cover == 255 { pixel } else { pixel.scaled(cover) };
+                laid.over(under)
+            }
+            Blend::Replace => pixel.scaled(cover).plus(under.scaled(cover.abs_diff(255))),
+            Blend::Erase => under.scaled(times(pixel.alpha(), cover).abs_diff(255)),
+        }
+    }
+}
+
+fn center(x: u32, y: u32) -> Point {
+    let (x, y): (Real, Real) = (x.cast(), y.cast());
+    Point::new(held(x + real(0.5)), held(y + real(0.5)))
+}

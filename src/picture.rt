@@ -1,0 +1,228 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Pictures, and all that writes to their pixels.
+
+use crate::error::DrawError;
+use crate::fill::{Coverage, Lines};
+use crate::gradient::Spread;
+use crate::mask::{Mask, moved};
+use crate::paint::Paint;
+use crate::path::{Path, Rule};
+use crate::pixel::{Pixel, times};
+use crate::real::{Real, held, inverse, real};
+use crate::stroke::{self, Sink, Stroke};
+use core::num::casts::FloatCast;
+use squiggle::{Matrix, Point};
+use std::vec::Vec;
+
+/// The most pixels that a picture or a mask may be wide or high.
+pub const MAX_SIDE: usize = 16_384;
+
+/// The most pixels that one may have: 256 MiB of a picture.
+pub const MAX_PIXELS: usize = 67_108_864;
+
+/// Pixels in rows from the top, each red, green, blue and alpha in a byte, the colors multiplied by alpha.
+#[derive(Clone, PartialEq, Drop)]
+pub struct Picture {
+    width: usize,
+    height: usize,
+    data: Vec<u8>,
+}
+
+pub(crate) fn is_size(width: usize, height: usize) -> bool {
+    width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE && width.saturating_mul(height) <= MAX_PIXELS
+}
+
+impl Picture {
+    /// A transparent picture.
+    pub fn new(width: usize, height: usize) -> Result<Picture, DrawError> {
+        if !is_size(width, height) {
+            return Err(DrawError::Size);
+        }
+        let mut data: Vec<u8> = Vec::new();
+        data.resize(width.saturating_mul(height).saturating_mul(4), 0);
+        Ok(Picture { width, height, data })
+    }
+
+    /// A picture of bytes as `data` gives them. It is an error if there are not four for each pixel, or if a color is above its alpha:
+    /// such bytes are not multiplied by it yet, which `Pixel::new` does.
+    pub fn from_data(width: usize, height: usize, data: Vec<u8>) -> Result<Picture, DrawError> {
+        if !is_size(width, height) {
+            return Err(DrawError::Size);
+        }
+        if data.len() != width.saturating_mul(height).saturating_mul(4) {
+            return Err(DrawError::Data);
+        }
+        for cell in data.chunks_exact(4) {
+            if let [r, g, b, a] = *cell {
+                if r > a || g > a || b > a {
+                    return Err(DrawError::Data);
+                }
+            }
+        }
+        Ok(Picture { width, height, data })
+    }
+
+    pub fn width(&self) -> usize {
+        self.width
+    }
+
+    pub fn height(&self) -> usize {
+        self.height
+    }
+
+    /// The bytes, row by row from the top.
+    pub fn data(&self) -> &[u8] {
+        &self.data
+    }
+
+    /// The bytes, without a copy.
+    pub fn into_data(self) -> Vec<u8> {
+        self.data
+    }
+
+    /// Where the bytes of a pixel begin.
+    fn place(&self, x: usize, y: usize) -> Option<usize> {
+        if x < self.width && y < self.height { Some(y.saturating_mul(self.width).saturating_add(x).saturating_mul(4)) } else { None }
+    }
+
+    /// A pixel, which is transparent outside of the picture.
+    pub fn pixel(&self, x: usize, y: usize) -> Pixel {
+        let Some(at) = self.place(x, y) else { return Pixel::transparent() };
+        match self.data.get(at..at.saturating_add(4)) {
+            Some(cell) => read(cell),
+            None => Pixel::transparent(),
+        }
+    }
+
+    /// Changes a pixel. Outside of the picture it does nothing.
+    pub fn set_pixel(&mut self, x: usize, y: usize, pixel: Pixel) {
+        let Some(at) = self.place(x, y) else { return };
+        if let Some(cell) = self.data.get_mut(at..at.saturating_add(4)) {
+            write(cell, pixel);
+        }
+    }
+
+    /// Makes every pixel the same.
+    pub fn clear(&mut self, pixel: Pixel) {
+        for cell in self.data.chunks_exact_mut(4) {
+            write(cell, pixel);
+        }
+    }
+
+    /// The color at a point between the centers of pixels, which lie at halves: a mix of the four around it, to 1/256 of a pixel. At a center
+    /// it is that pixel.
+    pub fn sample(&self, point: Point, spread: Spread) -> Pixel {
+        let (x, x_part) = parted(point.x());
+        let (y, y_part) = parted(point.y());
+        let (left, right) = (brought(x, self.width, spread), brought(x.saturating_add(1), self.width, spread));
+        let (top, bottom) = (brought(y, self.height, spread), brought(y.saturating_add(1), self.height, spread));
+        let row = |y: usize| {
+            let first = self.pixel(left, y);
+            if x_part == 0 { first } else { first.towards(self.pixel(right, y), x_part, 256) }
+        };
+        let first = row(top);
+        if y_part == 0 { first } else { first.towards(row(bottom), y_part, 256) }
+    }
+
+    /// Fills a path, brought to the picture by `matrix`, which also moves the paint. Only what `mask` covers is drawn. After an error nothing is.
+    pub fn fill(&mut self, path: &Path, rule: Rule, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<(), DrawError> {
+        let mut lines = Lines::new(0, 0, self.width, self.height);
+        lines.fill(path, matrix)?;
+        let coverage = lines.done()?;
+        self.cover(coverage, rule, paint, matrix, mask);
+        Ok(())
+    }
+
+    /// Draws along a path with a pen, which goes through `matrix` with the path: where it stretches one way, lines across are wider.
+    pub fn stroke(&mut self, path: &Path, stroke: &Stroke, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) -> Result<(), DrawError> {
+        let mut lines = Lines::new(0, 0, self.width, self.height);
+        stroke::draw(path, stroke, matrix, &mut Sink::Lines(&mut lines))?;
+        let coverage = lines.done()?;
+        self.cover(coverage, Rule::NonZero, paint, matrix, mask);
+        Ok(())
+    }
+
+    /// Lays another picture over this one, its left top corner at `x`, `y`, at `opacity` / 255.
+    pub fn draw(&mut self, picture: &Picture, x: i32, y: i32, opacity: u8, mask: Option<&Mask>) {
+        let (mut row, mut column) = (0usize, 0usize);
+        for cell in self.data.chunks_exact_mut(4) {
+            let (here_x, here_y) = (moved(0, column), moved(0, row));
+            if here_x >= x && here_y >= y {
+                let pixel = picture.pixel(here_x.abs_diff(x) as usize, here_y.abs_diff(y) as usize);
+                let share = match mask {
+                    Some(mask) => times(opacity, mask.get(here_x, here_y)),
+                    None => opacity,
+                };
+                if pixel.alpha() != 0 && share != 0 {
+                    write(cell, pixel.scaled(share).over(read(cell)));
+                }
+            }
+            column = column.saturating_add(1);
+            if column >= self.width {
+                column = 0;
+                row = row.saturating_add(1);
+            }
+        }
+    }
+
+    fn cover(&mut self, mut coverage: Coverage, rule: Rule, paint: &Paint<'_>, matrix: &Matrix, mask: Option<&Mask>) {
+        let back = inverse(matrix);
+        for row in coverage.top()..coverage.bottom() {
+            coverage.go(row, rule);
+            let Some(start) = self.place(coverage.left(), row) else { continue };
+            let cells = self.data.get_mut(start..).unwrap_or(&mut []);
+            let mut column = coverage.left();
+            for (cell, &cover) in cells.chunks_exact_mut(4).zip(coverage.cover()) {
+                let (x, y) = (moved(0, column), moved(0, row));
+                column = column.saturating_add(1);
+                let cover = match mask {
+                    Some(mask) if cover != 0 => times(cover, mask.get(x, y)),
+                    _ => cover,
+                };
+                if cover != 0 {
+                    let pixel = paint.at(x.unsigned_abs(), y.unsigned_abs(), &back);
+                    write(cell, paint.onto(pixel, cover, read(cell)));
+                }
+            }
+        }
+    }
+}
+
+fn read(cell: &[u8]) -> Pixel {
+    match *cell {
+        [r, g, b, a] => Pixel::premultiplied(r, g, b, a),
+        _ => Pixel::transparent(),
+    }
+}
+
+fn write(cell: &mut [u8], pixel: Pixel) {
+    if let [r, g, b, a] = cell {
+        [*r, *g, *b, *a] = pixel.channels();
+    }
+}
+
+/// The pixel whose center is at or before a place, and how many 256ths of a pixel the place is beyond it. The hair that is added takes back
+/// the rounding of a place that should be at a 256th.
+fn parted(place: f64) -> (i64, i64) {
+    let steps: i64 = held((real(place) * real(256.0) + real(0.00000095367431640625)).floor()).cast();
+    let steps = steps.saturating_sub(128);
+    (steps.div_euclid(256), steps.rem_euclid(256))
+}
+
+/// The column or row of `count` that stands for one beyond them.
+fn brought(at: i64, count: usize, spread: Spread) -> usize {
+    let count = i64::try_from(count).unwrap_or(1).max(1);
+    let last = count.saturating_sub(1);
+    let at = match spread {
+        Spread::Pad => at.max(0).min(last),
+        Spread::Repeat => at.checked_rem_euclid(count).unwrap_or(0),
+        Spread::Reflect => {
+            let period = count.saturating_mul(2);
+            let at = at.checked_rem_euclid(period).unwrap_or(0);
+            if at > last { period.saturating_sub(1).saturating_sub(at) } else { at }
+        }
+    };
+    usize::try_from(at).unwrap_or(0)
+}

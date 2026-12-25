@@ -1,0 +1,12 @@
+# Copyright 2026 The scrawl contributors
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "limits",
+    deps = [
+        "@scrawl//:scrawl",
+        "@rattle//library/std",
+    ],
+)

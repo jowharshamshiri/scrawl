@@ -1,0 +1,7 @@
+module(name = "can.scrawl")
+
+bazel_dep(name = "rattle", version = "0.3.58")
+
+bazel_dep(name = "can.coral", version = "0.2.62", repo_name = "coral")
+
+bazel_dep(name = "can.squiggle", version = "0.3.258", repo_name = "squiggle")

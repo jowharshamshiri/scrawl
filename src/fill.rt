@@ -1,0 +1,505 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! From lines to coverage: how much of each pixel is inside of a path.
+//!
+//! Lines are held in whole steps of 1/16,384 of a pixel. A row of pixels is cut into slabs where a line begins or ends in it and where two
+//! cross, so that inside of a slab the lines keep their order, and what is inside of the path is made of trapezoids whose areas are exact. Where
+//! that would take more than 64 steps for each line in the row, the row is taken at 64 heights in place of slabs.
+
+use crate::error::DrawError;
+use crate::path::{Path, Rule, is_inside};
+use crate::real::{held, real};
+use core::num::casts::FloatCast;
+use squiggle::{Matrix, Point};
+use std::vec::Vec;
+
+/// The most lines that a drawing may have, once its curves, dashes and strokes are lines.
+pub const MAX_LINES: usize = 1_048_576;
+
+/// The most pixels that the lines of a drawing may cross, each line's rows and columns counted.
+pub const MAX_CROSSED: u64 = 67_108_864;
+
+/// Steps in a pixel.
+const FINE: i64 = 16_384;
+
+/// Twice the area of a pixel in square steps. Areas are held doubled, so that those of trapezoids are whole.
+const FULL: i64 = 536_870_912;
+
+/// How many steps for each line of a row the exact way may take, and at how many heights the row is taken if it takes more.
+const HEIGHTS: usize = 64;
+
+/// A line downward, in steps. `turn` is 1 if the path goes down along it, and -1 if up.
+#[derive(Clone, Copy, Drop)]
+struct Line {
+    top: i64,
+    top_x: i64,
+    bottom: i64,
+    bottom_x: i64,
+    turn: i64,
+}
+
+/// A line across a slab: where it is at the slab's top and bottom.
+#[derive(Clone, Copy, Drop)]
+struct Side {
+    top: i64,
+    bottom: i64,
+    turn: i64,
+}
+
+/// The lines of a drawing in a rectangle of pixels.
+#[derive(Drop)]
+pub(crate) struct Lines {
+    x: f64,
+    y: f64,
+    width: usize,
+    height: usize,
+    right: f64,
+    bottom: f64,
+    lines: Vec<Line>,
+    count: usize,
+    crossed: u64,
+}
+
+impl Lines {
+    pub(crate) fn new(x: i32, y: i32, width: usize, height: usize) -> Lines {
+        let (right, bottom) = (u32::try_from(width).unwrap_or(0), u32::try_from(height).unwrap_or(0));
+        let (x, y) = (held(x.cast()), held(y.cast()));
+        Lines { x, y, width, height, right: held(right.cast()), bottom: held(bottom.cast()), lines: Vec::new(), count: 0, crossed: 0 }
+    }
+
+    /// Adds the inside of a path, each subpath closed.
+    pub(crate) fn fill(&mut self, path: &Path, matrix: &Matrix) -> Result<(), DrawError> {
+        for strip in &path.strips(matrix)? {
+            self.polygon(&strip.points, matrix);
+        }
+        Ok(())
+    }
+
+    /// Adds a closed polygon. It says whether there is room for more.
+    pub(crate) fn polygon(&mut self, points: &[Point], matrix: &Matrix) -> bool {
+        let Some(last) = points.last() else { return true };
+        let mut from = matrix.apply(*last);
+        for &point in points {
+            let to = matrix.apply(point);
+            self.line(from, to);
+            from = to;
+        }
+        self.count <= MAX_LINES
+    }
+
+    fn line(&mut self, from: Point, to: Point) {
+        self.count = self.count.saturating_add(1);
+        if self.count > MAX_LINES || from.y() == to.y() {
+            return;
+        }
+        let (high, low, turn) = if from.y() < to.y() { (from, to, 1i64) } else { (to, from, -1i64) };
+        let (x, y) = (real(self.x), real(self.y));
+        let (x0, y0) = (real(high.x()) - x, real(high.y()) - y);
+        let (x1, y1) = (real(low.x()) - x, real(low.y()) - y);
+        let (zero, right, bottom) = (real(0.0), real(self.right), real(self.bottom));
+        if y1 <= zero || y0 >= bottom {
+            return;
+        }
+        // The part between the top and the bottom.
+        let slope = (x1 - x0) / (y1 - y0);
+        let (ax, ay) = if y0 < zero { (x0 - y0 * slope, zero) } else { (x0, y0) };
+        let (bx, by) = if y1 > bottom { (x0 + (bottom - y0) * slope, bottom) } else { (x1, y1) };
+        // What is left or right of the rectangle stands on its edge there, where it still counts for what is inside.
+        let (near, far) = if ax < bx { (zero, right) } else { (right, zero) };
+        let within = |x| held(real(held(x)).max(zero).min(right));
+        let mut at = (within(ax), held(ay));
+        for edge in [near, far] {
+            if (ax < edge) != (bx < edge) {
+                let height = held((y0 + (edge - x0) / slope).max(ay).min(by));
+                let next = (held(edge), if height < at.1 { at.1 } else { height });
+                self.piece(at, next, turn);
+                at = next;
+            }
+        }
+        self.piece(at, (within(bx), held(by)), turn);
+    }
+
+    /// Adds a line downward that lies inside of the rectangle.
+    fn piece(&mut self, from: (f64, f64), to: (f64, f64), turn: i64) {
+        let (top, bottom) = (steps(from.1), steps(to.1));
+        if top >= bottom {
+            return;
+        }
+        let (top_x, bottom_x) = (steps(from.0), steps(to.0));
+        let rows = (bottom.saturating_sub(1) / FINE).saturating_sub(top / FINE).saturating_add(1);
+        let columns = (bottom_x / FINE).saturating_sub(top_x / FINE).saturating_abs();
+        self.crossed = self.crossed.saturating_add(rows.unsigned_abs()).saturating_add(columns.unsigned_abs());
+        self.lines.push(Line { top, top_x, bottom, bottom_x, turn });
+    }
+
+    /// The coverage of these lines, unless there are too many.
+    pub(crate) fn done(self) -> Result<Coverage, DrawError> {
+        if self.count > MAX_LINES {
+            return Err(DrawError::TooLong);
+        }
+        if self.crossed > MAX_CROSSED {
+            return Err(DrawError::TooMuch);
+        }
+        let mut lines = self.lines;
+        lines.sort_unstable_by_key(|line| line.top);
+        let (mut left, mut right, mut bottom) = (i64::MAX, 0i64, 0i64);
+        for line in &lines {
+            left = left.min(line.top_x).min(line.bottom_x);
+            right = right.max(line.top_x).max(line.bottom_x);
+            bottom = bottom.max(line.bottom);
+        }
+        let top = match lines.first() {
+            Some(line) => line.top,
+            None => 0,
+        };
+        let mut areas: Vec<i64> = Vec::new();
+        areas.resize(self.width.saturating_add(1), 0);
+        let runs = areas.clone();
+        Ok(Coverage {
+            lines,
+            next: 0,
+            active: Vec::new(),
+            top: pixel(top),
+            bottom: pixel(bottom.saturating_add(FINE - 1)).min(self.height),
+            left: pixel(left).min(self.width),
+            right: pixel(right.saturating_add(FINE - 1)).min(self.width),
+            pieces: Vec::new(),
+            live: Vec::new(),
+            sides: Vec::new(),
+            placed: Vec::new(),
+            ends: Vec::new(),
+            cuts: Vec::new(),
+            areas,
+            runs,
+            cover: Vec::new(),
+            spent: 0,
+        })
+    }
+}
+
+/// A length in pixels as steps, to the nearest.
+fn steps(size: f64) -> i64 {
+    held((real(size) * real(16384.0) + real(0.5)).floor()).cast()
+}
+
+/// The pixel that a place in steps lies in.
+fn pixel(at: i64) -> usize {
+    usize::try_from(at / FINE).unwrap_or(0)
+}
+
+/// The coverage of a rectangle's pixels, a row at a time.
+#[derive(Drop)]
+pub(crate) struct Coverage {
+    /// By their tops. Those before `next` have begun.
+    lines: Vec<Line>,
+    next: usize,
+    active: Vec<Line>,
+    top: usize,
+    bottom: usize,
+    left: usize,
+    right: usize,
+    /// The active lines' parts in the row, by their tops.
+    pieces: Vec<Line>,
+    live: Vec<Line>,
+    sides: Vec<Side>,
+    placed: Vec<Side>,
+    ends: Vec<i64>,
+    cuts: Vec<i64>,
+    /// The doubled area that is covered of each column's pixel, but for whole pixels, which are differences from column to column.
+    areas: Vec<i64>,
+    runs: Vec<i64>,
+    cover: Vec<u8>,
+    /// The steps taken so far, for tests of the time that hard drawings take.
+    spent: u64,
+}
+
+impl Coverage {
+    /// The first row that lines are in, and the one behind the last.
+    pub(crate) fn top(&self) -> usize {
+        self.top
+    }
+
+    pub(crate) fn bottom(&self) -> usize {
+        self.bottom
+    }
+
+    /// The first column that `cover` tells of.
+    pub(crate) fn left(&self) -> usize {
+        self.left
+    }
+
+    /// The coverage of the row's pixels from the column `left` on.
+    pub(crate) fn cover(&self) -> &[u8] {
+        &self.cover
+    }
+
+    #[cfg(test)]
+    pub(crate) fn spent(&self) -> u64 {
+        self.spent
+    }
+
+    /// Goes to a row, which is below the last one.
+    pub(crate) fn go(&mut self, row: usize, rule: Rule) {
+        let top = i64::try_from(row).unwrap_or(0).saturating_mul(FINE);
+        let bottom = top.saturating_add(FINE);
+        self.active.retain(|line| line.bottom > top);
+        for line in self.lines.get(self.next..).unwrap_or(&[]) {
+            if line.top >= bottom {
+                break;
+            }
+            self.next = self.next.saturating_add(1);
+            if line.bottom > top {
+                self.active.push(*line);
+            }
+        }
+        self.pieces.clear();
+        for line in &self.active {
+            let (high, low) = (line.top.max(top), line.bottom.min(bottom));
+            let piece = Line { top: high, top_x: x_at(line, high), bottom: low, bottom_x: x_at(line, low), turn: line.turn };
+            self.pieces.push(piece);
+        }
+        self.pieces.sort_unstable_by_key(|piece| piece.top);
+        if self.find_cuts(top, bottom) {
+            self.add_slabs(rule);
+        } else {
+            self.add_heights(top, rule);
+        }
+        self.finish();
+    }
+
+    /// Finds the heights that the row is to be cut at. It gives up, and says so, when the exact way takes too many steps.
+    fn find_cuts(&mut self, top: i64, bottom: i64) -> bool {
+        let most = self.pieces.len().saturating_mul(HEIGHTS);
+        let mut taken: usize = 0;
+        self.ends.clear();
+        self.ends.push(top);
+        self.ends.push(bottom);
+        for piece in &self.pieces {
+            self.ends.push(piece.top);
+            self.ends.push(piece.bottom);
+        }
+        self.ends.sort_unstable();
+        self.ends.dedup();
+        self.cuts.clear();
+        self.live.clear();
+        let mut next: usize = 0;
+        let mut from = top;
+        let mut is_exact = true;
+        for &to in &self.ends {
+            if to > from {
+                self.cuts.push(from);
+                next = begin(&self.pieces, &mut self.live, next, from);
+                taken = taken.saturating_add(self.live.len());
+                across(&self.live, from, to, &mut self.sides);
+                self.sides.sort_unstable_by_key(|side| (side.top, side.bottom));
+                // Each side is put in its place by where it is at the bottom, and crosses those that it passes.
+                self.placed.clear();
+                for side in &self.sides {
+                    let mut passed: usize = 0;
+                    for other in self.placed.iter().rev() {
+                        if other.bottom <= side.bottom {
+                            break;
+                        }
+                        passed = passed.saturating_add(1);
+                        self.cuts.push(meeting(other, side, from, to));
+                        if taken.saturating_add(passed) > most {
+                            break;
+                        }
+                    }
+                    taken = taken.saturating_add(passed);
+                    if taken > most {
+                        is_exact = false;
+                        break;
+                    }
+                    let at = self.placed.len().saturating_sub(passed);
+                    self.placed.insert(at, *side);
+                }
+                if !is_exact {
+                    break;
+                }
+            }
+            from = to;
+        }
+        self.cuts.push(bottom);
+        self.cuts.sort_unstable();
+        self.cuts.dedup();
+        // The slabs have as many sides as there are lines through them.
+        for piece in &self.pieces {
+            let (first, last) = (self.cuts.partition_point(|&cut| cut < piece.top), self.cuts.partition_point(|&cut| cut < piece.bottom));
+            taken = taken.saturating_add(last.saturating_sub(first));
+        }
+        self.spent = self.spent.saturating_add(taken as u64);
+        is_exact && taken <= most.max(HEIGHTS)
+    }
+
+    /// Adds what is inside of the path, slab by slab.
+    fn add_slabs(&mut self, rule: Rule) {
+        self.live.clear();
+        let mut next: usize = 0;
+        let mut from: i64 = self.cuts.first().copied().unwrap_or(0);
+        for &to in &self.cuts {
+            if to > from {
+                next = begin(&self.pieces, &mut self.live, next, from);
+                across(&self.live, from, to, &mut self.sides);
+                self.sides.sort_unstable_by_key(|side| (side.top.saturating_add(side.bottom), side.bottom));
+                add(&self.sides, to.saturating_sub(from), rule, &mut self.areas, &mut self.runs);
+            }
+            from = to;
+        }
+    }
+
+    /// Adds what is inside of the path at each of `HEIGHTS` heights, as if it were so for 1/`HEIGHTS` of the row.
+    fn add_heights(&mut self, top: i64, rule: Rule) {
+        self.live.clear();
+        let mut next: usize = 0;
+        for k in 0..64i64 {
+            let height = top.saturating_add(k.saturating_mul(FINE / 64)).saturating_add(FINE / 128);
+            next = begin(&self.pieces, &mut self.live, next, height);
+            self.sides.clear();
+            for piece in &self.live {
+                let x = x_at(piece, height);
+                self.sides.push(Side { top: x, bottom: x, turn: piece.turn });
+            }
+            self.spent = self.spent.saturating_add(self.live.len() as u64);
+            self.sides.sort_unstable_by_key(|side| side.top);
+            add(&self.sides, FINE / 64, rule, &mut self.areas, &mut self.runs);
+        }
+    }
+
+    /// Turns the row's areas into its coverage, and leaves them at 0.
+    fn finish(&mut self) {
+        self.cover.clear();
+        let mut run: i64 = 0;
+        let past = self.right.saturating_add(1);
+        let areas = self.areas.get_mut(self.left..past).unwrap_or(&mut []);
+        let runs = self.runs.get_mut(self.left..past).unwrap_or(&mut []);
+        for (area, change) in areas.iter_mut().zip(runs.iter_mut()) {
+            run = run.saturating_add(*change);
+            self.cover.push(share(area.saturating_add(run)));
+            *area = 0;
+            *change = 0;
+        }
+        // The column behind the last has nothing: it only ends runs.
+        self.cover.pop();
+    }
+}
+
+/// Takes the lines that end at a height or above it out of `live`, and those that begin there or above in. They are taken from `pieces`, of
+/// which `next` are in already; it gives how many are then.
+fn begin(pieces: &[Line], live: &mut Vec<Line>, next: usize, height: i64) -> usize {
+    let mut next = next;
+    live.retain(|piece| piece.bottom > height);
+    for piece in pieces.get(next..).unwrap_or(&[]) {
+        if piece.top > height {
+            break;
+        }
+        next = next.saturating_add(1);
+        if piece.bottom > height {
+            live.push(*piece);
+        }
+    }
+    next
+}
+
+/// Where lines are at the top and the bottom of a slab.
+fn across(live: &[Line], from: i64, to: i64, sides: &mut Vec<Side>) {
+    sides.clear();
+    for piece in live {
+        sides.push(Side { top: x_at(piece, from), bottom: x_at(piece, to), turn: piece.turn });
+    }
+}
+
+/// The height where two sides cross, of which `other` is left at the top and right at the bottom.
+fn meeting(other: &Side, side: &Side, from: i64, to: i64) -> i64 {
+    let apart = side.top.saturating_sub(other.top);
+    let past = other.bottom.saturating_sub(side.bottom);
+    let part = to.saturating_sub(from).saturating_mul(apart).checked_div(apart.saturating_add(past)).unwrap_or(0);
+    from.saturating_add(part)
+}
+
+/// Adds the trapezoids between sides from left to right that are inside of the path, in a slab `height` high.
+fn add(sides: &[Side], height: i64, rule: Rule, areas: &mut [i64], runs: &mut [i64]) {
+    let mut turns: i64 = 0;
+    let mut before: Option<Side> = None;
+    for &side in sides {
+        if let Some(left) = before {
+            if is_inside(turns, rule) {
+                trapezoid(&left, &side, height, areas, runs);
+            }
+        }
+        turns = turns.saturating_add(side.turn);
+        before = Some(side);
+    }
+}
+
+/// Where a line is at a height, to the nearest step.
+fn x_at(line: &Line, height: i64) -> i64 {
+    // At its ends it is where they are.
+    if height == line.top {
+        return line.top_x;
+    }
+    if height == line.bottom {
+        return line.bottom_x;
+    }
+    let length = line.bottom.saturating_sub(line.top);
+    let product = height.saturating_sub(line.top).saturating_mul(line.bottom_x.saturating_sub(line.top_x));
+    let half = length / 2;
+    let rounded = if product >= 0 { product.saturating_add(half) } else { product.saturating_sub(half) };
+    line.top_x.saturating_add(rounded.checked_div(length).unwrap_or(0))
+}
+
+fn trapezoid(left: &Side, right: &Side, height: i64, areas: &mut [i64], runs: &mut [i64]) {
+    // The columns that each side is in.
+    let (a, b) = (left.top.min(left.bottom) / FINE, left.top.max(left.bottom).saturating_add(FINE - 1) / FINE);
+    let (c, d) = (right.top.min(right.bottom) / FINE, right.top.max(right.bottom).saturating_add(FINE - 1) / FINE);
+    if b >= c {
+        add_columns(left, right, height, a, d, areas);
+        return;
+    }
+    add_columns(left, right, height, a, b, areas);
+    // The pixels between them are covered from side to side.
+    let whole = height.saturating_mul(FINE * 2);
+    if let Some(change) = runs.get_mut(usize::try_from(b).unwrap_or(0)) {
+        *change = change.saturating_add(whole);
+    }
+    if let Some(change) = runs.get_mut(usize::try_from(c).unwrap_or(0)) {
+        *change = change.saturating_sub(whole);
+    }
+    add_columns(left, right, height, c, d, areas);
+}
+
+/// Adds what a trapezoid covers of the columns from `from` to before `to`.
+fn add_columns(left: &Side, right: &Side, height: i64, from: i64, to: i64, areas: &mut [i64]) {
+    let area_before = |x: i64| area_left_of(right, height, x).saturating_sub(area_left_of(left, height, x));
+    let mut x = from.saturating_mul(FINE);
+    let mut before = area_before(x);
+    let (from, to) = (usize::try_from(from).unwrap_or(0), usize::try_from(to).unwrap_or(0));
+    for area in areas.get_mut(from..to).unwrap_or(&mut []).iter_mut() {
+        x = x.saturating_add(FINE);
+        let after = area_before(x);
+        *area = area.saturating_add(after.saturating_sub(before));
+        before = after;
+    }
+}
+
+/// Twice the area, in a slab, of what is left of `x` as well as of a side.
+fn area_left_of(side: &Side, height: i64, x: i64) -> i64 {
+    let (low, high) = (side.top.min(side.bottom), side.top.max(side.bottom));
+    if x >= high {
+        return height.saturating_mul(low.saturating_add(high));
+    }
+    if x <= low {
+        return height.saturating_mul(x).saturating_mul(2);
+    }
+    // The side is left of x for the share (x - low) / (high - low) of the slab.
+    let gap = x.saturating_sub(low);
+    let corner = (height.saturating_mul(gap) as i128).saturating_mul(gap as i128).checked_div(high.saturating_sub(low) as i128).unwrap_or(0);
+    height.saturating_mul(x).saturating_mul(2).saturating_sub(i64::try_from(corner).unwrap_or(0))
+}
+
+/// A doubled area as a share of a pixel in 255ths, to the nearest.
+fn share(area: i64) -> u8 {
+    let share = area.max(0).min(FULL).saturating_mul(255).saturating_add(FULL / 2) / FULL;
+    u8::try_from(share).unwrap_or(255)
+}

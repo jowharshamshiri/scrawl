@@ -1,0 +1,94 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Masks: how much of each pixel a shape covers, to clip by or to draw through.
+
+use crate::error::DrawError;
+use crate::fill::Lines;
+use crate::path::{Path, Rule};
+use crate::picture::is_size;
+use crate::pixel::times;
+use squiggle::Matrix;
+use std::vec::Vec;
+
+/// A byte for each pixel of a rectangle, which may lie anywhere: 0 where nothing of the pixel is covered, 255 where all of it is.
+#[derive(Clone, Debug, PartialEq, Drop)]
+pub struct Mask {
+    x: i32,
+    y: i32,
+    width: usize,
+    height: usize,
+    data: Vec<u8>,
+}
+
+impl Mask {
+    /// What a path covers of the rectangle, by the area of it in each pixel.
+    pub fn new(x: i32, y: i32, width: usize, height: usize, path: &Path, rule: Rule, matrix: &Matrix) -> Result<Mask, DrawError> {
+        if !is_size(width, height) {
+            return Err(DrawError::Size);
+        }
+        let mut lines = Lines::new(x, y, width, height);
+        lines.fill(path, matrix)?;
+        let mut coverage = lines.done()?;
+        let mut data: Vec<u8> = Vec::new();
+        data.resize(width.saturating_mul(height), 0);
+        for row in coverage.top()..coverage.bottom() {
+            coverage.go(row, rule);
+            let start = row.saturating_mul(width).saturating_add(coverage.left());
+            for (cell, &cover) in data.get_mut(start..).unwrap_or(&mut []).iter_mut().zip(coverage.cover()) {
+                *cell = cover;
+            }
+        }
+        Ok(Mask { x, y, width, height, data })
+    }
+
+    /// The mask where another covers too, as for a clip in a clip: the product of both. Beyond its rectangle the other covers nothing.
+    pub fn within(&self, other: &Mask) -> Mask {
+        let mut out = self.clone();
+        let (mut row, mut column) = (0usize, 0usize);
+        for cell in out.data.iter_mut() {
+            *cell = times(*cell, other.get(moved(self.x, column), moved(self.y, row)));
+            column = column.saturating_add(1);
+            if column >= self.width {
+                column = 0;
+                row = row.saturating_add(1);
+            }
+        }
+        out
+    }
+
+    /// How much of a pixel is covered. It is 0 outside of the rectangle.
+    pub fn get(&self, x: i32, y: i32) -> u8 {
+        if x < self.x || y < self.y {
+            return 0;
+        }
+        let (column, row) = (x.abs_diff(self.x) as usize, y.abs_diff(self.y) as usize);
+        if column >= self.width {
+            return 0;
+        }
+        self.data.get(row.saturating_mul(self.width).saturating_add(column)).copied().unwrap_or(0)
+    }
+
+    /// The left and the top edge.
+    pub fn place(&self) -> (i32, i32) {
+        (self.x, self.y)
+    }
+
+    pub fn width(&self) -> usize {
+        self.width
+    }
+
+    pub fn height(&self) -> usize {
+        self.height
+    }
+
+    /// The bytes, row by row from the top.
+    pub fn data(&self) -> &[u8] {
+        &self.data
+    }
+}
+
+/// `by` pixels further.
+pub(crate) fn moved(at: i32, by: usize) -> i32 {
+    at.saturating_add(i32::try_from(by).unwrap_or(i32::MAX))
+}

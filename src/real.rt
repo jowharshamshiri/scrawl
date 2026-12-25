@@ -1,0 +1,62 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Arithmetic in the middle of a computation, which may give a NaN or an infinity, and the number at its end, which is neither.
+
+use core::num::MaybeNan;
+use core::num::casts::FloatCast;
+use squiggle::{Matrix, Point};
+
+/// A number in the middle of a computation. No operation on it can fail.
+pub(crate) type Real = MaybeNan<f64>;
+
+pub(crate) const PI: f64 = 3.141592653589793;
+
+pub(crate) fn real(value: f64) -> Real {
+    MaybeNan::new(value)
+}
+
+/// The number that a computation gave: the largest or the least `f64` in place of an infinity, and 0 in place of a NaN.
+pub(crate) fn held(value: Real) -> f64
+    ensures { specs.f64.is_nan result ≡ false }
+{
+    let number = f64::from_bits(value.to_bits());
+    if number > f64::MAX {
+        f64::MAX
+    } else if number < f64::MIN {
+        f64::MIN
+    } else if number == number {
+        number
+    } else {
+        0.0
+    }
+}
+
+pub(crate) fn whole(value: u32) -> Real {
+    value.cast()
+}
+
+pub(crate) fn distance(a: Point, b: Point) -> f64 {
+    let (x, y) = ((real(b.x()) - real(a.x())).abs(), (real(b.y()) - real(a.y())).abs());
+    held((x * x + y * y).sqrt())
+}
+
+/// The most that a matrix stretches a line by, or a little more.
+pub(crate) fn stretch(matrix: &Matrix) -> f64 {
+    let [a, b, c, d, _, _] = matrix.parts();
+    let (a, b, c, d) = (real(a), real(b), real(c), real(d));
+    held((a * a + b * b + c * c + d * d).sqrt() * real(0.7071067811865476)).max(held((a * a + b * b).sqrt())).max(held((c * c + d * d).sqrt()))
+}
+
+/// The matrix that takes back what `matrix` does, if it does not flatten the plane.
+pub(crate) fn inverse(matrix: &Matrix) -> Option<Matrix> {
+    let [a, b, c, d, e, f] = matrix.parts();
+    let (a, b, c, d, e, f) = (real(a), real(b), real(c), real(d), real(e), real(f));
+    let area = held(a * d - b * c);
+    if area == 0.0 {
+        return None;
+    }
+    let area = real(area);
+    let (ia, ib, ic, id) = (d / area, -(b / area), -(c / area), a / area);
+    Some(Matrix::new(held(ia), held(ib), held(ic), held(id), held(-(ia * e + ic * f)), held(-(ib * e + id * f))))
+}

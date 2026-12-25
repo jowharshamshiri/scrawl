@@ -1,0 +1,165 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Dashes: the pieces of a path that a pattern leaves.
+
+use crate::error::DrawError;
+use crate::fill::MAX_LINES;
+use crate::path::Strip;
+use crate::real::{Real, distance, held, real, whole};
+use squiggle::Point;
+use std::vec::Vec;
+
+/// Where a pattern stands: which of its lengths it is in, and how much of that is left.
+#[derive(Clone, Copy)]
+struct Place {
+    index: usize,
+    left: f64,
+}
+
+/// Lengths that are drawn and left out in turn.
+#[derive(Clone, Debug, PartialEq, Drop)]
+pub(crate) struct Pattern {
+    /// An even number of lengths, of which none is below 0.
+    lengths: Vec<f64>,
+    total: f64,
+    offset: f64,
+}
+
+impl Pattern {
+    /// None if nothing is to be left out: without a length, or if one is below 0 or all are 0.
+    pub(crate) fn new(lengths: &[f64], offset: f64) -> Option<Pattern> {
+        let mut out: Vec<f64> = Vec::new();
+        let mut total = real(0.0);
+        for &length in lengths {
+            let length = held(real(length));
+            if length < 0.0 {
+                return None;
+            }
+            total = total + real(length);
+            out.push(length);
+        }
+        if out.len() % 2 == 1 {
+            let again = out.clone();
+            out.extend_from_slice(&again);
+            total = total * real(2.0);
+        }
+        let total = held(total);
+        if total > 0.0 { Some(Pattern { lengths: out, total, offset: held(real(offset)) }) } else { None }
+    }
+
+    /// The place at the beginning of a subpath, and whether a gap ends right there.
+    fn start(&self) -> (Place, bool) {
+        let rest = real(self.offset) % real(self.total);
+        let mut skip = if rest < real(0.0) { rest + real(self.total) } else { rest };
+        for (index, &length) in self.lengths.iter().enumerate() {
+            let size = real(length);
+            // A dash without a length at the very beginning is there too: its caps make a dot.
+            let is_dot = length == 0.0 && skip == real(0.0) && index % 2 == 0;
+            if skip < size || is_dot {
+                return (Place { index, left: held(size - skip) }, skip == real(0.0) && (index > 0 || self.offset > 0.0));
+            }
+            skip = skip - size;
+        }
+        (Place { index: 0, left: self.lengths.first().copied().unwrap_or(0.0) }, true)
+    }
+
+    fn after(&self, index: usize) -> Place {
+        let next = index.saturating_add(1);
+        let index = if next < self.lengths.len() { next } else { 0 };
+        Place { index, left: self.lengths.get(index).copied().unwrap_or(0.0) }
+    }
+
+    /// How many lengths of the pattern the strips take.
+    fn count(&self, strips: &[Strip]) -> Real {
+        let mut sum = real(0.0);
+        for strip in strips {
+            let mut from = if strip.is_closed { strip.points.last() } else { strip.points.first() };
+            for point in &strip.points {
+                if let Some(before) = from {
+                    sum = sum + real(distance(*before, *point));
+                }
+                from = Some(point);
+            }
+        }
+        sum / real(self.total) * whole(u32::try_from(self.lengths.len()).unwrap_or(u32::MAX))
+    }
+
+    /// The dashes of the strips. Each strip begins the pattern anew. A dash that goes on over the point where a closed strip begins is one piece.
+    pub(crate) fn cut(&self, strips: &[Strip]) -> Result<Vec<Strip>, DrawError> {
+        if !(self.count(strips) <= real(1048576.0)) {
+            return Err(DrawError::TooLong);
+        }
+        let (start, is_after_gap) = self.start();
+        let mut out: Vec<Strip> = Vec::new();
+        for strip in strips {
+            let first = out.len();
+            let mut place = start;
+            let Some(&origin) = strip.points.first() else { continue };
+            let mut piece: Vec<Point> = Vec::new();
+            if is_dash(place) {
+                piece.push(origin);
+            }
+            let mut from = origin;
+            for &to in strip.points.get(1..).unwrap_or(&[]) {
+                place = self.follow(from, to, place, &mut piece, &mut out);
+                from = to;
+            }
+            if strip.is_closed {
+                place = self.follow(from, origin, place, &mut piece, &mut out);
+            }
+            if !is_dash(place) || piece.len() < 2 {
+                continue;
+            }
+            if strip.is_closed && is_dash(start) && !is_after_gap {
+                match out.get_mut(first) {
+                    // The first dash goes on from where this one ends.
+                    Some(begun) => {
+                        piece.extend_from_slice(begun.points.get(1..).unwrap_or(&[]));
+                        begun.points = piece;
+                    }
+                    None => out.push(strip.clone()),
+                }
+            } else {
+                out.push(Strip { points: piece, is_closed: false });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Follows a line. `piece` is the dash that is being drawn, and goes to `out` when it ends.
+    fn follow(&self, from: Point, to: Point, start: Place, piece: &mut Vec<Point>, out: &mut Vec<Strip>) -> Place {
+        let mut place = start;
+        let length = real(distance(from, to));
+        let mut done = real(0.0);
+        // `count` has seen to it that this is more than the pattern's lengths in all lines together.
+        for _ in 0..MAX_LINES.saturating_mul(2) {
+            if done >= length {
+                break;
+            }
+            let rest = length - done;
+            let (is_end, is_over) = (real(place.left) >= rest, real(place.left) <= rest);
+            done = if is_end { length } else { done + real(place.left) };
+            let part = done / length;
+            let along = |a: f64, b: f64| if is_end { b } else { held(real(a) + (real(b) - real(a)) * part) };
+            let here = Point::new(along(from.x(), to.x()), along(from.y(), to.y()));
+            if is_dash(place) || is_over {
+                piece.push(here);
+            }
+            if is_over {
+                if is_dash(place) {
+                    out.push(Strip { points: piece.clone(), is_closed: false });
+                    piece.clear();
+                }
+                place = self.after(place.index);
+            } else {
+                place.left = held(real(place.left) - rest);
+            }
+        }
+        place
+    }
+}
+
+fn is_dash(place: Place) -> bool {
+    place.index % 2 == 0
+}

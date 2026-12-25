@@ -1,0 +1,40 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Why something was not drawn.
+
+use std::error::Error;
+use std::fmt::{self, Display, Formatter};
+
+/// Why there is no picture, mask or drawing. A drawing that gives one has changed nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DrawError {
+    /// A side is 0 or above `MAX_SIDE`, or there are more than `MAX_PIXELS` pixels.
+    Size,
+    /// The bytes are not four for each pixel, or a color is above its alpha.
+    Data,
+    /// The drawing has more than `MAX_LINES` lines, once its curves, dashes and strokes are lines.
+    TooLong,
+    /// Its lines cross more than `MAX_CROSSED` pixels.
+    TooMuch,
+}
+
+impl Display for DrawError {
+    // It writes some text, whatever the error, so writing it into a string never fails.
+    ghost shows = { λ _. Some specs.any_text };
+
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str(text_of(*self))
+    }
+}
+
+fn text_of(error: DrawError) -> &'static str {
+    match error {
+        DrawError::Size => "a side of the picture is 0 or too long, or it has too many pixels",
+        DrawError::Data => "the bytes are not those of a picture of this size",
+        DrawError::TooLong => "the drawing has too many lines",
+        DrawError::TooMuch => "the lines of the drawing cross too many pixels",
+    }
+}
+
+impl Error for DrawError {}

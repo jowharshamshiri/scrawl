@@ -1,0 +1,317 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Strokes: the shapes along lines, at their joins and at their ends, which together cover what a pen draws.
+
+use crate::dash::Pattern;
+use crate::error::DrawError;
+use crate::fill::{Lines, MAX_LINES};
+use crate::path::{Path, Strip, is_apart, lines_of_turn};
+use crate::real::{PI, Real, distance, held, real, stretch, whole};
+use squiggle::{Matrix, Point};
+use std::vec::Vec;
+
+/// How a line ends.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cap {
+    /// Straight, where the path ends.
+    Butt,
+    /// With half a circle around the end.
+    Round,
+    /// Straight, half the width beyond the end.
+    Square,
+}
+
+/// How two lines meet on the outside of their corner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Join {
+    /// In a point, unless it is beyond the miter limit; then as `Bevel`.
+    Miter,
+    /// With part of a circle around the corner.
+    Round,
+    /// Cut off straight.
+    Bevel,
+}
+
+/// A pen: how wide it is, how it goes around corners and ends, and its dashes. A dot is drawn for a subpath without a length, if its caps are
+/// not `Butt`.
+#[derive(Clone, Debug, PartialEq, Drop)]
+pub struct Stroke {
+    width: f64,
+    cap: Cap,
+    join: Join,
+    miter_limit: f64,
+    pattern: Option<Pattern>,
+}
+
+impl Stroke {
+    /// A pen without dashes, with `Cap::Butt`, `Join::Miter` and a miter limit of 4. One that is 0 wide, or less, draws nothing.
+    pub fn new(width: f64) -> Stroke {
+        Stroke { width: held(real(width)), cap: Cap::Butt, join: Join::Miter, miter_limit: 4.0, pattern: None }
+    }
+
+    pub fn cap(self, cap: Cap) -> Stroke {
+        Stroke { cap, ..self }
+    }
+
+    pub fn join(self, join: Join) -> Stroke {
+        Stroke { join, ..self }
+    }
+
+    /// How many times the width a miter may be long, from the inner corner to its point.
+    pub fn miter_limit(self, limit: f64) -> Stroke {
+        Stroke { miter_limit: held(real(limit)), ..self }
+    }
+
+    /// Draws and leaves out in turn, by these lengths, beginning `offset` into them. An odd number of lengths counts twice. The line is whole if there
+    /// is none, if one is below 0, or if all are 0. A dash of 0 is a dot, as a subpath without a length is.
+    pub fn dashes(self, lengths: &[f64], offset: f64) -> Stroke {
+        Stroke { pattern: Pattern::new(lengths, offset), ..self }
+    }
+}
+
+/// What gets the shapes of a stroke.
+#[derive(Drop)]
+pub(crate) enum Sink<'s> {
+    Lines(&'s mut Lines),
+    /// The path, and how many lines it has got.
+    Path(&'s mut Path, usize),
+}
+
+impl Sink<'_> {
+    /// Adds a polygon. It says whether there is room for more.
+    fn polygon(&mut self, points: &[Point], matrix: &Matrix) -> bool {
+        match self {
+            Sink::Lines(lines) => lines.polygon(points, matrix),
+            Sink::Path(path, count) => {
+                *count = count.saturating_add(points.len());
+                if *count > MAX_LINES {
+                    return false;
+                }
+                let mut is_first = true;
+                for &point in points {
+                    let point = matrix.apply(point);
+                    if is_first {
+                        path.move_to(point);
+                    } else {
+                        path.line_to(point);
+                    }
+                    is_first = false;
+                }
+                path.close();
+                true
+            }
+        }
+    }
+}
+
+/// A way in the path's own space.
+type Way = (Real, Real);
+
+fn moved(p: Point, by: Way) -> Point {
+    Point::new(held(real(p.x()) + by.0), held(real(p.y()) + by.1))
+}
+
+fn back(way: Way) -> Way {
+    (-way.0, -way.1)
+}
+
+/// The way a quarter turn from the x axis towards the y axis.
+fn turned(way: Way) -> Way {
+    (-way.1, way.0)
+}
+
+/// What a stroke is drawn with.
+#[derive(Clone, Copy)]
+struct Pen<'p> {
+    half: Real,
+    cap: Cap,
+    join: Join,
+    miter_limit: Real,
+    matrix: &'p Matrix,
+    scale: f64,
+}
+
+/// Draws the stroke of a path into `sink`, to be filled by `Rule::NonZero`: its shapes all go around the same way, so what several cover is
+/// covered once.
+pub(crate) fn draw(path: &Path, stroke: &Stroke, matrix: &Matrix, sink: &mut Sink<'_>) -> Result<(), DrawError> {
+    let half = real(stroke.width) / real(2.0);
+    if !(half > real(0.0)) {
+        return Ok(());
+    }
+    let mut strips = path.strips(matrix)?;
+    if let Some(pattern) = &stroke.pattern {
+        strips = pattern.cut(&strips)?;
+    }
+    let pen = Pen { half, cap: stroke.cap, join: stroke.join, miter_limit: real(stroke.miter_limit), matrix, scale: stretch(matrix) };
+    for strip in &strips {
+        if !pen.follow(strip, sink) {
+            return Err(DrawError::TooLong);
+        }
+    }
+    Ok(())
+}
+
+impl Pen<'_> {
+    /// Draws along a strip. It says whether there is room for more.
+    fn follow(&self, strip: &Strip, sink: &mut Sink<'_>) -> bool {
+        // Points that are as good as one have no direction from one to the other.
+        let mut points: Vec<Point> = Vec::new();
+        for &point in &strip.points {
+            let is_new = match points.last() {
+                Some(&last) => is_apart(last, point, self.scale),
+                None => true,
+            };
+            if is_new {
+                points.push(point);
+            }
+        }
+        let Some(&first) = points.first() else { return true };
+        if strip.is_closed && points.len() > 1 {
+            if let Some(&last) = points.last() {
+                if !is_apart(first, last, self.scale) {
+                    points.pop();
+                }
+            }
+        }
+        if points.len() == 1 {
+            return self.dot(first, sink);
+        }
+        if strip.is_closed {
+            points.push(first);
+        }
+        let mut before: Option<(Point, Way)> = None;
+        let mut begin: Option<Way> = None;
+        for &to in &points {
+            let Some((from, last)) = before else {
+                before = Some((to, (real(0.0), real(0.0))));
+                continue;
+            };
+            let length = real(distance(from, to));
+            // Half the width along the line.
+            let along = ((real(to.x()) - real(from.x())) / length * self.half, (real(to.y()) - real(from.y())) / length * self.half);
+            let has_room = match begin {
+                None => {
+                    begin = Some(along);
+                    strip.is_closed || self.end(from, back(along), sink)
+                }
+                Some(_) => self.corner(from, last, along, sink),
+            };
+            let side = turned(along);
+            // It passes through both ends, so that it meets the shapes there point for point, and no seam opens between them.
+            let shape = [moved(from, side), moved(to, side), to, moved(to, back(side)), moved(from, back(side)), from];
+            if !has_room || !self.shape(&shape, sink) {
+                return false;
+            }
+            before = Some((to, along));
+        }
+        match (before, begin) {
+            (Some((_, last)), Some(along)) if strip.is_closed => self.corner(first, last, along, sink),
+            (Some((to, last)), _) => self.end(to, last, sink),
+            _ => true,
+        }
+    }
+
+    /// Adds a polygon, turned around if it goes around the other way.
+    fn shape(&self, points: &[Point], sink: &mut Sink<'_>) -> bool {
+        let Some(&origin) = points.first() else { return true };
+        let mut area = real(0.0);
+        let mut from: Way = (real(0.0), real(0.0));
+        for point in points {
+            let to = (real(point.x()) - real(origin.x()), real(point.y()) - real(origin.y()));
+            area = area + (from.0 * to.1 - from.1 * to.0);
+            from = to;
+        }
+        if area < real(0.0) {
+            let mut other = Vec::new();
+            other.extend_from_slice(points);
+            other.reverse();
+            return sink.polygon(&other, self.matrix);
+        }
+        sink.polygon(points, self.matrix)
+    }
+
+    /// Adds the points of a circle's part to `out`, but for both its ends: from `start`, seen from `center`, through `sweep` radians.
+    fn round(&self, center: Point, start: Way, sweep: f64, out: &mut Vec<Point>) {
+        let count = lines_of_turn(self.half, sweep, self.scale);
+        for k in 1..count {
+            let (sin, cos) = held(real(sweep) * whole(k) / whole(count)).sin_cos();
+            let (sin, cos) = (real(sin), real(cos));
+            out.push(moved(center, (start.0 * cos - start.1 * sin, start.0 * sin + start.1 * cos)));
+        }
+    }
+
+    /// The end of a line that arrives from the way back of `along`.
+    fn end(&self, at: Point, along: Way, sink: &mut Sink<'_>) -> bool {
+        let side = turned(along);
+        let mut shape = Vec::new();
+        shape.push(at);
+        shape.push(moved(at, side));
+        match self.cap {
+            Cap::Butt => return true,
+            Cap::Square => {
+                shape.push(moved(at, (side.0 + along.0, side.1 + along.1)));
+                shape.push(moved(at, (along.0 - side.0, along.1 - side.1)));
+            }
+            Cap::Round => self.round(at, side, -PI, &mut shape),
+        }
+        shape.push(moved(at, back(side)));
+        self.shape(&shape, sink)
+    }
+
+    /// The outside of a corner between a line that arrives along `last` and one that leaves along `next`.
+    fn corner(&self, at: Point, last: Way, next: Way, sink: &mut Sink<'_>) -> bool {
+        let cross = last.0 * next.1 - last.1 * next.0;
+        let dot = last.0 * next.0 + last.1 * next.1;
+        let zero = real(0.0);
+        if cross == zero && dot >= zero {
+            return true;
+        }
+        // The outside is left of a turn to the right, and the other way around. One that turns back goes around in front of the first line.
+        let is_right = cross > zero;
+        let (from, to) = if is_right { (back(turned(last)), back(turned(next))) } else { (turned(last), turned(next)) };
+        let mut shape = Vec::new();
+        shape.push(at);
+        shape.push(moved(at, from));
+        match self.join {
+            Join::Bevel => {}
+            Join::Round => {
+                let sweep = if cross == zero { -PI } else { held(cross).atan2(held(dot)) };
+                self.round(at, from, sweep, &mut shape);
+            }
+            Join::Miter => {
+                // The point is where both outer edges meet: at + (from + to) · h² / (h² + from·to), and its distance over h is the ratio of the miter.
+                let square = self.half * self.half;
+                let share = square / (square + dot);
+                let point = ((from.0 + to.0) * share, (from.1 + to.1) * share);
+                let ratio = (point.0 * point.0 + point.1 * point.1).sqrt() / self.half;
+                if square + dot > zero && ratio <= self.miter_limit {
+                    shape.push(moved(at, point));
+                }
+            }
+        }
+        shape.push(moved(at, to));
+        self.shape(&shape, sink)
+    }
+
+    /// What a pen leaves that does not move.
+    fn dot(&self, at: Point, sink: &mut Sink<'_>) -> bool {
+        let (zero, h) = (real(0.0), self.half);
+        let mut shape = Vec::new();
+        match self.cap {
+            Cap::Butt => return true,
+            Cap::Square => {
+                for corner in [(-h, -h), (h, -h), (h, h), (-h, h)] {
+                    shape.push(moved(at, corner));
+                }
+            }
+            Cap::Round => {
+                shape.push(moved(at, (h, zero)));
+                self.round(at, (h, zero), PI, &mut shape);
+                shape.push(moved(at, (-h, zero)));
+                self.round(at, (-h, zero), PI, &mut shape);
+            }
+        }
+        self.shape(&shape, sink)
+    }
+}

@@ -1,0 +1,32 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! 2D drawing in memory: paths, filled or stroked, become pixels of a picture, with antialiased edges, in a color, a gradient or another
+//! picture. Every function ends and does not panic, and nothing is written outside of a picture.
+
+#![targets("x86_64-linux")]
+#![total]
+
+mod dash;
+mod error;
+mod fill;
+mod gradient;
+mod mask;
+mod paint;
+mod path;
+mod picture;
+mod pixel;
+mod real;
+mod stroke;
+#[cfg(test)]
+mod tests;
+
+pub use error::DrawError;
+pub use fill::{MAX_CROSSED, MAX_LINES};
+pub use gradient::{Gradient, Spread};
+pub use mask::Mask;
+pub use paint::{Blend, Paint};
+pub use path::{Path, Rule};
+pub use picture::{MAX_PIXELS, MAX_SIDE, Picture};
+pub use pixel::Pixel;
+pub use stroke::{Cap, Join, Stroke};

@@ -1,0 +1,6 @@
+# Bazel's links and state, and the link to the toolchain.
+bazel-*
+MODULE.bazel.lock
+.rack/
+rack.lock
+tools/.cans/

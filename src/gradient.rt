@@ -1,0 +1,233 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Gradients: where a point lies along one, and the color there.
+
+use crate::pixel::Pixel;
+use crate::real::{PI, Real, held, inverse, real};
+use core::num::casts::FloatCast;
+use coral::{Color, Hue, Mix, Space};
+use squiggle::{Matrix, Point};
+use std::vec::Vec;
+
+/// What there is beyond the ends of a gradient, or beyond the edges of a picture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spread {
+    /// The color at the end or edge.
+    Pad,
+    /// The same again and again.
+    Repeat,
+    /// The same again and again, every other time mirrored.
+    Reflect,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Shape {
+    /// Where it begins, and the way to its end.
+    Linear(Point, Point),
+    /// The focus, the way from there to the center, and the radius.
+    Radial(Point, Point, f64),
+    Conic(Point, f64),
+}
+
+/// A color on the way, and the part of the way that leads to it from the stop before.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Stop {
+    at: f64,
+    color: Color,
+    middle: Option<f64>,
+    mix: Mix,
+    /// The colors at both ends of that part.
+    first: Pixel,
+    last: Pixel,
+}
+
+/// Colors along a line, around a point, or out from one.
+#[derive(Clone, Debug, PartialEq, Drop)]
+pub struct Gradient {
+    shape: Shape,
+    /// From where it is drawn to where its shape is.
+    back: Option<Matrix>,
+    stops: Vec<Stop>,
+    space: Space,
+    hue: Hue,
+    spread: Spread,
+}
+
+impl Gradient {
+    fn new(shape: Shape) -> Gradient {
+        Gradient { shape, back: Some(Matrix::identity()), stops: Vec::new(), space: Space::Srgb, hue: Hue::Shorter, spread: Spread::Pad }
+    }
+
+    /// From 0 at one point to 1 at another, the same all along the lines across that way. If both are one point, it is the last color.
+    pub fn linear(from: Point, to: Point) -> Gradient {
+        Gradient::new(Shape::Linear(from, way(from, to)))
+    }
+
+    /// From 0 at `focus` to 1 on the circle around `center`. A focus outside of the circle, or on it, is brought just inside. With a radius of 0 or
+    /// less it is the last color. `mapped` makes an ellipse of it.
+    pub fn radial(center: Point, radius: f64, focus: Point) -> Gradient {
+        let radius = held(real(radius));
+        let off = way(focus, center);
+        let (x, y) = (real(off.x()), real(off.y()));
+        let distance = (x * x + y * y).sqrt();
+        let most = real(radius) * real(0.999999);
+        if distance > most && radius > 0.0 {
+            let off = Point::new(held(x / distance * most), held(y / distance * most));
+            return Gradient::new(Shape::Radial(way(off, center), off, radius));
+        }
+        Gradient::new(Shape::Radial(focus, off, radius))
+    }
+
+    /// Around `center`, from 0 at the angle `start` to 1 after a whole turn. The angle is in degrees, from the x axis towards the y axis.
+    pub fn conic(center: Point, start: f64) -> Gradient {
+        Gradient::new(Shape::Conic(center, held(real(start))))
+    }
+
+    /// Adds a color at a place, mostly from 0 to 1. A place before that of the last stop is taken to there. Two stops at one place make an edge.
+    pub fn stop(self, at: f64, color: Color) -> Gradient {
+        self.with(at, color, None)
+    }
+
+    /// A stop, and the place `middle` where the color is half way to it from the stop before. The color goes by a power of the way, as CSS
+    /// has it for its hints. In a gradient without a stop the middle says nothing.
+    pub fn stop_after(self, middle: f64, at: f64, color: Color) -> Gradient {
+        self.with(at, color, Some(held(real(middle))))
+    }
+
+    fn with(mut self, at: f64, color: Color, middle: Option<f64>) -> Gradient {
+        let at = held(real(at));
+        let (before, at) = match self.stops.last() {
+            Some(last) => (last.color, if at < last.at { last.at } else { at }),
+            None => (color, at),
+        };
+        self.stops.push(joined(before, at, color, middle, self.space, self.hue));
+        self
+    }
+
+    /// Mixes the colors in a space, and hues by a way around the circle. Without this it is sRGB.
+    pub fn mixed_in(mut self, space: Space, hue: Hue) -> Gradient {
+        let mut stops = Vec::new();
+        let mut before: Option<Color> = None;
+        for stop in &self.stops {
+            stops.push(joined(before.unwrap_or(stop.color), stop.at, stop.color, stop.middle, space, hue));
+            before = Some(stop.color);
+        }
+        self.stops = stops;
+        self.space = space;
+        self.hue = hue;
+        self
+    }
+
+    /// What there is before the first stop and beyond the last. Without this it is `Spread::Pad`.
+    pub fn spread(self, spread: Spread) -> Gradient {
+        Gradient { spread, ..self }
+    }
+
+    /// The gradient as it looks through a matrix. One that flattens the plane leaves nothing of it.
+    pub fn mapped(self, matrix: &Matrix) -> Gradient {
+        let back = match (inverse(matrix), self.back) {
+            (Some(first), Some(then)) => Some(first.then(&then)),
+            _ => None,
+        };
+        Gradient { back, ..self }
+    }
+
+    /// The color at a point. Without a stop it is transparent.
+    pub fn at(&self, point: Point) -> Pixel {
+        match self.back {
+            Some(back) => self.color_at(self.place(back.apply(point))),
+            None => Pixel::transparent(),
+        }
+    }
+
+    /// How far along the gradient a point is.
+    fn place(&self, p: Point) -> f64 {
+        match self.shape {
+            Shape::Linear(from, along) => {
+                let (dx, dy) = (real(along.x()), real(along.y()));
+                let square = dx * dx + dy * dy;
+                if !(square > real(0.0)) {
+                    return f64::MAX;
+                }
+                held(((real(p.x()) - real(from.x())) * dx + (real(p.y()) - real(from.y())) * dy) / square)
+            }
+            Shape::Radial(focus, off, radius) => {
+                let r = real(radius);
+                if !(r > real(0.0)) {
+                    return f64::MAX;
+                }
+                // The circle through p of those around focus + t·off with the radius t·r: (off² - r²)·t² - 2·(q·off)·t + q² = 0.
+                let (x, y) = ((real(p.x()) - real(focus.x())) / r, (real(p.y()) - real(focus.y())) / r);
+                let (dx, dy) = (real(off.x()) / r, real(off.y()) / r);
+                let a = real(1.0) - (dx * dx + dy * dy);
+                let b = x * dx + y * dy;
+                let c = x * x + y * y;
+                held(((b * b + a * c).max(real(0.0)).sqrt() - b) / a)
+            }
+            Shape::Conic(center, start) => {
+                let angle = held(real(p.y()) - real(center.y())).atan2(held(real(p.x()) - real(center.x())));
+                let turn = (real(held(real(angle))) / (real(PI) * real(2.0)) - real(start) / real(360.0)) % real(1.0);
+                held(if turn < real(0.0) { turn + real(1.0) } else { turn })
+            }
+        }
+    }
+
+    fn color_at(&self, place: f64) -> Pixel {
+        let (Some(first), Some(last)) = (self.stops.first(), self.stops.last()) else { return Pixel::transparent() };
+        let place = within(place, first.at, last.at, self.spread);
+        if place <= first.at {
+            return first.last;
+        }
+        if place >= last.at {
+            return last.last;
+        }
+        let next = self.stops.partition_point(|stop| stop.at <= place);
+        let (Some(from), Some(to)) = (self.stops.get(next.saturating_sub(1)), self.stops.get(next)) else { return last.last };
+        let (begin, length) = (real(from.at), real(to.at) - real(from.at));
+        let part = (real(place) - begin) / length;
+        if let Some(middle) = to.middle {
+            return Pixel::of(to.mix.at(held(bent(part, (real(middle) - begin) / length))));
+        }
+        if self.space == Space::Srgb && self.hue == Hue::Shorter {
+            // Straight between two colors, for which a mix of the bytes is enough.
+            let weight: i64 = held((part * real(4294967296.0)).floor()).cast();
+            return to.first.towards(to.last, weight, 4294967296);
+        }
+        Pixel::of(to.mix.at(held(part)))
+    }
+}
+
+fn joined(before: Color, at: f64, color: Color, middle: Option<f64>, space: Space, hue: Hue) -> Stop {
+    let mix = Mix::new(before, color, space, hue);
+    Stop { at, color, middle, mix, first: Pixel::of(mix.at(0.0)), last: Pixel::of(mix.at(1.0)) }
+}
+
+fn way(from: Point, to: Point) -> Point {
+    Point::new(held(real(to.x()) - real(from.x())), held(real(to.y()) - real(from.y())))
+}
+
+/// Where `place` is once it is brought between two ends.
+fn within(place: f64, first: f64, last: f64, spread: Spread) -> f64 {
+    let length = real(last) - real(first);
+    if spread == Spread::Pad || !(length > real(0.0)) {
+        return place;
+    }
+    let period = if spread == Spread::Repeat { length } else { length * real(2.0) };
+    let rest = (real(place) - real(first)) % period;
+    let rest = if rest < real(0.0) { rest + period } else { rest };
+    let rest = if rest > length { period - rest } else { rest };
+    held(real(first) + rest)
+}
+
+/// `part` of the way, so bent that it is 1/2 at `middle`: part to the power log(1/2) / log(middle).
+fn bent(part: Real, middle: Real) -> Real {
+    if middle <= real(0.0) {
+        return real(1.0);
+    }
+    if middle >= real(1.0) || part <= real(0.0) {
+        return real(0.0);
+    }
+    let power = held(real(-1.0) / real(held(middle).log2()));
+    real(held(part).powf(power))
+}

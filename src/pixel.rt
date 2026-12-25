@@ -1,0 +1,105 @@
+// Copyright 2026 The scrawl contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Colors as pictures hold them: four bytes, the color multiplied by its alpha.
+
+use coral::Color;
+
+/// A color of a picture: red, green and blue in sRGB, each multiplied by alpha, so that none is above it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pixel {
+    r: u8,
+    g: u8,
+    b: u8,
+    a: u8,
+}
+
+impl Pixel {
+    /// From channels that are not multiplied by alpha, as most files and `straight` have them.
+    pub fn new(red: u8, green: u8, blue: u8, alpha: u8) -> Pixel {
+        Pixel { r: times(red, alpha), g: times(green, alpha), b: times(blue, alpha), a: alpha }
+    }
+
+    /// From channels that are multiplied already. One above alpha becomes alpha.
+    pub fn premultiplied(red: u8, green: u8, blue: u8, alpha: u8) -> Pixel {
+        Pixel { r: red.min(alpha), g: green.min(alpha), b: blue.min(alpha), a: alpha }
+    }
+
+    /// A color, brought into sRGB as its `to_rgb8` does.
+    pub fn of(color: Color) -> Pixel {
+        let [r, g, b, a] = color.to_rgb8();
+        Pixel::new(r, g, b, a)
+    }
+
+    pub fn transparent() -> Pixel {
+        Pixel { r: 0, g: 0, b: 0, a: 0 }
+    }
+
+    /// Red, green, blue and alpha, as they are held.
+    pub fn channels(self) -> [u8; 4] {
+        [self.r, self.g, self.b, self.a]
+    }
+
+    pub fn alpha(self) -> u8 {
+        self.a
+    }
+
+    /// Red, green, blue and alpha, not multiplied by it, rounded.
+    pub fn straight(self) -> [u8; 4] {
+        [divided(self.r, self.a), divided(self.g, self.a), divided(self.b, self.a), self.a]
+    }
+
+    /// The color at `share` / 255 of its strength.
+    pub fn scaled(self, share: u8) -> Pixel {
+        Pixel { r: times(self.r, share), g: times(self.g, share), b: times(self.b, share), a: times(self.a, share) }
+    }
+
+    /// This color laid over another.
+    pub fn over(self, under: Pixel) -> Pixel {
+        self.plus(under.scaled(self.a.abs_diff(255)))
+    }
+
+    /// The sum of two, for colors that are 255 at most together.
+    pub(crate) fn plus(self, other: Pixel) -> Pixel {
+        Pixel {
+            r: self.r.saturating_add(other.r),
+            g: self.g.saturating_add(other.g),
+            b: self.b.saturating_add(other.b),
+            a: self.a.saturating_add(other.a),
+        }
+    }
+
+    /// `weight` / `whole` of the way to another color, each channel rounded.
+    pub(crate) fn towards(self, other: Pixel, weight: i64, whole: i64) -> Pixel {
+        let way = |x: u8, y: u8| -> u8 {
+            let (x, y) = (x as i64, y as i64);
+            let sum = x.saturating_mul(whole).saturating_add(y.saturating_sub(x).saturating_mul(weight)).saturating_add(whole / 2);
+            byte(sum.checked_div(whole).unwrap_or(0))
+        };
+        Pixel { r: way(self.r, other.r), g: way(self.g, other.g), b: way(self.b, other.b), a: way(self.a, other.a) }
+    }
+}
+
+fn byte(value: i64) -> u8 {
+    if value < 0 {
+        0
+    } else if value > 255 {
+        255
+    } else {
+        value as u8
+    }
+}
+
+/// x·y / 255, rounded to nearest: exact for all bytes.
+pub(crate) fn times(x: u8, y: u8) -> u8 {
+    let t = (x as u32).saturating_mul(y as u32).saturating_add(128);
+    let q = t.saturating_add(t >> 8) >> 8;
+    if q > 255 { 255 } else { q as u8 }
+}
+
+/// c·255 / a, rounded, and 255 at most.
+fn divided(c: u8, a: u8) -> u8 {
+    let a = a as u32;
+    let q = (c as u32).saturating_mul(255).saturating_add(a >> 1).checked_div(a).unwrap_or(0);
+    if q > 255 { 255 } else { q as u8 }
+}
