@@ -49,6 +49,12 @@ fn shape(polygons: &[&[f64]]) -> Path {
     path
 }
 
+/// A rectangle whose fifth corner, in the middle of its top, makes lines of it.
+#[partial]
+fn lined(x: f64, y: f64, width: f64, height: f64) -> Path {
+    shape(&[&[x, y, x + width / 2.0, y, x + width, y, x + width, y + height, x, y + height]])
+}
+
 /// The bytes that a path covers of a rectangle at 0, 0.
 #[partial]
 fn cover_by(path: &Path, rule: Rule, matrix: &Matrix, width: usize, height: usize) -> Vec<u8> {
@@ -285,15 +291,11 @@ fn a_mapped_path_is_drawn_as_through_the_matrix() {
 #[partial]
 #[unconfined]
 fn a_pixel_is_covered_by_its_area() {
-    let mut path = Path::new();
-    path.rect(1.25, 0.5, 2.5, 1.25);
-    assert!(cover(&path, 5, 3) == vec![0, 96, 128, 96, 0, 0, 143, 191, 143, 0, 0, 0, 0, 0, 0]);
+    assert!(cover(&lined(1.25, 0.5, 2.5, 1.25), 5, 3) == vec![0, 96, 128, 96, 0, 0, 143, 191, 143, 0, 0, 0, 0, 0, 0]);
     let triangle = shape(&[&[0.0, 0.0, 3.0, 0.0, 0.0, 3.0]]);
     assert!(cover(&triangle, 3, 3) == vec![255, 255, 128, 255, 128, 0, 128, 0, 0]);
     // One that does not end at a 64th of a pixel.
-    let mut low = Path::new();
-    low.rect(0.0, 0.0078125, 1.0, 0.9921875);
-    assert!(cover(&low, 1, 1) == vec![253]);
+    assert!(cover(&lined(0.0, 0.0078125, 1.0, 0.9921875), 1, 1) == vec![253]);
     // A sliver from corner to corner of four pixels in a row: 1/8, 3/8, 5/8 and 7/8.
     assert!(cover(&shape(&[&[0.0, 1.0, 4.0, 0.0, 4.0, 1.0]]), 4, 1) == vec![32, 96, 159, 223]);
 }
@@ -650,9 +652,7 @@ fn opacity_and_masks_thin_a_paint() {
 #[unconfined]
 fn masks_lie_anywhere_and_in_each_other() {
     let one = Matrix::identity();
-    let (mut wide, mut high) = (Path::new(), Path::new());
-    wide.rect(-3.0, -1.0, 6.0, 1.5);
-    high.rect(-0.5, -5.0, 1.0, 9.0);
+    let (wide, high) = (lined(-3.0, -1.0, 6.0, 1.5), lined(-0.5, -5.0, 1.0, 9.0));
     let first = Mask::new(-4, -2, 8, 4, &wide, Rule::NonZero, &one).unwrap();
     assert!(first.place() == (-4, -2) && first.width() == 8 && first.height() == 4 && first.data().len() == 32);
     assert!(first.get(-4, -1) == 0 && first.get(-3, -1) == 255 && first.get(2, 0) == 128 && first.get(3, 0) == 0 && first.get(0, 1) == 0);
@@ -1354,8 +1354,7 @@ fn a_rectangle_is_covered_as_by_its_lines() {
         let (x, y, width, height) = (on(x), on(y), on(width), on(height));
         let mut flat = Path::new();
         flat.rect(x, y, width, height);
-        // A fifth corner on a side makes lines of it.
-        let lined = shape(&[&[x, y, x + width / 2.0, y, x + width, y, x + width, y + height, x, y + height]]);
+        let lined = lined(x, y, width, height);
         for matrix in [Matrix::identity(), Matrix::scale(-0.7, 1.3).then(&Matrix::translate(20.0, 1.1)), quarter] {
             let area = Area { x: 2, y: 1, width: 25, height: 27 };
             assert!(matches!(Cover::of_path(&flat, &matrix, area, u64::MAX), Ok((Cover::Flat(_), _))));
