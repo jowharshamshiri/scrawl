@@ -260,6 +260,7 @@ impl Coverage {
             self.pieces.push(piece);
         }
         self.pieces.sort_unstable_by_key(|piece| piece.top);
+        self.spent = self.spent.saturating_add(self.pieces.len() as u64);
         if self.find_cuts(top, bottom) {
             self.add_slabs(rule);
         } else {

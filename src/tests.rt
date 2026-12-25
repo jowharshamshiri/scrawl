@@ -181,11 +181,15 @@ fn a_point_is_inside_as_its_pixel_is_covered() {
     let mut dice = Dice(7);
     for _ in 0..20 {
         let mut path = Path::new();
+        path.move_to(p(1.0, 1.0));
+        path.line_to(p(4.0, 28.0));
+        path.line_to(p(9.0, 3.0));
+        path.ellipse(p(15.0, 15.0), p(9.0, 5.0));
+        path.move_to(p(15.0, 2.0));
         for _ in 0..7 {
             path.line_to(p(dice.roll() * 30.0, dice.roll() * 30.0));
         }
         path.quad_to(p(dice.roll() * 30.0, dice.roll() * 30.0), p(dice.roll() * 30.0, dice.roll() * 30.0));
-        path.ellipse(p(15.0, 15.0), p(9.0, 5.0));
         for rule in [Rule::NonZero, Rule::EvenOdd] {
             let cover = cover_by(&path, rule, &Matrix::identity(), 30, 30);
             for (k, &c) in cover.iter().enumerate() {
@@ -246,11 +250,12 @@ fn an_ellipse_has_its_area_at_every_size() {
 #[unconfined]
 fn corners_are_round_by_their_own_radii() {
     let mut path = Path::new();
-    path.rounded_rect(0.0, 0.0, 20.0, 10.0, [p(4.0, 4.0), p(0.0, 5.0), p(-3.0, 2.0), p(6.0, 3.0)]);
+    path.rounded_rect(0.0, 0.0, 20.0, 10.0, [p(4.0, 4.0), p(2.0, 5.0), p(-3.0, 2.0), p(6.0, 3.0)]);
     let cover_of = cover(&path, 20, 10);
     // Each corner loses 1 - pi/4 of the box of its radii.
-    assert!((area(&cover_of) - (200.0 - 0.2146018 * 34.0)).abs() < 0.1);
-    assert!(cover_of[0] == 0 && cover_of[19] == 255 && cover_of[199] == 255 && cover_of[180] < 100);
+    assert!((area(&cover_of) - (200.0 - 0.2146018 * 44.0)).abs() < 0.1);
+    assert!(path.bounds() == Some((p(0.0, 0.0), p(20.0, 10.0))));
+    assert!(cover_of[0] == 0 && cover_of[19] < 100 && cover_of[199] == 255 && cover_of[180] < 100);
     // Radii that do not fit shrink together: these make a circle.
     let (mut much, mut circle) = (Path::new(), Path::new());
     much.rounded_rect(10.0, 0.0, -10.0, 10.0, [p(50.0, 50.0), p(50.0, 50.0), p(50.0, 50.0), p(50.0, 50.0)]);
@@ -283,6 +288,10 @@ fn a_pixel_is_covered_by_its_area() {
     assert!(cover(&path, 5, 3) == vec![0, 96, 128, 96, 0, 0, 143, 191, 143, 0, 0, 0, 0, 0, 0]);
     let triangle = shape(&[&[0.0, 0.0, 3.0, 0.0, 0.0, 3.0]]);
     assert!(cover(&triangle, 3, 3) == vec![255, 255, 128, 255, 128, 0, 128, 0, 0]);
+    // One that does not end at a 64th of a pixel.
+    let mut low = Path::new();
+    low.rect(0.0, 0.0078125, 1.0, 0.9921875);
+    assert!(cover(&low, 1, 1) == vec![253]);
     // A sliver from corner to corner of four pixels in a row: 1/8, 3/8, 5/8 and 7/8.
     assert!(cover(&shape(&[&[0.0, 1.0, 4.0, 0.0, 4.0, 1.0]]), 4, 1) == vec![32, 96, 159, 223]);
 }
@@ -326,6 +335,10 @@ fn what_is_outside_of_the_picture_still_bounds_the_path() {
     assert!(cover(&slanted, 2, 4) == vec![255, 255, 255, 255, 128, 255, 0, 128]);
     let leaving = shape(&[&[0.0, 0.0, 4.0, 4.0, 0.0, 4.0]]);
     assert!(cover(&leaving, 2, 4) == vec![128, 0, 255, 128, 255, 255, 255, 255]);
+    let above = shape(&[&[0.0, -2.0, 6.0, 4.0, 0.0, 4.0]]);
+    assert!(cover(&above, 4, 2) == vec![255, 255, 128, 0, 255, 255, 255, 128]);
+    let below = shape(&[&[0.0, 0.0, 8.0, 8.0, 0.0, 8.0]]);
+    assert!(cover(&below, 3, 2) == vec![128, 0, 0, 255, 128, 0]);
     let far = shape(&[&[0.0, 0.0, 1000000000.0, 1000000000.0, 0.0, 1000000000.0]]);
     assert!(cover(&far, 2, 2) == vec![128, 0, 255, 128]);
     let endless = shape(&[&[f64::MIN, f64::MIN, f64::MAX, f64::MIN, f64::MAX, f64::MAX, f64::MIN, f64::MAX]]);
@@ -355,7 +368,10 @@ fn a_crowded_row_is_near_its_areas() {
             areas.push((((c - a) * (f - b) - (e - a) * (d - b)) / 2.0).abs());
         }
     }
-    let found = cover(&path, 400, 1);
+    // Half a pixel, whose edge goes through the whole row.
+    path.append(&shape(&[&[400.0, 0.0, 401.0, 0.0, 400.0, 1.0]]));
+    let found = cover(&path, 401, 1);
+    assert!(found[400] == 128);
     let (mut worst, mut is_exact) = (0.0f64, true);
     for (&c, &a) in found.iter().zip(areas.iter()) {
         let off = (f64::from(c) - a * 255.0).abs();
@@ -397,6 +413,24 @@ fn no_row_takes_more_steps_than_its_lines_allow() {
             assert!(steps(path) <= 130 * u64::from(lines) + 200);
         }
     }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_line_takes_no_time_where_it_is_not() {
+    let mut path = Path::new();
+    for k in 0..2000u32 {
+        path.rect(1.0, f64::from(k), 5.0, 0.75);
+    }
+    let mut lines = Lines::new(0, 0, 8, 2000);
+    lines.fill(&path, &Matrix::identity()).unwrap();
+    let mut coverage = lines.done().unwrap();
+    for row in 0..2000 {
+        coverage.go(row, Rule::NonZero);
+        assert!(coverage.cover().iter().all(|&c| c == 191));
+    }
+    assert!(coverage.spent() < 2000 * 20);
 }
 
 #[test]
@@ -662,6 +696,12 @@ fn lines_meet_by_their_joins() {
     assert!(corner(Stroke::new(2.0)) == 255 && corner(Stroke::new(2.0).join(Join::Miter).miter_limit(1.5)) == 255);
     assert!(corner(Stroke::new(2.0).miter_limit(1.4)) == 128 && corner(Stroke::new(2.0).join(Join::Bevel)) == 128);
     assert!(corner(Stroke::new(2.0).join(Join::Round)) == 200);
+    // A sharper turn has more of the circle.
+    let sharp = line(&[2.0, 8.0, 8.0, 8.0, 4.0, 4.0]);
+    assert!(pen(&sharp, &Stroke::new(2.0).join(Join::Round), 12, 12)[12 * 8 + 8] == 200);
+    // A hair to the side at the end is none, and the cap still looks ahead.
+    let hair = line(&[2.0, 5.0, 10.0, 5.0, 10.0, 5.000000001]);
+    assert!(pen(&hair, &Stroke::new(2.0).cap(Cap::Square), 12, 12) == pen(&line(&[2.0, 5.0, 10.0, 5.0]), &Stroke::new(2.0).cap(Cap::Square), 12, 12));
     // The other way around, and the inside of the corner once.
     let other = line(&[8.0, 2.0, 8.0, 8.0, 2.0, 8.0]);
     assert!(pen(&other, &Stroke::new(2.0), 12, 12) == pen(&path, &Stroke::new(2.0), 12, 12));
@@ -698,7 +738,9 @@ fn a_subpath_without_a_length_is_a_dot() {
         for step in Steps::new(path) {
             out.push(&step.unwrap());
         }
-        pen(&out, &Stroke::new(2.0).cap(cap), 6, 6)[14]
+        let found = pen(&out, &Stroke::new(2.0).cap(cap), 6, 6);
+        assert!(found[14] == found[15] && found[14] == found[20] && found[14] == found[21]);
+        found[14]
     };
     for path in ["M3 3H3", "M3 3Z", "M3 3L3 3L3 3Z", "M3 3h0.000001"] {
         assert!(dot(path, Cap::Round) == 200 && dot(path, Cap::Square) == 255 && dot(path, Cap::Butt) == 0);
@@ -746,6 +788,17 @@ fn a_stroke_covers_itself_once() {
     picture.stroke(&path, &pen, &Paint::pixel(Pixel::new(0, 0, 0, 100)), &Matrix::identity(), None).unwrap();
     let most = picture.data().chunks_exact(4).map(|cell| cell[3]).max();
     assert!(most == Some(100));
+    // No shape takes away from another: where the path is, all of the pixel is covered.
+    let mut from = p(3.0, 3.0);
+    for step in &path.steps()[1..12] {
+        let to = step.end().unwrap();
+        for k in 0..=40u32 {
+            let part = f64::from(k) / 40.0;
+            let (x, y) = (from.x() + (to.x() - from.x()) * part, from.y() + (to.y() - from.y()) * part);
+            assert!(picture.pixel(x as usize, y as usize).alpha() == 100);
+        }
+        from = to;
+    }
 }
 
 #[test]
@@ -787,7 +840,7 @@ fn dashes_follow_their_lengths() {
     assert!(row(&[1.0, 2.0, 3.0], 0.0) == "#..###.##...");
     assert!(row(&[6.0, 6.0], 0.0) == "######......");
     assert!(row(&[1.0, 0.0], 0.0) == "############");
-    for whole in [&[][..], &[0.0, 0.0], &[1.0, -1.0], &[f64::NAN]] {
+    for whole in [&[][..], &[0.0, 0.0], &[1.0, -0.5, 1.0, 1.0], &[f64::NAN]] {
         assert!(row(whole, 0.0) == "############");
     }
 }
@@ -823,6 +876,8 @@ fn a_dash_goes_on_over_the_beginning_of_a_closed_line() {
     assert!(corner(&[4.0, 4.0], 2.0) == 255);
     // A gap that ends at the beginning, and a dash that does.
     assert!(corner(&[4.0, 4.0], 0.0) == 0 && corner(&[4.0, 4.0], 8.0) == 0 && corner(&[4.0, 4.0], 4.0) == 0);
+    // The last dash ends in the middle of its length. It goes on over the beginning, but not if a gap has just ended there.
+    assert!(corner(&[5.0, 2.0], 0.0) == 255 && corner(&[5.0, 2.0], 7.0) == 0);
     // One dash that is all of it.
     assert!(corner(&[100.0, 1.0], 0.0) == 255 && corner(&[100.0, 1.0], 5.0) == 255);
     let mut circle = Path::new();
@@ -897,6 +952,7 @@ fn stops_stand_in_their_order() {
     // One before the last is taken to it.
     let late = along().stop(0.6, gray(10)).stop(0.2, gray(210));
     assert!(red(&late, 0.59) == 10 && red(&late, 0.6) == 210 && red(&late, 0.0) == 10);
+    assert!(red(&late.stop(0.8, gray(50)), 0.7) == 130);
     assert!(red(&along().stop(0.3, gray(40)), 0.9) == 40 && along().at(p(0.0, 0.0)) == Pixel::transparent());
     let clear = along().stop(0.0, gray(255)).stop(1.0, gray(0).with_alpha(0.0));
     assert!(clear.at(p(0.5, 0.0)).channels() == [128; 4]);
