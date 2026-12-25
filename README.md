@@ -151,12 +151,12 @@ A path is a list of squiggle's steps, and curves stay curves until they are draw
 
 - **The first step is a move.** Another first step gets one: a line only sets the place where the next step begins, a curve begins at its first control point, and an arc or a close leaves nothing. After a close, the path goes on where the subpath began.
 - **`arc`** leads a line to the arc's beginning. A sweep beyond a whole turn is one. **`rounded_rect`** takes the radii of the top left, top right, bottom right and bottom left corner, across and down; if they do not fit, all shrink in proportion.
-- **`bounds` and `contains`** go by the curves, not by control points. Curves count there as lines that stray from them by less than a millionth of the path's size. A point on the path itself may be in or out.
+- **`bounds` and `contains`** go by the curves, not by control points. Curves count there as lines that stray from them by less than a millionth of the path's size, up to 3,500 lines for each curve. Nothing is kept from call to call. A point on the path itself may be in or out.
 - **`mapped`** makes lines of arcs if the matrix flattens the plane. `fill` and `stroke` take the matrix as it is.
 
 ## Filling
 
-- **A pixel gets the paint by the part of its area that is inside of the path,** to the nearest of 255. Where shapes overlap they count once. Curves are taken as lines that stray by 1/1024 of a pixel at most.
+- **A pixel gets the paint by the part of its area that is inside of the path,** to the nearest of 255. Where shapes overlap they count once. Two things come before that: places are rounded to 1/16,384 of a pixel, and curves are taken as lines that stray by 1/1024 of a pixel at most. "Exact" below is the area of what these leave.
 - **Where very many lines meet in one place, the area is near and not exact.** The lines in a row of pixels fall into groups with room between them. A group is exact as long as that takes no more than 64 steps for each of its lines. Beyond that it is taken at 64 heights, and a pixel can be off by about 1/128 of its area
   for each end of a line in it. In the drawings of `conformance/` the farthest was 2 of 255. It depends on the path, the matrix and the picture's size alone, so the same drawing always gives the same pixels.
 - **What meets what is there** is `Blend`'s to say. With the paint `p`, the pixel `u` under it and the coverage `k`, times the mask if there is one, all from 0 to 1 and colors multiplied by their alpha:
@@ -174,7 +174,8 @@ Each product is rounded to a byte. Other modes, such as `multiply`, `screen` or 
 ## Strokes
 
 - **The pen goes through the matrix with the path:** if that stretches one way, lines across are wider. `stroked` gives the outline as lines in the picture, for `Rule::NonZero`. A stroke covers what it crosses once, however often it crosses itself.
-- **Dashes** are drawn and left out in turn, by an odd number of lengths twice over. Each subpath begins them anew. A dash that goes on over the point where a closed subpath begins is one piece. A dash of 0 is a dot if the caps are round or square, and so is a subpath without a length. If a length is below 0, or all are 0, the line is whole.
+- **A join is where two steps of the path meet.** Inside of a curve the pen turns, so that a wide pen on a tight curve or at a cusp has round edges, whatever the join.
+- **Dashes** are drawn and left out in turn, by an odd number of lengths twice over. Each subpath begins them anew. If a closed subpath is drawn on both sides of the point where it begins, the two dashes are one piece, with a join there; an offset and the same offset plus the whole pattern look alike. Browsers do so too, while SVG 2 cuts there. A dash of 0 is a dot if the caps are round or square. So is a subpath without a length, if the pattern begins with a dash there. If a length is below 0, or all are 0, the line is whole.
 - Lengths are measured along the curves.
 
 ## Gradients and pictures as paint
@@ -192,7 +193,7 @@ Each product is rounded to a byte. Other modes, such as `multiply`, `screen` or 
 |---|---|
 | `Size` | A side of a picture or mask is 0 or above `MAX_SIDE`, or it has more than `MAX_PIXELS` pixels |
 | `Data` | The bytes are not four for each pixel, or a color is above its alpha. `Pixel::new` multiplies colors that are not yet |
-| `TooLong` | The drawing has more than `MAX_LINES` lines, counted once curves, dashes and strokes are lines. A line of a stroke has 6, and more for joins and caps |
+| `TooLong` | The drawing has more than `MAX_LINES` lines, counted once curves, dashes and strokes are lines. A line of a stroke has 6, and more for joins and caps. Or its dashes pass more lengths of their pattern than that |
 | `TooMuch` | Its lines cross more than `MAX_CROSSED` pixels: for each line the rows and the columns that it goes through in the picture |
 
 A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is 0 wide or less draws nothing.
@@ -208,10 +209,14 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 | 100,000 triangles of 3 by 4 pixels | 0.33 s |
 | 1,000 lines anywhere, crossing each other | 0.08 s |
 | 24,000 such lines, almost `MAX_CROSSED`: the slowest found | 22 s |
+| Another picture of 8 by 8 with `draw` | 1 µs |
+| `contains` for one curve | 33 µs |
 
 If strangers say what is drawn, keep their pictures small: a path can cross no more than there is.
 
-- **Memory:** a picture takes 4 bytes for a pixel, so 256 MiB at most, and a mask 1. `draw` and `fill` take no copy of the picture. A path takes 56 bytes for a step, and a line of a drawing about 60 while it is drawn. Lists double when they are full: a drawing of a million lines took 300 MB, its path included.
+- **Memory:** a picture takes 4 bytes for a pixel, so 256 MiB at most, and a mask 1. `draw` and `fill` make no copy of it. A path takes 56 bytes for a step, and a line of a drawing about 60 while it is drawn. Lists double when they are full: a drawing of a million lines took 300 MB, its path included.
+
+- **Sizes:** what is said of pixels holds as long as the numbers of paths, matrices and pens are 0 or between 10⁻⁷⁰ and 10⁷⁰ in size. Beyond that, products can overflow or vanish, and what is drawn may be wrong, but nothing else happens.
 
 ## What is proved
 
@@ -221,12 +226,12 @@ If strangers say what is drawn, keep their pictures small: a path can cross no m
 
 **Only tested:**
 
-- That the pixels are right. `conformance/` compares 19,512 pixels of 302 drawings with areas that another program works out in fractions; 608 pixels of 211 drawings of [web-platform-tests](https://github.com/web-platform-tests/wpt) for the canvas, by its own tolerances; and 43 drawings with the pictures of
+- That the pixels are right. `conformance/` compares 20,280 pixels of 314 drawings with areas that another program works out in fractions; 608 pixels of 211 drawings of [web-platform-tests](https://github.com/web-platform-tests/wpt) for the canvas, by its own tolerances; and 43 drawings with the pictures of
   [tiny-skia](https://github.com/linebender/tiny-skia), whose edges are coarser. Its README says what is left out.
 - The three blends, on all pairs of an alpha and a coverage.
 - That time is bounded, by counting steps on paths that are made to be slow, and that each error leaves the picture as it was.
 
-`tools/mutants.sh` breaks scrawl in 120 places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks scrawl in 133 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report states. A program built with proofs off has only the tests.
 

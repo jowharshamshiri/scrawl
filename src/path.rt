@@ -5,7 +5,7 @@
 
 use crate::error::DrawError;
 use crate::fill::MAX_LINES;
-use crate::real::{Real, distance, held, real, stretch, whole};
+use crate::real::{Real, distance, held, radians, real, stretch, whole};
 use crate::stroke::{self, Stroke};
 use core::num::casts::FloatCast;
 use squiggle::{Arc, Matrix, Point, Step};
@@ -26,11 +26,33 @@ pub struct Path {
     steps: Vec<Step>,
 }
 
+/// A point between two lines. If it is inside of a curve, the curve bends there and has no corner.
+#[derive(Clone, Copy)]
+pub(crate) struct Node {
+    pub(crate) at: Point,
+    pub(crate) is_bend: bool,
+}
+
+impl Node {
+    pub(crate) fn new(at: Point) -> Node {
+        Node { at, is_bend: false }
+    }
+}
+
 /// The lines of a subpath, whose curves are lines too.
 #[derive(Clone, Drop)]
 pub(crate) struct Strip {
-    pub(crate) points: Vec<Point>,
+    pub(crate) nodes: Vec<Node>,
     pub(crate) is_closed: bool,
+}
+
+impl Strip {
+    pub(crate) fn ends_at(&self, place: Point) -> bool {
+        match self.nodes.last() {
+            Some(last) => last.at == place,
+            None => false,
+        }
+    }
 }
 
 impl Path {
@@ -219,9 +241,10 @@ impl Path {
     }
 
     /// How finely the path's own curves are taken where no picture says so: 4096 times 1/1024 of its size.
-    fn own_scale(&self) -> f64 {
+    pub(crate) fn own_scale(&self) -> f64 {
         let mut found: Option<(Point, Point)> = None;
-        let mut radius = real(0.0);
+        let mut arcs = real(0.0);
+        let (mut at, mut start) = (Point::new(0.0, 0.0), Point::new(0.0, 0.0));
         for step in &self.steps {
             match *step {
                 Step::Move(p) | Step::Line(p) => found = Some(around(found, p)),
@@ -229,13 +252,21 @@ impl Path {
                 Step::Cubic(c, d, p) => found = Some(around(Some(around(Some(around(found, c)), d)), p)),
                 Step::Arc(arc) => {
                     found = Some(around(found, arc.to()));
-                    radius = radius.max(real(arc.radii().x()).abs()).max(real(arc.radii().y()).abs());
+                    // An arc reaches no farther than it is long.
+                    if let Some(ellipse) = arc.ellipse(at) {
+                        let radius = real(ellipse.radii().x()).max(real(ellipse.radii().y()));
+                        arcs = arcs.max(radius * real(radians(ellipse.sweep())).abs());
+                    }
                 }
                 Step::Close => {}
             }
+            at = step.end().unwrap_or(start);
+            if let Step::Move(to) = *step {
+                start = to;
+            }
         }
         let Some((low, high)) = found else { return 1.0 };
-        let size = (real(high.x()) - real(low.x())).max(real(high.y()) - real(low.y())).max(radius);
+        let size = (real(high.x()) - real(low.x())).max(real(high.y()) - real(low.y())).max(arcs);
         if size > real(0.0) { held(real(4096.0) / size) } else { 1.0 }
     }
 
@@ -243,7 +274,7 @@ impl Path {
     pub(crate) fn strips(&self, matrix: &Matrix) -> Result<Vec<Strip>, DrawError> {
         let scale = stretch(matrix);
         let mut out: Vec<Strip> = Vec::new();
-        let mut current: Vec<Point> = Vec::new();
+        let mut current: Vec<Node> = Vec::new();
         let mut pen = Pen::new();
         let mut points = Vec::new();
         let mut count: usize = 0;
@@ -256,23 +287,28 @@ impl Path {
             }
             if let Step::Move(_) = *step {
                 if !current.is_empty() {
-                    out.push(Strip { points: current, is_closed: false });
+                    out.push(Strip { nodes: current, is_closed: false });
                     current = Vec::new();
                 }
                 continue;
             }
             if current.is_empty() {
-                current.push(from);
+                current.push(Node::new(from));
             }
             if let Step::Close = *step {
-                out.push(Strip { points: current, is_closed: true });
+                out.push(Strip { nodes: current, is_closed: true });
                 current = Vec::new();
             } else {
-                current.extend_from_slice(&points);
+                for &at in &points {
+                    current.push(Node { at, is_bend: true });
+                }
+                if let Some(last) = current.last_mut() {
+                    last.is_bend = false;
+                }
             }
         }
         if !current.is_empty() {
-            out.push(Strip { points: current, is_closed: false });
+            out.push(Strip { nodes: current, is_closed: false });
         }
         Ok(out)
     }
@@ -378,7 +414,7 @@ impl Pen {
                 let to = arc.to();
                 if let Some(ellipse) = arc.ellipse(from) {
                     let radius = real(ellipse.radii().x()).max(real(ellipse.radii().y()));
-                    let count = lines_of_turn(radius, held(real(ellipse.sweep()) * real(crate::real::PI) / real(180.0)), scale);
+                    let count = lines_of_turn(radius, radians(ellipse.sweep()), scale);
                     for k in 1..count {
                         points.push(ellipse.at(held(real(ellipse.start()) + real(ellipse.sweep()) * whole(k) / whole(count))));
                     }

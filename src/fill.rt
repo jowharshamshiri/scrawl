@@ -15,7 +15,7 @@ use core::num::casts::FloatCast;
 use squiggle::{Matrix, Point};
 use std::vec::Vec;
 
-/// The most lines that a drawing may have, once its curves, dashes and strokes are lines.
+/// The most lines that a drawing may have, once its curves, dashes and strokes are lines, and the most lengths that its dashes may pass.
 pub const MAX_LINES: usize = 1_048_576;
 
 /// The most pixels that the lines of a drawing may cross, each line's rows and columns counted.
@@ -80,7 +80,13 @@ impl Lines {
     /// Adds the inside of a path, each subpath closed.
     pub(crate) fn fill(&mut self, path: &Path, matrix: &Matrix) -> Result<(), DrawError> {
         for strip in &path.strips(matrix)? {
-            self.polygon(&strip.points, matrix);
+            let Some(last) = strip.nodes.last() else { continue };
+            let mut from = matrix.apply(last.at);
+            for node in &strip.nodes {
+                let to = matrix.apply(node.at);
+                self.line(from, to);
+                from = to;
+            }
         }
         Ok(())
     }

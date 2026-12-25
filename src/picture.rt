@@ -146,23 +146,28 @@ impl Picture {
 
     /// Lays another picture over this one, its left top corner at `x`, `y`, at `opacity` / 255.
     pub fn draw(&mut self, picture: &Picture, x: i32, y: i32, opacity: u8, mask: Option<&Mask>) {
-        let (mut row, mut column) = (0usize, 0usize);
-        for cell in self.data.chunks_exact_mut(4) {
-            let (here_x, here_y) = (moved(0, column), moved(0, row));
-            if here_x >= x && here_y >= y {
-                let pixel = picture.pixel(here_x.abs_diff(x) as usize, here_y.abs_diff(y) as usize);
+        // Of the other picture only what lies on this one is looked at.
+        let (left, top) = (x.max(0).unsigned_abs() as usize, y.max(0).unsigned_abs() as usize);
+        let (skipped_x, skipped_y) = (x.min(0).unsigned_abs() as usize, y.min(0).unsigned_abs() as usize);
+        for from_y in skipped_y..picture.height {
+            let row = top.saturating_add(from_y.saturating_sub(skipped_y));
+            let Some(start) = self.place(left, row) else { break };
+            let end = start.saturating_add(self.width.saturating_sub(left).saturating_mul(4));
+            let (mut column, mut from_x) = (left, skipped_x);
+            for cell in self.data.get_mut(start..end).unwrap_or(&mut []).chunks_exact_mut(4) {
+                if from_x >= picture.width {
+                    break;
+                }
+                let pixel = picture.pixel(from_x, from_y);
                 let share = match mask {
-                    Some(mask) => times(opacity, mask.get(here_x, here_y)),
+                    Some(mask) => times(opacity, mask.get(moved(0, column), moved(0, row))),
                     None => opacity,
                 };
                 if pixel.alpha() != 0 && share != 0 {
                     write(cell, pixel.scaled(share).over(read(cell)));
                 }
-            }
-            column = column.saturating_add(1);
-            if column >= self.width {
-                column = 0;
-                row = row.saturating_add(1);
+                column = column.saturating_add(1);
+                from_x = from_x.saturating_add(1);
             }
         }
     }

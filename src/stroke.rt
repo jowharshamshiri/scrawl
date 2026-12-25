@@ -6,7 +6,7 @@
 use crate::dash::Pattern;
 use crate::error::DrawError;
 use crate::fill::{Lines, MAX_LINES};
-use crate::path::{Path, Strip, is_apart, lines_of_turn};
+use crate::path::{Node, Path, Strip, is_apart, lines_of_turn};
 use crate::real::{PI, Real, distance, held, real, stretch, whole};
 use squiggle::{Matrix, Point};
 use std::vec::Vec;
@@ -22,7 +22,7 @@ pub enum Cap {
     Square,
 }
 
-/// How two lines meet on the outside of their corner.
+/// How two steps of a path meet on the outside of their corner. Inside of a curve there are no corners, and the pen turns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Join {
     /// In a point, unless it is beyond the miter limit; then as `Bevel`.
@@ -64,7 +64,8 @@ impl Stroke {
     }
 
     /// Draws and leaves out in turn, by these lengths, beginning `offset` into them. An odd number of lengths counts twice. The line is whole if there
-    /// is none, if one is below 0, or if all are 0. A dash of 0 is a dot, as a subpath without a length is.
+    /// is none, if one is below 0, or if all are 0. A dash of 0 is a dot, and so is a subpath without a
+    /// length, if the pattern begins with a dash there.
     pub fn dashes(self, lengths: &[f64], offset: f64) -> Stroke {
         Stroke { pattern: Pattern::new(lengths, offset), ..self }
     }
@@ -156,50 +157,49 @@ impl Pen<'_> {
     /// Draws along a strip. It says whether there is room for more.
     fn follow(&self, strip: &Strip, sink: &mut Sink<'_>) -> bool {
         // Points that are as good as one have no direction from one to the other.
-        let mut points: Vec<Point> = Vec::new();
-        for &point in &strip.points {
-            let is_new = match points.last() {
-                Some(&last) => is_apart(last, point, self.scale),
-                None => true,
-            };
-            if is_new {
-                points.push(point);
+        let mut nodes: Vec<Node> = Vec::new();
+        for &node in &strip.nodes {
+            match nodes.last_mut() {
+                // Of a bend and a corner in one place the corner is left.
+                Some(last) if !is_apart(last.at, node.at, self.scale) => last.is_bend = last.is_bend && node.is_bend,
+                _ => nodes.push(node),
             }
         }
-        let Some(&first) = points.first() else { return true };
-        if strip.is_closed && points.len() > 1 {
-            if let Some(&last) = points.last() {
-                if !is_apart(first, last, self.scale) {
-                    points.pop();
+        let Some(&first) = nodes.first() else { return true };
+        if strip.is_closed && nodes.len() > 1 {
+            if let Some(&last) = nodes.last() {
+                if !is_apart(first.at, last.at, self.scale) {
+                    nodes.pop();
                 }
             }
         }
-        if points.len() == 1 {
-            return self.dot(first, sink);
+        if nodes.len() == 1 {
+            return self.dot(first.at, sink);
         }
         if strip.is_closed {
-            points.push(first);
+            nodes.push(first);
         }
-        let mut before: Option<(Point, Way)> = None;
+        let mut before: Option<(Node, Way)> = None;
         let mut begin: Option<Way> = None;
-        for &to in &points {
-            let Some((from, last)) = before else {
+        for &to in &nodes {
+            let Some((node, last)) = before else {
                 before = Some((to, (real(0.0), real(0.0))));
                 continue;
             };
-            let length = real(distance(from, to));
+            let (from, end) = (node.at, to.at);
+            let length = real(distance(from, end));
             // Half the width along the line.
-            let along = ((real(to.x()) - real(from.x())) / length * self.half, (real(to.y()) - real(from.y())) / length * self.half);
+            let along = ((real(end.x()) - real(from.x())) / length * self.half, (real(end.y()) - real(from.y())) / length * self.half);
             let has_room = match begin {
                 None => {
                     begin = Some(along);
                     strip.is_closed || self.end(from, back(along), sink)
                 }
-                Some(_) => self.corner(from, last, along, sink),
+                Some(_) => self.corner(node, last, along, sink),
             };
             let side = turned(along);
             // It passes through both ends, so that it meets the shapes there point for point, and no seam opens between them.
-            let shape = [moved(from, side), moved(to, side), to, moved(to, back(side)), moved(from, back(side)), from];
+            let shape = [moved(from, side), moved(end, side), end, moved(end, back(side)), moved(from, back(side)), from];
             if !has_room || !self.shape(&shape, sink) {
                 return false;
             }
@@ -207,7 +207,7 @@ impl Pen<'_> {
         }
         match (before, begin) {
             (Some((_, last)), Some(along)) if strip.is_closed => self.corner(first, last, along, sink),
-            (Some((to, last)), _) => self.end(to, last, sink),
+            (Some((to, last)), _) => self.end(to.at, last, sink),
             _ => true,
         }
     }
@@ -259,8 +259,9 @@ impl Pen<'_> {
         self.shape(&shape, sink)
     }
 
-    /// The outside of a corner between a line that arrives along `last` and one that leaves along `next`.
-    fn corner(&self, at: Point, last: Way, next: Way, sink: &mut Sink<'_>) -> bool {
+    /// The outside of a corner between a line that arrives along `last` and one that leaves along `next`. Inside of a curve the pen turns.
+    fn corner(&self, node: Node, last: Way, next: Way, sink: &mut Sink<'_>) -> bool {
+        let (at, join) = (node.at, if node.is_bend { Join::Round } else { self.join });
         let cross = last.0 * next.1 - last.1 * next.0;
         let dot = last.0 * next.0 + last.1 * next.1;
         let zero = real(0.0);
@@ -273,7 +274,7 @@ impl Pen<'_> {
         let mut shape = Vec::new();
         shape.push(at);
         shape.push(moved(at, from));
-        match self.join {
+        match join {
             Join::Bevel => {}
             Join::Round => {
                 let sweep = if cross == zero { -PI } else { held(cross).atan2(held(dot)) };

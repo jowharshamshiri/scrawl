@@ -4,7 +4,7 @@
 //! Gradients: where a point lies along one, and the color there.
 
 use crate::pixel::Pixel;
-use crate::real::{PI, Real, held, inverse, real};
+use crate::real::{PI, Real, held, inverse, real, size};
 use core::num::casts::FloatCast;
 use coral::{Color, Hue, Mix, Space};
 use squiggle::{Matrix, Point};
@@ -40,6 +40,8 @@ struct Stop {
     /// The colors at both ends of that part.
     first: Pixel,
     last: Pixel,
+    /// Whether both are colors of sRGB, so that a mix of the bytes is as good as one of the colors.
+    is_plain: bool,
 }
 
 /// Colors along a line, around a point, or out from one.
@@ -70,7 +72,7 @@ impl Gradient {
         let radius = held(real(radius));
         let off = way(focus, center);
         let (x, y) = (real(off.x()), real(off.y()));
-        let distance = (x * x + y * y).sqrt();
+        let distance = real(size(x, y));
         let most = real(radius) * real(0.999999);
         if distance > most && radius > 0.0 {
             let off = Point::new(held(x / distance * most), held(y / distance * most));
@@ -135,27 +137,28 @@ impl Gradient {
 
     /// The color at a point. Without a stop it is transparent.
     pub fn at(&self, point: Point) -> Pixel {
-        match self.back {
-            Some(back) => self.color_at(self.place(back.apply(point))),
-            None => Pixel::transparent(),
+        let (Some(back), Some(last)) = (self.back, self.stops.last()) else { return Pixel::transparent() };
+        match self.place(back.apply(point)) {
+            Some(place) => self.color_at(place),
+            None => last.last,
         }
     }
 
-    /// How far along the gradient a point is.
-    fn place(&self, p: Point) -> f64 {
-        match self.shape {
+    /// How far along the gradient a point is. A gradient without a length or a radius has no places.
+    fn place(&self, p: Point) -> Option<f64> {
+        Some(match self.shape {
             Shape::Linear(from, along) => {
                 let (dx, dy) = (real(along.x()), real(along.y()));
                 let square = dx * dx + dy * dy;
                 if !(square > real(0.0)) {
-                    return f64::MAX;
+                    return None;
                 }
                 held(((real(p.x()) - real(from.x())) * dx + (real(p.y()) - real(from.y())) * dy) / square)
             }
             Shape::Radial(focus, off, radius) => {
                 let r = real(radius);
                 if !(r > real(0.0)) {
-                    return f64::MAX;
+                    return None;
                 }
                 // The circle through p of those around focus + t·off with the radius t·r: (off² - r²)·t² - 2·(q·off)·t + q² = 0.
                 let (x, y) = ((real(p.x()) - real(focus.x())) / r, (real(p.y()) - real(focus.y())) / r);
@@ -170,7 +173,7 @@ impl Gradient {
                 let turn = (real(held(real(angle))) / (real(PI) * real(2.0)) - real(start) / real(360.0)) % real(1.0);
                 held(if turn < real(0.0) { turn + real(1.0) } else { turn })
             }
-        }
+        })
     }
 
     fn color_at(&self, place: f64) -> Pixel {
@@ -189,7 +192,7 @@ impl Gradient {
         if let Some(middle) = to.middle {
             return Pixel::of(to.mix.at(held(bent(part, (real(middle) - begin) / length))));
         }
-        if self.space == Space::Srgb && self.hue == Hue::Shorter {
+        if to.is_plain && self.space == Space::Srgb && self.hue == Hue::Shorter {
             // Straight between two colors, for which a mix of the bytes is enough.
             let weight: i64 = held((part * real(4294967296.0)).floor()).cast();
             return to.first.towards(to.last, weight, 4294967296);
@@ -200,7 +203,8 @@ impl Gradient {
 
 fn joined(before: Color, at: f64, color: Color, middle: Option<f64>, space: Space, hue: Hue) -> Stop {
     let mix = Mix::new(before, color, space, hue);
-    Stop { at, color, middle, mix, first: Pixel::of(mix.at(0.0)), last: Pixel::of(mix.at(1.0)) }
+    let is_plain = before.is_in_gamut(Space::Srgb) && color.is_in_gamut(Space::Srgb);
+    Stop { at, color, middle, mix, first: Pixel::of(mix.at(0.0)), last: Pixel::of(mix.at(1.0)), is_plain }
 }
 
 fn way(from: Point, to: Point) -> Point {

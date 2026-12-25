@@ -75,12 +75,13 @@ def covered(polygons, rule, width, height):
 
 def areas():
     dice = random.Random(20261225)
-    kinds = [("few", 150, 1, 6, 8, 8), ("several", 60, 3, 5, 10, 8), ("star", 40, 1, 11, 9, 9), ("beyond", 40, 2, 5, 6, 6), ("crowded", 12, 4, 25, 12, 3)]
+    kinds = [("few", 150, 1, 6, 8, 8), ("several", 60, 3, 5, 10, 8), ("star", 40, 1, 11, 9, 9), ("beyond", 40, 2, 5, 6, 6), ("crowded", 12, 4, 25, 12, 3), ("fine", 12, 1, 6, 8, 8)]
     for kind, count, polygons, points, width, height in kinds:
         for k in range(count):
             margin = 6 if kind == "beyond" else 0
-            # Places are 256ths of a pixel, which the can holds as they are.
-            place = lambda size: Fraction(dice.randint(-margin * 256, (size + margin) * 256), 256)
+            # Places are 256ths of a pixel, which the can holds as they are, but for the fine ones, which it rounds.
+            grid = 99991 if kind == "fine" else 256
+            place = lambda size: Fraction(dice.randint(-margin * grid, (size + margin) * grid), grid)
             shape = [[(place(width), place(height)) for _ in range(points)] for _ in range(polygons)]
             rule = dice.choice(["nonzero", "evenodd"])
             print(f"name {kind}-{k}\nsize {width} {height}")

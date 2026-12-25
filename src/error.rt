@@ -13,7 +13,7 @@ pub enum DrawError {
     Size,
     /// The bytes are not four for each pixel, or a color is above its alpha.
     Data,
-    /// The drawing has more than `MAX_LINES` lines, once its curves, dashes and strokes are lines.
+    /// The drawing has more than `MAX_LINES` lines, once its curves, dashes and strokes are lines, or passes more lengths of dashes.
     TooLong,
     /// Its lines cross more than `MAX_CROSSED` pixels.
     TooMuch,

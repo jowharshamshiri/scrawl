@@ -4,7 +4,7 @@
 
 | File | Drawings | What the pixels are compared with | How near |
 |---|---|---|---|
-| `areas.txt` | 302: random polygons, stars, and shapes that reach beyond the picture, by both rules | The area of each pixel that is inside, worked out by `tools/cases.py` with fractions | Rounded to the nearest of 255; 4 of 255 for the 12 crowded ones |
+| `areas.txt` | 314: random polygons, stars, and shapes that reach beyond the picture, by both rules; 12 of them with places that the can has to round | The area of each pixel that is inside, worked out by `tools/cases.py` with fractions | Rounded to the nearest of 255; 4 of 255 for the 12 crowded ones |
 | `canvas.txt` | 211 with 608 pixels | The assertions of [web-platform-tests](https://github.com/web-platform-tests/wpt) at `6b199f22bf686136202e5c769181b37d5eff4fea`, `html/canvas/tools/yaml/`: compositing, rectangles, fill and stroke styles, line styles, paths, state, transformations | As each says: mostly equal |
 | `pictures.txt` | 43 | The pictures of [tiny-skia](https://github.com/linebender/tiny-skia)'s own tests at `3f723f61b2553fef01a515086a013369c5e2661b`: fills, strokes, dashes, gradients | 3 of 255 away from edges, 5 in gradients, and at an edge a quarter of a pixel, since tiny-skia takes edges at four heights. Its pictures without smooth edges are compared away from edges |
 

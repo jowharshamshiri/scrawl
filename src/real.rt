@@ -36,16 +36,26 @@ pub(crate) fn whole(value: u32) -> Real {
     value.cast()
 }
 
-pub(crate) fn distance(a: Point, b: Point) -> f64 {
-    let (x, y) = ((real(b.x()) - real(a.x())).abs(), (real(b.y()) - real(a.y())).abs());
-    held((x * x + y * y).sqrt())
+/// The length of a way, which is infinite only if it is.
+pub(crate) fn size(x: Real, y: Real) -> f64 {
+    held(real(held(x).hypot(held(y))))
 }
 
-/// The most that a matrix stretches a line by, or a little more.
+pub(crate) fn distance(a: Point, b: Point) -> f64 {
+    size(real(b.x()) - real(a.x()), real(b.y()) - real(a.y()))
+}
+
+pub(crate) fn radians(degrees: f64) -> f64 {
+    held(real(degrees) * real(PI) / real(180.0))
+}
+
+/// The most that a matrix stretches a line by.
 pub(crate) fn stretch(matrix: &Matrix) -> f64 {
     let [a, b, c, d, _, _] = matrix.parts();
     let (a, b, c, d) = (real(a), real(b), real(c), real(d));
-    held((a * a + b * b + c * c + d * d).sqrt() * real(0.7071067811865476)).max(held((a * a + b * b).sqrt())).max(held((c * c + d * d).sqrt()))
+    // Every matrix is a turn with a stretch and a mirrored one, whose sizes add up.
+    let two = real(2.0);
+    held(real(size((a + d) / two, (b - c) / two)) + real(size((a - d) / two, (b + c) / two)))
 }
 
 /// The matrix that takes back what `matrix` does, if it does not flatten the plane.
