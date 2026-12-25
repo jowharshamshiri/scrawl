@@ -100,10 +100,19 @@ mutant crossings what_shapes_share_is_covered_once fill.rt 'self.cuts.push(meeti
 mutant meeting what_shapes_share_is_covered_once fill.rt '    from.saturating_add(part)
 ' '    from.saturating_add(part / 2)
 '
-mutant budget no_row_takes_more_steps_than_its_lines_allow fill.rt 'let most = self.pieces.len().saturating_mul(HEIGHTS);' 'let most = self.pieces.len().saturating_mul(HEIGHTS * 100);'
+mutant budget no_row_takes_more_steps_than_its_lines_allow fill.rt 'let most = self.group.len().saturating_mul(HEIGHTS);' 'let most = self.group.len().saturating_mul(HEIGHTS * 100);'
 mutant budget-slabs no_row_takes_more_steps_than_its_lines_allow fill.rt 'if taken.saturating_add(sides) > most {' 'if false {'
 mutant heights-place a_crowded_row_is_near_its_areas fill.rt '.saturating_add(FINE / 128);' ';'
 mutant heights-only a_pixel_is_covered_by_its_area fill.rt 'if self.find_cuts(top, bottom) {' 'if false {'
+mutant group-level a_pixel_is_covered_by_its_area fill.rt 'if top == bottom && (top_x == bottom_x || top % FINE == 0) {' 'if top == bottom {'
+mutant group-gap a_pixel_is_covered_by_its_area fill.rt 'if is_inside(turns, rule) {
+                let edge' 'if false {
+                let edge'
+mutant group-turns a_pixel_is_covered_by_its_area fill.rt 'frame.turns = frame.turns.saturating_add(piece.turn);' ''
+mutant group-right a_crowded_row_is_near_its_areas fill.rt 'frame.right = frame.right.max(right);' ''
+mutant group-end rules_say_what_is_inside fill.rt '    if is_in {
+        trapezoid' '    if false {
+        trapezoid'
 mutant rounding a_pixel_is_covered_by_its_area fill.rt '.saturating_add(FULL / 2) / FULL' '/ FULL'
 mutant runs a_pixel_is_covered_by_its_area fill.rt 'let whole = height.saturating_mul(FINE * 2);' 'let whole = height.saturating_mul(FINE);'
 mutant corner a_pixel_is_covered_by_its_area fill.rt '.saturating_sub(i64::try_from(corner).unwrap_or(0))' ''

@@ -3,9 +3,10 @@
 
 //! From lines to coverage: how much of each pixel is inside of a path.
 //!
-//! Lines are held in whole steps of 1/16,384 of a pixel. A row of pixels is cut into slabs where a line begins or ends in it and where two
+//! Lines are held in whole steps of 1/16,384 of a pixel. The lines in a row of pixels fall into groups, between which there is room from the
+//! row's top to its bottom, so that each group is worked out for itself. A group is cut into slabs where a line begins or ends in it and where two
 //! cross, so that inside of a slab the lines keep their order, and what is inside of the path is made of trapezoids whose areas are exact. Where
-//! that would take more than 64 steps for each line in the row, the row is taken at 64 heights in place of slabs.
+//! that would take more than 64 steps for each line of the group, it is taken at 64 heights in place of slabs.
 
 use crate::error::DrawError;
 use crate::path::{Path, Rule, is_inside};
@@ -18,7 +19,7 @@ use std::vec::Vec;
 pub const MAX_LINES: usize = 1_048_576;
 
 /// The most pixels that the lines of a drawing may cross, each line's rows and columns counted.
-pub const MAX_CROSSED: u64 = 67_108_864;
+pub const MAX_CROSSED: u64 = 16_777_216;
 
 /// Steps in a pixel.
 const FINE: i64 = 16_384;
@@ -26,10 +27,10 @@ const FINE: i64 = 16_384;
 /// Twice the area of a pixel in square steps. Areas are held doubled, so that those of trapezoids are whole.
 const FULL: i64 = 536_870_912;
 
-/// How many steps for each line of a row the exact way may take, and at how many heights the row is taken if it takes more.
+/// How many steps for each line of a group the exact way may take, and at how many heights the group is taken if it takes more.
 const HEIGHTS: usize = 64;
 
-/// A line downward, in steps. `turn` is 1 if the path goes down along it, and -1 if up.
+/// A line downward or level, in steps. `turn` is 1 if the path goes down along it, and -1 if up.
 #[derive(Clone, Copy, Drop)]
 struct Line {
     top: i64,
@@ -45,6 +46,14 @@ struct Side {
     top: i64,
     bottom: i64,
     turn: i64,
+}
+
+/// What is around a group of lines: where it begins and ends across, and how often the path goes around what is left of it.
+#[derive(Clone, Copy, Drop)]
+struct Frame {
+    left: i64,
+    right: i64,
+    turns: i64,
 }
 
 /// The lines of a drawing in a rectangle of pixels.
@@ -90,7 +99,7 @@ impl Lines {
 
     fn line(&mut self, from: Point, to: Point) {
         self.count = self.count.saturating_add(1);
-        if self.count > MAX_LINES || from.y() == to.y() {
+        if self.count > MAX_LINES {
             return;
         }
         let (high, low, turn) = if from.y() < to.y() { (from, to, 1i64) } else { (to, from, -1i64) };
@@ -102,12 +111,16 @@ impl Lines {
             return;
         }
         // The part between the top and the bottom.
+        let within = |x| held(real(held(x)).max(zero).min(right));
+        if y0 == y1 {
+            self.piece((within(x0), held(y0)), (within(x1), held(y0)), 0);
+            return;
+        }
         let slope = (x1 - x0) / (y1 - y0);
         let (ax, ay) = if y0 < zero { (x0 - y0 * slope, zero) } else { (x0, y0) };
         let (bx, by) = if y1 > bottom { (x0 + (bottom - y0) * slope, bottom) } else { (x1, y1) };
         // What is left or right of the rectangle stands on its edge there, where it still counts for what is inside.
         let (near, far) = if ax < bx { (zero, right) } else { (right, zero) };
-        let within = |x| held(real(held(x)).max(zero).min(right));
         let mut at = (within(ax), held(ay));
         for edge in [near, far] {
             if (ax < edge) != (bx < edge) {
@@ -120,13 +133,13 @@ impl Lines {
         self.piece(at, (within(bx), held(by)), turn);
     }
 
-    /// Adds a line downward that lies inside of the rectangle.
+    /// Adds a line downward that lies inside of the rectangle. A level one bounds nothing, but no group of lines ends above or below it.
     fn piece(&mut self, from: (f64, f64), to: (f64, f64), turn: i64) {
         let (top, bottom) = (steps(from.1), steps(to.1));
-        if top >= bottom {
+        let (top_x, bottom_x) = (steps(from.0), steps(to.0));
+        if top == bottom && (top_x == bottom_x || top % FINE == 0) {
             return;
         }
-        let (top_x, bottom_x) = (steps(from.0), steps(to.0));
         let rows = (bottom.saturating_sub(1) / FINE).saturating_sub(top / FINE).saturating_add(1);
         let columns = (bottom_x / FINE).saturating_sub(top_x / FINE).saturating_abs();
         self.crossed = self.crossed.saturating_add(rows.unsigned_abs()).saturating_add(columns.unsigned_abs());
@@ -165,6 +178,7 @@ impl Lines {
             left: pixel(left).min(self.width),
             right: pixel(right.saturating_add(FINE - 1)).min(self.width),
             pieces: Vec::new(),
+            group: Vec::new(),
             live: Vec::new(),
             sides: Vec::new(),
             placed: Vec::new(),
@@ -199,8 +213,10 @@ pub(crate) struct Coverage {
     bottom: usize,
     left: usize,
     right: usize,
-    /// The active lines' parts in the row, by their tops.
+    /// The active lines' parts in the row, from left to right.
     pieces: Vec<Line>,
+    /// Those of a group, by their tops.
+    group: Vec<Line>,
     live: Vec<Line>,
     sides: Vec<Side>,
     placed: Vec<Side>,
@@ -256,27 +272,73 @@ impl Coverage {
         self.pieces.clear();
         for line in &self.active {
             let (high, low) = (line.top.max(top), line.bottom.min(bottom));
+            if high == low {
+                self.pieces.push(*line);
+                continue;
+            }
             let piece = Line { top: high, top_x: x_at(line, high), bottom: low, bottom_x: x_at(line, low), turn: line.turn };
             self.pieces.push(piece);
         }
-        self.pieces.sort_unstable_by_key(|piece| piece.top);
+        self.pieces.sort_unstable_by_key(|piece| piece.top_x.min(piece.bottom_x));
         self.spent = self.spent.saturating_add(self.pieces.len() as u64);
-        if self.find_cuts(top, bottom) {
-            self.add_slabs(rule);
-        } else {
-            self.add_heights(top, rule);
+        let mut frame = Frame { left: 0, right: 0, turns: 0 };
+        let mut begun: usize = 0;
+        for _ in 0..self.pieces.len() {
+            if begun >= self.pieces.len() {
+                break;
+            }
+            let turns = frame.turns;
+            let before = frame.right;
+            frame = self.gather(begun, turns, top);
+            // Between two groups all is inside, or nothing.
+            if is_inside(turns, rule) {
+                let edge = |x: i64| Side { top: x, bottom: x, turn: 0 };
+                trapezoid(&edge(before), &edge(frame.left), FINE, &mut self.areas, &mut self.runs);
+            }
+            let inner = Frame { turns, ..frame };
+            if self.find_cuts(top, bottom) {
+                self.add_slabs(inner, rule);
+            } else {
+                self.add_heights(top, inner, rule);
+            }
+            begun = begun.saturating_add(self.group.len().max(1));
         }
         self.finish();
     }
 
-    /// Finds the heights that the row is to be cut at. It gives up, and says so, when the exact way takes too many steps.
+    /// Takes the next group of pieces, from the one at `begun` on. It gives where the group is, and how often the path goes around what is
+    /// right of it, if it goes around what is left of it `turns` times.
+    fn gather(&mut self, begun: usize, turns: i64, top: i64) -> Frame {
+        self.group.clear();
+        let middle = top.saturating_add(FINE / 2);
+        let mut frame = Frame { left: 0, right: 0, turns };
+        for piece in self.pieces.get(begun..).unwrap_or(&[]) {
+            let (left, right) = (piece.top_x.min(piece.bottom_x), piece.top_x.max(piece.bottom_x));
+            if self.group.is_empty() {
+                frame.left = left;
+                frame.right = right;
+            } else if left > frame.right {
+                break;
+            }
+            frame.right = frame.right.max(right);
+            // It is the same at every height, so one is enough.
+            if piece.top <= middle && middle < piece.bottom {
+                frame.turns = frame.turns.saturating_add(piece.turn);
+            }
+            self.group.push(*piece);
+        }
+        self.group.sort_unstable_by_key(|piece| piece.top);
+        frame
+    }
+
+    /// Finds the heights that the group is to be cut at. It gives up, and says so, when the exact way takes too many steps.
     fn find_cuts(&mut self, top: i64, bottom: i64) -> bool {
-        let most = self.pieces.len().saturating_mul(HEIGHTS);
+        let most = self.group.len().saturating_mul(HEIGHTS);
         let mut taken: usize = 0;
         self.ends.clear();
         self.ends.push(top);
         self.ends.push(bottom);
-        for piece in &self.pieces {
+        for piece in &self.group {
             self.ends.push(piece.top);
             self.ends.push(piece.bottom);
         }
@@ -290,7 +352,7 @@ impl Coverage {
         for &to in &self.ends {
             if to > from {
                 self.cuts.push(from);
-                next = begin(&self.pieces, &mut self.live, next, from);
+                next = begin(&self.group, &mut self.live, next, from);
                 taken = taken.saturating_add(self.live.len());
                 across(&self.live, from, to, &mut self.sides);
                 self.sides.sort_unstable_by_key(|side| (side.top, side.bottom));
@@ -331,7 +393,7 @@ impl Coverage {
         self.cuts.dedup();
         // The slabs will have as many sides as there are lines through them.
         let mut sides: usize = 0;
-        for piece in &self.pieces {
+        for piece in &self.group {
             let (first, last) = (self.cuts.partition_point(|&cut| cut < piece.top), self.cuts.partition_point(|&cut| cut < piece.bottom));
             sides = sides.saturating_add(last.saturating_sub(first));
         }
@@ -343,28 +405,28 @@ impl Coverage {
     }
 
     /// Adds what is inside of the path, slab by slab.
-    fn add_slabs(&mut self, rule: Rule) {
+    fn add_slabs(&mut self, frame: Frame, rule: Rule) {
         self.live.clear();
         let mut next: usize = 0;
         let mut from: i64 = self.cuts.first().copied().unwrap_or(0);
         for &to in &self.cuts {
             if to > from {
-                next = begin(&self.pieces, &mut self.live, next, from);
+                next = begin(&self.group, &mut self.live, next, from);
                 across(&self.live, from, to, &mut self.sides);
                 self.sides.sort_unstable_by_key(|side| (side.top.saturating_add(side.bottom), side.bottom));
-                add(&self.sides, to.saturating_sub(from), rule, &mut self.areas, &mut self.runs);
+                add(&self.sides, to.saturating_sub(from), frame, rule, &mut self.areas, &mut self.runs);
             }
             from = to;
         }
     }
 
     /// Adds what is inside of the path at each of `HEIGHTS` heights, as if it were so for 1/`HEIGHTS` of the row.
-    fn add_heights(&mut self, top: i64, rule: Rule) {
+    fn add_heights(&mut self, top: i64, frame: Frame, rule: Rule) {
         self.live.clear();
         let mut next: usize = 0;
         for k in 0..64i64 {
             let height = top.saturating_add(k.saturating_mul(FINE / 64)).saturating_add(FINE / 128);
-            next = begin(&self.pieces, &mut self.live, next, height);
+            next = begin(&self.group, &mut self.live, next, height);
             self.sides.clear();
             for piece in &self.live {
                 let x = x_at(piece, height);
@@ -372,7 +434,7 @@ impl Coverage {
             }
             self.spent = self.spent.saturating_add(self.live.len() as u64);
             self.sides.sort_unstable_by_key(|side| side.top);
-            add(&self.sides, FINE / 64, rule, &mut self.areas, &mut self.runs);
+            add(&self.sides, FINE / 64, frame, rule, &mut self.areas, &mut self.runs);
         }
     }
 
@@ -427,18 +489,24 @@ fn meeting(other: &Side, side: &Side, from: i64, to: i64) -> i64 {
     from.saturating_add(part)
 }
 
-/// Adds the trapezoids between sides from left to right that are inside of the path, in a slab `height` high.
-fn add(sides: &[Side], height: i64, rule: Rule, areas: &mut [i64], runs: &mut [i64]) {
-    let mut turns: i64 = 0;
-    let mut before: Option<Side> = None;
-    for &side in sides {
-        if let Some(left) = before {
-            if is_inside(turns, rule) {
-                trapezoid(&left, &side, height, areas, runs);
-            }
-        }
+/// Adds what is inside of the path from the left to the right of a group, in a slab `height` high: trapezoids, each from the side where the
+/// inside begins to the one where it ends.
+fn add(sides: &[Side], height: i64, frame: Frame, rule: Rule, areas: &mut [i64], runs: &mut [i64]) {
+    let mut turns = frame.turns;
+    let mut is_in = is_inside(turns, rule);
+    let mut begin = Side { top: frame.left, bottom: frame.left, turn: 0 };
+    for side in sides {
         turns = turns.saturating_add(side.turn);
-        before = Some(side);
+        let is_next = is_inside(turns, rule);
+        if is_in && !is_next {
+            trapezoid(&begin, side, height, areas, runs);
+        } else if is_next && !is_in {
+            begin = *side;
+        }
+        is_in = is_next;
+    }
+    if is_in {
+        trapezoid(&begin, &Side { top: frame.right, bottom: frame.right, turn: 0 }, height, areas, runs);
     }
 }
 
