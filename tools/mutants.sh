@@ -210,6 +210,10 @@ mutant mask-column masks_lie_anywhere_and_in_each_other mask.rt 'if column >= se
         }' ''
 mutant mask-left masks_lie_anywhere_and_in_each_other mask.rt 'if x < self.x || y < self.y {' 'if y < self.y {'
 mutant error-text errors_say_what_is_wrong error.rt '"the drawing has too many lines"' '"too long"'
+mutant mapped a_mapped_path_is_drawn_as_through_the_matrix path.rt 'steps.push(step.mapped(matrix));' 'steps.push(*step);'
+mutant towards-alpha no_color_comes_above_its_alpha pixel.rt 'a: way(self.a, other.a)' 'a: self.a'
+mutant outline-mapped a_stroke_has_an_outline stroke.rt '                    let point = matrix.apply(point);
+' ''
 
 [ ${#names[@]} -gt 0 ] || { echo "error: no defect has such a name" >&2; exit 1; }
 status=0
