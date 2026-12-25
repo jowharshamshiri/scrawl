@@ -31,7 +31,7 @@ impl<'a> Part<'a> {
     }
 
     /// The most that a call of `fill` or `stroke` may take, as `Drawn::work` counts it. One that would take more is `DrawError::TooMuch`: that is found
-    /// before anything is drawn, and has itself taken no more than going through the path once and making three times that many lines.
+    /// before anything is drawn, and before more than three times that many lines are made.
     pub fn with_max_work(self, work: u64) -> Part<'a> {
         Part { most: work, ..self }
     }
@@ -55,7 +55,7 @@ impl<'a> Part<'a> {
         if area.width > MAX_SIDE || area.height > MAX_SIDE {
             return Err(DrawError::Size);
         }
-        let mut lines = Lines::new(area, self.most);
+        let mut lines = Lines::new(area, self.most, path.steps().len().saturating_add(stroke.lengths()))?;
         stroke::draw(path, stroke, matrix, &mut Sink::Lines(&mut lines))?;
         let (cover, drawn) = Cover::of_lines(lines, area)?;
         self.cover(area, cover, drawn, Rule::NonZero, paint, matrix, mask)

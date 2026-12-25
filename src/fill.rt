@@ -126,8 +126,9 @@ impl Drawn {
         self.height
     }
 
-    /// The lines, the pixels that they cross, and those of the rectangle: 16 of these count as one, or each if its color has to be worked out
-    /// for itself. This is what `Part::with_max_work` limits.
+    /// The steps of the path, moves and closes among them, and the lengths of a pattern of dashes, each once; the lines; the pixels that they cross; and
+    /// the pixels of the rectangle, of which 16 count as one, or each if its color has to be worked out for itself. This is what `Part::with_max_work`
+    /// limits.
     pub fn work(self) -> u64 {
         self.work
     }
@@ -157,21 +158,21 @@ impl Cover {
         if area.width > MAX_SIDE || area.height > MAX_SIDE {
             return Err(DrawError::Size);
         }
+        let mut lines = Lines::new(area, most, path.steps().len())?;
         if let Some([a, b]) = path.corners(area, matrix) {
             let flat = Flat::new(a, b, area);
-            let drawn = drawn(4, 0, area, flat.left, flat.top, flat.width, flat.bottom.saturating_sub(flat.top));
+            let drawn = drawn(lines.steps, 4, 0, area, flat.left, flat.top, flat.width, flat.bottom.saturating_sub(flat.top));
             return Ok((Cover::Flat(flat), drawn));
         }
-        let mut lines = Lines::new(area, most);
         lines.fill(path, matrix)?;
         Cover::of_lines(lines, area)
     }
 
     pub(crate) fn of_lines(lines: Lines, area: Area) -> Result<(Cover, Drawn), DrawError> {
-        let (count, crossed) = (lines.count, lines.crossed);
+        let (steps, count, crossed) = (lines.steps, lines.count, lines.crossed);
         let coverage = lines.done()?;
         let height = coverage.bottom.saturating_sub(coverage.top);
-        let drawn = drawn(count, crossed, area, coverage.left, coverage.top, coverage.width, height);
+        let drawn = drawn(steps, count, crossed, area, coverage.left, coverage.top, coverage.width, height);
         Ok((Cover::Lines(coverage), drawn))
     }
 
@@ -203,8 +204,8 @@ impl Cover {
     }
 }
 
-fn drawn(lines: usize, crossed: u64, area: Area, left: usize, top: usize, width: usize, height: usize) -> Drawn {
-    let work = (lines as u64).saturating_add(crossed);
+fn drawn(steps: u64, lines: usize, crossed: u64, area: Area, left: usize, top: usize, width: usize, height: usize) -> Drawn {
+    let work = steps.saturating_add(lines as u64).saturating_add(crossed);
     if width == 0 || height == 0 {
         return Drawn { lines, crossed, work, ..Drawn::nothing() };
     }
@@ -290,18 +291,23 @@ pub(crate) struct Lines {
     right: f64,
     bottom: f64,
     lines: Vec<Line>,
-    count: usize,
+    pub(crate) count: usize,
     crossed: u64,
-    /// The most lines and crossed pixels that there may be together.
+    /// The most lines and crossed pixels that there may be together, beside the steps of the path.
     most: u64,
+    steps: u64,
 }
 
 impl Lines {
-    pub(crate) fn new(area: Area, most: u64) -> Lines {
+    /// For a path of so many steps. A drawing goes through all of them, so they count against `most` before any line does.
+    pub(crate) fn new(area: Area, most: u64, steps: usize) -> Result<Lines, DrawError> {
+        let steps = steps as u64;
+        let Some(most) = most.checked_sub(steps) else { return Err(DrawError::TooMuch) };
         let Area { x, y, width, height } = area;
         let (right, bottom) = (u32::try_from(width).unwrap_or(0), u32::try_from(height).unwrap_or(0));
         let (x, y) = (held(x.cast()), held(y.cast()));
-        Lines { x, y, width, height, right: held(right.cast()), bottom: held(bottom.cast()), lines: Vec::new(), count: 0, crossed: 0, most }
+        let (right, bottom) = (held(right.cast()), held(bottom.cast()));
+        Ok(Lines { x, y, width, height, right, bottom, lines: Vec::new(), count: 0, crossed: 0, most, steps })
     }
 
     /// Whether there may be more, and if not, why.

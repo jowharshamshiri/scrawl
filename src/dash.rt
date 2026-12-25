@@ -55,6 +55,11 @@ impl Pattern {
         if total > 0.0 { Some(Pattern { lengths: out, total, offset: held(real(offset)) }) } else { None }
     }
 
+    /// How many lengths it has.
+    pub(crate) fn len(&self) -> usize {
+        self.lengths.len()
+    }
+
     /// The place at the beginning of a subpath.
     fn start(&self) -> Place {
         let rest = real(self.offset) % real(self.total);

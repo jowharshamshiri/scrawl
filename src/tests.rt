@@ -397,7 +397,7 @@ fn a_crowded_row_is_near_its_areas() {
 #[unconfined]
 fn no_row_takes_more_steps_than_its_lines_allow() {
     let steps = |path: &Path| {
-        let mut lines = Lines::new(Area { x: 0, y: 0, width: 100, height: 1 }, u64::MAX);
+        let mut lines = Lines::new(Area { x: 0, y: 0, width: 100, height: 1 }, u64::MAX, 0).unwrap();
         lines.fill(path, &Matrix::identity()).unwrap();
         let mut coverage = lines.done().unwrap();
         coverage.go(0, Rule::EvenOdd);
@@ -428,7 +428,7 @@ fn a_line_takes_no_time_where_it_is_not() {
     for k in 0..2000u32 {
         path.rect(1.0, f64::from(k), 5.0, 0.75);
     }
-    let mut lines = Lines::new(Area { x: 0, y: 0, width: 8, height: 2000 }, u64::MAX);
+    let mut lines = Lines::new(Area { x: 0, y: 0, width: 8, height: 2000 }, u64::MAX, 0).unwrap();
     lines.fill(&path, &Matrix::identity()).unwrap();
     let mut coverage = lines.done().unwrap();
     for row in 0..2000 {
@@ -472,7 +472,7 @@ fn a_drawing_has_its_most_lines() {
 #[unconfined]
 fn a_drawing_crosses_its_most_pixels() {
     let done = |count: u32, slant: f64| {
-        let mut lines = Lines::new(Area { x: 0, y: 0, width: 16, height: 16384 }, u64::MAX);
+        let mut lines = Lines::new(Area { x: 0, y: 0, width: 16, height: 16384 }, u64::MAX, 0).unwrap();
         for _ in 0..count {
             lines.polygon(&[p(1.0, 0.0), p(2.0, 0.0), p(2.0 + slant, 16384.0), p(1.0, 16384.0)], &Matrix::identity());
         }
@@ -1454,21 +1454,21 @@ fn a_drawing_says_what_it_took() {
     square.rect(10.5, 5.0, 20.0, 8.0);
     let drawn = picture.fill(&square, Rule::NonZero, &black(), &one, None).unwrap();
     assert!((drawn.lines(), drawn.crossed(), drawn.place(), drawn.width(), drawn.height()) == (4, 0, (10, 5), 21, 8));
-    assert!(drawn.work() == 4 + 21 * 8 / 16);
+    assert!(drawn.work() == 5 + 4 + 21 * 8 / 16);
     // A triangle: its sides cross 10 rows each, and the slanted one 10 columns too.
     let half = shape(&[&[20.0, 10.0, 20.0, 20.0, 30.0, 20.0]]);
     let drawn = picture.fill(&half, Rule::NonZero, &black(), &one, None).unwrap();
     assert!((drawn.lines(), drawn.crossed(), drawn.place(), drawn.width(), drawn.height()) == (3, 30, (20, 10), 10, 10));
-    assert!(drawn.work() == 33 + 100 / 16);
+    assert!(drawn.work() == 4 + 33 + 100 / 16);
     // Colors that are different everywhere count for each pixel.
     let slanted = Gradient::linear(p(0.0, 0.0), p(9.0, 9.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
     let down = Gradient::linear(p(0.0, 0.0), p(0.0, 9.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
-    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&slanted), &one, None).unwrap().work() == 133);
-    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&down), &one, None).unwrap().work() == 39);
+    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&slanted), &one, None).unwrap().work() == 137);
+    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&down), &one, None).unwrap().work() == 43);
     assert!(picture.fill(&Path::new(), Rule::NonZero, &black(), &one, None).unwrap().work() == 0);
     // In a mask all of its pixels are looked at.
     let (mask, drawn) = Mask::measured(-4, 0, 40, 40, &half, Rule::NonZero, &one, 1000).unwrap();
-    assert!(mask == Mask::new(-4, 0, 40, 40, &half, Rule::NonZero, &one).unwrap() && drawn.work() == 33 + 100);
+    assert!(mask == Mask::new(-4, 0, 40, 40, &half, Rule::NonZero, &one).unwrap() && drawn.work() == 4 + 33 + 100);
     assert!((drawn.place(), drawn.width(), drawn.height()) == ((0, 0), 40, 40));
 }
 
@@ -1512,9 +1512,52 @@ fn no_drawing_takes_more_than_it_may() {
     assert!(matches!(blob.strips(&huge, 100), Err(DrawError::TooMuch)) && matches!(blob.strips(&huge, u64::MAX), Err(DrawError::TooLong)));
     let tiny = Stroke::new(1.0).dashes(&[0.0001], 0.0);
     assert!(picture.part(0, 0, 9, 9).with_max_work(1000).stroke(&blob, &tiny, &black(), &one, None) == Err(DrawError::TooMuch));
-    let mut lines = Lines::new(Area { x: 0, y: 0, width: 60, height: 40 }, 50);
-    let mut sink = Sink::Lines(&mut lines);
-    assert!(stroke::draw(&line(&[0.0, 0.0, 50.0, 30.0, 0.0, 30.0]), &Stroke::new(1000000.0).join(Join::Round), &one, &mut sink) == Err(DrawError::TooMuch));
+    // A pen a billion wide turns in a million lines: at an end, at a corner, as a dot, and inside of a curve.
+    let (ended, mut turning) = (line(&[0.0, 0.0, 50.0, 30.0, 0.0, 30.0]), line(&[0.0, 0.0]));
+    turning.cubic_to(p(0.6, 0.3), p(0.4, 0.7), p(1.0, 1.0));
+    assert!(turning.strips(&one, 45).is_ok());
+    let wide = Stroke::new(1000000000.0);
+    for (path, pen) in [
+        (&ended, wide.clone().cap(Cap::Round)),
+        (&ended, wide.clone().join(Join::Round)),
+        (&line(&[5.0, 5.0, 5.0, 5.0]), wide.clone().cap(Cap::Round)),
+        (&turning, wide.clone()),
+        (&turning, Stroke::new(0.5)),
+    ] {
+        let mut lines = Lines::new(Area { x: 0, y: 0, width: 60, height: 40 }, 50, 0).unwrap();
+        assert!(stroke::draw(path, &pen, &one, &mut Sink::Lines(&mut lines)) == Err(DrawError::TooMuch));
+        assert!(lines.count <= 150);
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn each_step_counts_even_if_it_draws_nothing() {
+    let one = Matrix::identity();
+    let mut picture = Picture::new(20, 20).unwrap();
+    let (mut moves, mut behind) = (Path::new(), Path::new());
+    behind.rect(1.0, 1.0, 4.0, 4.0);
+    for k in 0..1000u32 {
+        moves.move_to(p(f64::from(k), 1.0));
+        behind.move_to(p(1.0, f64::from(k)));
+    }
+    let work = |picture: &mut Picture, path: &Path| picture.fill(path, Rule::NonZero, &black(), &one, None).unwrap().work();
+    assert!(work(&mut picture, &moves) == 1000 && work(&mut picture, &behind) == 1005 + 4 + 1);
+    assert!(picture.stroke(&moves, &Stroke::new(1.0), &black(), &one, None).unwrap().work() == 1000);
+    let before = picture.clone();
+    for path in [&moves, &behind] {
+        assert!(picture.part(0, 0, 9, 9).with_max_work(999).fill(path, Rule::NonZero, &black(), &one, None) == Err(DrawError::TooMuch));
+        assert!(picture.part(0, 0, 9, 9).with_max_work(999).stroke(path, &Stroke::new(1.0), &black(), &one, None) == Err(DrawError::TooMuch));
+        assert!(Mask::measured(0, 0, 9, 9, path, Rule::NonZero, &one, 999).is_err());
+    }
+    // They are taken off what is allowed before a line is made.
+    let area = Area { x: 0, y: 0, width: 9, height: 9 };
+    assert!(Lines::new(area, 50, 51).is_err() && Lines::new(area, 50, 50).unwrap().most() == 0);
+    // So do the lengths of a pattern, which each drawing goes through to find where it begins.
+    let long = Stroke::new(1.0).dashes(&[1.0; 1000], 0.0);
+    assert!(picture.part(0, 0, 9, 9).with_max_work(999).stroke(&line(&[0.0, 0.0]), &long, &black(), &one, None) == Err(DrawError::TooMuch));
+    assert!(picture == before);
 }
 
 #[test]

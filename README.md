@@ -131,7 +131,7 @@ impl<'a> Part<'a> {
 }
 pub struct Drawn;                      // Copy, Debug, PartialEq, Eq
 impl Drawn {
-    pub fn work(self) -> u64;          // of lines(), crossed(), and the pixels of the rectangle
+    pub fn work(self) -> u64;          // of the steps, lines(), crossed(), and the pixels of the rectangle
     pub fn place(self) -> (usize, usize);        // and width(), height(): what may have changed
 }
 
@@ -235,7 +235,7 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 | A letter of 8 by 12 with `lay`, a picture of 8 by 8 with `draw` | 0.6 µs, 0.1 µs |
 | `contains` for one curve | 0.9 µs |
 
-- **If strangers say what is drawn, say how much it may take:** `picture.part(..).with_max_work(work)` refuses a drawing that would take more, before anything of it is drawn. Work is counted as `Drawn::work` does: one for each line, one for each pixel that a line crosses, and one for each 16 pixels of the rectangle, or for each single one if its
+- **If strangers say what is drawn, say how much it may take:** `picture.part(..).with_max_work(work)` refuses a drawing that would take more, before anything of it is drawn. Work is counted as `Drawn::work` does: one for each step of the path, moves and closes too, and each length of a pattern of dashes, one for each line, one for each pixel that a line crosses, and one for each 16 pixels of the rectangle, or for each single one if its
   color has to be worked out for itself. On that laptop one took 10 to 110 ns in ordinary drawings, and up to 1.6 µs where very many lines meet in a pixel. Finding out that a drawing is too much took 40 ns at most for each one that was allowed.
 
 - **Long pictures:** `from_data` takes sides beyond `MAX_SIDE`, such as a strip of 200 by 40,000 pixels.
@@ -263,7 +263,7 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 - The three blends, on all pairs of an alpha and a coverage.
 - That time is bounded, by counting steps on paths that are made to be slow, and that each error leaves the picture as it was.
 
-`tools/mutants.sh` breaks scrawl in 166 places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks scrawl in 170 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report states. A program built with proofs off has only the tests.
 

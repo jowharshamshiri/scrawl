@@ -254,8 +254,8 @@ mutant mask-place a_part_draws_what_the_picture_does_and_nothing_else part.rt 'x
 mutant only-mask opacity_and_masks_thin_a_paint part.rt 'if mask.is_none() && paint.is_over()' 'if paint.is_over()'
 mutant only-over blends_follow_their_formulas part.rt 'if mask.is_none() && paint.is_over()' 'if mask.is_none()'
 mutant lay-moved a_mask_may_be_made_of_bytes part.rt 'shape.area(x, y)' 'shape.area(x, 0)'
-mutant error-first after_an_error_nothing_is_drawn part.rt '        let mut lines = Lines::new(area, self.most);' '        self.picture.clear(Pixel::transparent());
-        let mut lines = Lines::new(area, self.most);'
+mutant error-first after_an_error_nothing_is_drawn part.rt '        let mut lines = Lines::new(area, self.most, path.steps()' '        self.picture.clear(Pixel::transparent());
+        let mut lines = Lines::new(area, self.most, path.steps()'
 mutant join-side lines_meet_by_their_joins stroke.rt 'in front of the first line.
         let is_right = cross > zero;' 'in front of the first line.
         let is_right = cross < zero;'
@@ -272,6 +272,10 @@ mutant band-inside a_curve_has_the_stroke_of_its_lines stroke.rt 'inside.push(me
 mutant band-corner lines_meet_by_their_joins stroke.rt 'if !node.is_bend || !(dot' 'if !(dot'
 mutant band-lines a_map_of_curves_has_a_stroke stroke.rt 'if !node.is_bend || !(dot' 'if true || !(dot'
 mutant dash-count dashes_are_counted_over_all_subpaths dash.rt 'has_room(passed.count, passed.most)?;' 'has_room(passed.count / 2, passed.most)?;'
+mutant turn-most no_drawing_takes_more_than_it_may stroke.rt 'lines_of_turn(self.half, sweep, self.scale).min(self.most);' 'lines_of_turn(self.half, sweep, self.scale);'
+mutant steps-allowed each_step_counts_even_if_it_draws_nothing fill.rt 'let Some(most) = most.checked_sub(steps) else { return Err(DrawError::TooMuch) };' ''
+mutant steps-counted each_step_counts_even_if_it_draws_nothing fill.rt 'let work = steps.saturating_add(lines as u64)' 'let work = (lines as u64)'
+mutant pattern-counted each_step_counts_even_if_it_draws_nothing part.rt 'path.steps().len().saturating_add(stroke.lengths())' 'path.steps().len()'
 
 [ ${#names[@]} -gt 0 ] || { echo "error: no defect has such a name" >&2; exit 1; }
 status=0
