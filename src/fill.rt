@@ -321,16 +321,24 @@ impl Coverage {
             }
             from = to;
         }
+        self.spent = self.spent.saturating_add(taken as u64);
+        if !is_exact {
+            return false;
+        }
         self.cuts.push(bottom);
         self.cuts.sort_unstable();
         self.cuts.dedup();
-        // The slabs have as many sides as there are lines through them.
+        // The slabs will have as many sides as there are lines through them.
+        let mut sides: usize = 0;
         for piece in &self.pieces {
             let (first, last) = (self.cuts.partition_point(|&cut| cut < piece.top), self.cuts.partition_point(|&cut| cut < piece.bottom));
-            taken = taken.saturating_add(last.saturating_sub(first));
+            sides = sides.saturating_add(last.saturating_sub(first));
         }
-        self.spent = self.spent.saturating_add(taken as u64);
-        is_exact && taken <= most.max(HEIGHTS)
+        if taken.saturating_add(sides) > most {
+            return false;
+        }
+        self.spent = self.spent.saturating_add(sides as u64);
+        true
     }
 
     /// Adds what is inside of the path, slab by slab.

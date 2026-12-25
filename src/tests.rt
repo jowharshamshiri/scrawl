@@ -1,2 +1,1012 @@
 // Copyright 2026 The scrawl contributors
 // SPDX-License-Identifier: Apache-2.0
+
+#![dialect(Rust)]
+
+//! What drawings make of pixels, by areas and colors that were worked out apart, and what they refuse.
+
+use crate::fill::Lines;
+use crate::picture::is_size;
+use crate::pixel::times;
+use crate::{
+    Blend, Cap, DrawError, Gradient, Join, MAX_LINES, MAX_PIXELS, MAX_SIDE, Mask, Paint, Path, Picture, Pixel, Rule, Spread, Stroke,
+};
+use coral::{Color, Hue, Mix, Space};
+use squiggle::{Arc, Matrix, Point, Step, Steps};
+use std::string::ToString;
+use std::vec::Vec;
+
+fn p(x: f64, y: f64) -> Point {
+    Point::new(x, y)
+}
+
+fn black() -> Paint<'static> {
+    Paint::pixel(Pixel::new(0, 0, 0, 255))
+}
+
+fn gray(value: u8) -> Color {
+    Color::rgb8(value, value, value)
+}
+
+/// Closed polygons, whose points follow each other as x and y.
+#[partial]
+fn shape(polygons: &[&[f64]]) -> Path {
+    let mut path = Path::new();
+    for polygon in polygons.iter() {
+        let mut is_first = true;
+        for pair in polygon.chunks_exact(2) {
+            if is_first {
+                path.move_to(p(pair[0], pair[1]));
+            } else {
+                path.line_to(p(pair[0], pair[1]));
+            }
+            is_first = false;
+        }
+        path.close();
+    }
+    path
+}
+
+/// The bytes that a path covers of a rectangle at 0, 0.
+#[partial]
+fn cover_by(path: &Path, rule: Rule, matrix: &Matrix, width: usize, height: usize) -> Vec<u8> {
+    Mask::new(0, 0, width, height, path, rule, matrix).unwrap().data().to_vec()
+}
+
+#[partial]
+fn cover(path: &Path, width: usize, height: usize) -> Vec<u8> {
+    cover_by(path, Rule::NonZero, &Matrix::identity(), width, height)
+}
+
+/// The alpha of each pixel that a stroke draws in black.
+#[partial]
+fn pen_by(path: &Path, stroke: &Stroke, matrix: &Matrix, width: usize, height: usize) -> Vec<u8> {
+    let mut picture = Picture::new(width, height).unwrap();
+    picture.stroke(path, stroke, &black(), matrix, None).unwrap();
+    let mut out = Vec::new();
+    for cell in picture.data().chunks_exact(4) {
+        out.push(cell[3]);
+    }
+    out
+}
+
+#[partial]
+fn pen(path: &Path, stroke: &Stroke, width: usize, height: usize) -> Vec<u8> {
+    pen_by(path, stroke, &Matrix::identity(), width, height)
+}
+
+#[partial]
+fn line(points: &[f64]) -> Path {
+    let mut path = Path::new();
+    for pair in points.chunks_exact(2) {
+        path.line_to(p(pair[0], pair[1]));
+    }
+    path
+}
+
+#[partial]
+fn is_near(a: &[u8], b: &[u8], most: u8) -> bool {
+    a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.abs_diff(*y) <= most)
+}
+
+/// The sum of the coverage, in pixels.
+#[partial]
+fn area(cover: &[u8]) -> f64 {
+    let mut sum = 0u32;
+    for &c in cover {
+        sum += c as u32;
+    }
+    f64::from(sum) / 255.0
+}
+
+/// Numbers from 0 to below 1 that look random and are the same each time.
+#[derive(Drop)]
+struct Dice(u64);
+
+impl Dice {
+    #[partial]
+    fn roll(&mut self) -> f64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        f64::from((self.0 >> 40) as u32) / 16777216.0
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_first_step_that_is_no_move_has_a_place() {
+    let first = |step: Step| {
+        let mut path = Path::new();
+        path.push(&step);
+        path.steps().to_vec()
+    };
+    assert!(first(Step::Move(p(1.0, 2.0))) == vec![Step::Move(p(1.0, 2.0))]);
+    assert!(first(Step::Line(p(1.0, 2.0))) == vec![Step::Move(p(1.0, 2.0))]);
+    let quad = Step::Quad(p(1.0, 2.0), p(3.0, 4.0));
+    assert!(first(quad) == vec![Step::Move(p(1.0, 2.0)), quad]);
+    let cubic = Step::Cubic(p(1.0, 2.0), p(3.0, 4.0), p(5.0, 6.0));
+    assert!(first(cubic) == vec![Step::Move(p(1.0, 2.0)), cubic]);
+    assert!(first(Step::Arc(Arc::new(p(1.0, 1.0), 0.0, false, true, p(5.0, 6.0)))).is_empty());
+    assert!(first(Step::Close).is_empty());
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_step_behind_a_close_begins_where_the_subpath_did() {
+    let mut path = Path::new();
+    for step in Steps::new("M1 1H3V3H1Z L1 5 H3 V3") {
+        path.push(&step.unwrap());
+    }
+    // The second subpath goes from 1,1 to 1,5 and 3,5 and 3,3 and back: a slanted edge from 3,3 to 1,1 closes it.
+    let mut both = Path::new();
+    both.rect(1.0, 1.0, 2.0, 2.0);
+    both.append(&line(&[1.0, 1.0, 1.0, 5.0, 3.0, 5.0, 3.0, 3.0]));
+    assert!(cover_by(&path, Rule::EvenOdd, &Matrix::identity(), 4, 6) == cover_by(&both, Rule::EvenOdd, &Matrix::identity(), 4, 6));
+    assert!(cover(&path, 4, 6)[4 * 4 + 1] == 255);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn bounds_are_around_curves_and_not_their_control_points() {
+    let near = |path: &Path, box_of: [f64; 4]| {
+        let (low, high) = path.bounds().unwrap();
+        let found = [low.x(), low.y(), high.x(), high.y()];
+        found.iter().zip(box_of.iter()).all(|(a, b)| (*a - *b).abs() < 0.00001)
+    };
+    let mut quad = line(&[0.0, 0.0]);
+    quad.quad_to(p(5.0, 10.0), p(10.0, 0.0));
+    assert!(near(&quad, [0.0, 0.0, 10.0, 5.0]));
+    let mut cubic = line(&[0.0, 0.0]);
+    cubic.cubic_to(p(0.0, 8.0), p(10.0, 8.0), p(10.0, 0.0));
+    assert!(near(&cubic, [0.0, 0.0, 10.0, 6.0]));
+    let mut arc = line(&[-10.0, 0.0]);
+    arc.push(&Step::Arc(Arc::new(p(10.0, 10.0), 0.0, false, true, p(10.0, 0.0))));
+    assert!(near(&arc, [-10.0, -10.0, 10.0, 0.0]));
+    let mut turned = Path::new();
+    turned.arc(p(1.0, 1.0), p(4.0, 2.0), 90.0, 0.0, 360.0);
+    assert!(near(&turned, [-1.0, -3.0, 3.0, 5.0]));
+    let mut small = Path::new();
+    small.ellipse(p(0.0, 0.0), p(0.000001, 0.000001));
+    let (low, _) = small.bounds().unwrap();
+    assert!((low.x() + 0.000001).abs() < 0.000000000001);
+    assert!(Path::new().bounds() == None && line(&[3.0, 3.0]).bounds() == None);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_point_is_inside_as_its_pixel_is_covered() {
+    let mut dice = Dice(7);
+    for _ in 0..20 {
+        let mut path = Path::new();
+        for _ in 0..7 {
+            path.line_to(p(dice.roll() * 30.0, dice.roll() * 30.0));
+        }
+        path.quad_to(p(dice.roll() * 30.0, dice.roll() * 30.0), p(dice.roll() * 30.0, dice.roll() * 30.0));
+        path.ellipse(p(15.0, 15.0), p(9.0, 5.0));
+        for rule in [Rule::NonZero, Rule::EvenOdd] {
+            let cover = cover_by(&path, rule, &Matrix::identity(), 30, 30);
+            for (k, &c) in cover.iter().enumerate() {
+                let is_inside = path.contains(p((k % 30) as u32 as f64 + 0.5, (k / 30) as u32 as f64 + 0.5), rule);
+                assert!(c != 0 || !is_inside);
+                assert!(c != 255 || is_inside);
+            }
+        }
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn arcs_go_as_far_as_they_are_told() {
+    let end = |start: f64, sweep: f64| {
+        let mut path = Path::new();
+        path.arc(p(10.0, 10.0), p(4.0, 2.0), 0.0, start, sweep);
+        match path.steps().last() {
+            Some(Step::Arc(arc)) => arc.to(),
+            _ => p(0.0, 0.0),
+        }
+    };
+    let near = |a: Point, x: f64, y: f64| (a.x() - x).abs() < 0.000000001 && (a.y() - y).abs() < 0.000000001;
+    assert!(near(end(0.0, 90.0), 10.0, 12.0));
+    assert!(near(end(0.0, -90.0), 10.0, 8.0));
+    assert!(near(end(90.0, 90.0), 6.0, 10.0));
+    assert!(near(end(0.0, 360.0), 14.0, 10.0) && near(end(0.0, 5000.0), 14.0, 10.0));
+    let part = |sweep: f64| {
+        let mut path = Path::new();
+        path.move_to(p(20.0, 20.0));
+        path.arc(p(20.0, 20.0), p(15.0, 15.0), 0.0, 30.0, sweep);
+        area(&cover(&path, 40, 40))
+    };
+    // Slices of a disc, of 706.858 in all.
+    for (sweep, share) in [(45.0, 0.125), (90.0, 0.25), (150.0, 0.4166667), (-200.0, 0.5555556), (300.0, 0.8333333), (360.0, 1.0)] {
+        assert!((part(sweep) - 706.858 * share).abs() < 0.3);
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn an_ellipse_has_its_area_at_every_size() {
+    for radius in [0.5, 3.0, 17.0, 60.0] {
+        let mut path = Path::new();
+        path.ellipse(p(64.0, 64.0), p(radius, radius / 2.0));
+        assert!((area(&cover(&path, 128, 128)) - radius * radius * 1.5707963).abs() < 0.12);
+    }
+    // One of which only a little of the edge is seen, almost straight and upright.
+    let mut large = Path::new();
+    large.ellipse(p(-99998.0, 2.0), p(100000.0, 100000.0));
+    assert!(cover(&large, 4, 4) == vec![255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn corners_are_round_by_their_own_radii() {
+    let mut path = Path::new();
+    path.rounded_rect(0.0, 0.0, 20.0, 10.0, [p(4.0, 4.0), p(0.0, 5.0), p(-3.0, 2.0), p(6.0, 3.0)]);
+    let cover_of = cover(&path, 20, 10);
+    // Each corner loses 1 - pi/4 of the box of its radii.
+    assert!((area(&cover_of) - (200.0 - 0.2146018 * 34.0)).abs() < 0.1);
+    assert!(cover_of[0] == 0 && cover_of[19] == 255 && cover_of[199] == 255 && cover_of[180] < 100);
+    // Radii that do not fit shrink together: these make a circle.
+    let (mut much, mut circle) = (Path::new(), Path::new());
+    much.rounded_rect(10.0, 0.0, -10.0, 10.0, [p(50.0, 50.0), p(50.0, 50.0), p(50.0, 50.0), p(50.0, 50.0)]);
+    circle.ellipse(p(5.0, 5.0), p(5.0, 5.0));
+    assert!(is_near(&cover(&much, 10, 10), &cover(&circle, 10, 10), 1));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_mapped_path_is_drawn_as_through_the_matrix() {
+    let mut path = line(&[1.0, 1.0, 9.0, 2.0]);
+    path.quad_to(p(12.0, 9.0), p(5.0, 8.0));
+    path.cubic_to(p(3.0, 12.0), p(1.0, 5.0), p(2.0, 3.0));
+    path.close();
+    path.ellipse(p(6.0, 5.0), p(3.0, 1.0));
+    for matrix in [Matrix::rotate(30.0).then(&Matrix::translate(8.0, 0.0)), Matrix::scale(2.0, 0.5), Matrix::scale(-1.0, 1.0).then(&Matrix::translate(14.0, 0.0))] {
+        let through = cover_by(&path, Rule::EvenOdd, &matrix, 25, 25);
+        assert!(area(&through) > 10.0);
+        assert!(is_near(&through, &cover_by(&path.mapped(&matrix), Rule::EvenOdd, &Matrix::identity(), 25, 25), 1));
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_pixel_is_covered_by_its_area() {
+    let mut path = Path::new();
+    path.rect(1.25, 0.5, 2.5, 1.25);
+    assert!(cover(&path, 5, 3) == vec![0, 96, 128, 96, 0, 0, 143, 191, 143, 0, 0, 0, 0, 0, 0]);
+    let triangle = shape(&[&[0.0, 0.0, 3.0, 0.0, 0.0, 3.0]]);
+    assert!(cover(&triangle, 3, 3) == vec![255, 255, 128, 255, 128, 0, 128, 0, 0]);
+    // A sliver from corner to corner of four pixels in a row: 1/8, 3/8, 5/8 and 7/8.
+    assert!(cover(&shape(&[&[0.0, 1.0, 4.0, 0.0, 4.0, 1.0]]), 4, 1) == vec![32, 96, 159, 223]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn rules_say_what_is_inside() {
+    let around: &[f64] = &[0.0, 0.0, 6.0, 0.0, 6.0, 6.0, 0.0, 6.0];
+    let same = shape(&[around, &[2.0, 2.0, 4.0, 2.0, 4.0, 4.0, 2.0, 4.0]]);
+    let other = shape(&[around, &[2.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 2.0]]);
+    let one = Matrix::identity();
+    let middle = 6 * 2 + 2;
+    assert!(cover_by(&same, Rule::NonZero, &one, 6, 6)[middle] == 255);
+    assert!(cover_by(&same, Rule::EvenOdd, &one, 6, 6)[middle] == 0);
+    assert!(cover_by(&other, Rule::NonZero, &one, 6, 6)[middle] == 0);
+    assert!(cover_by(&other, Rule::EvenOdd, &one, 6, 6)[middle] == 0);
+    assert!(same.contains(p(3.0, 3.0), Rule::NonZero) && !same.contains(p(3.0, 3.0), Rule::EvenOdd) && !other.contains(p(3.0, 3.0), Rule::NonZero));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn what_shapes_share_is_covered_once() {
+    // Two triangles of half a pixel that cross in its middle: together 3/4, and 1/2 by the other rule.
+    let crossed = shape(&[&[0.0, 0.0, 1.0, 0.0, 0.0, 1.0], &[0.0, 0.0, 1.0, 0.0, 1.0, 1.0]]);
+    assert!(cover(&crossed, 1, 1) == vec![191]);
+    assert!(cover_by(&crossed, Rule::EvenOdd, &Matrix::identity(), 1, 1) == vec![128]);
+    let twice = shape(&[&[0.0, 0.0, 1.5, 0.0, 1.5, 1.0, 0.0, 1.0], &[0.5, 0.0, 1.5, 0.0, 1.5, 1.0, 0.5, 1.0]]);
+    assert!(cover(&twice, 2, 1) == vec![255, 128]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn what_is_outside_of_the_picture_still_bounds_the_path() {
+    let mut path = Path::new();
+    path.rect(-5.0, -5.0, 20.0, 20.0);
+    assert!(cover(&path, 2, 2) == vec![255, 255, 255, 255]);
+    let slanted = shape(&[&[-2.0, 0.0, 9.0, 0.0, 9.0, 4.0, 2.0, 4.0]]);
+    assert!(cover(&slanted, 2, 4) == vec![255, 255, 255, 255, 128, 255, 0, 128]);
+    let leaving = shape(&[&[0.0, 0.0, 4.0, 4.0, 0.0, 4.0]]);
+    assert!(cover(&leaving, 2, 4) == vec![128, 0, 255, 128, 255, 255, 255, 255]);
+    let far = shape(&[&[0.0, 0.0, 1000000000.0, 1000000000.0, 0.0, 1000000000.0]]);
+    assert!(cover(&far, 2, 2) == vec![128, 0, 255, 128]);
+    let endless = shape(&[&[f64::MIN, f64::MIN, f64::MAX, f64::MIN, f64::MAX, f64::MAX, f64::MIN, f64::MAX]]);
+    assert!(cover(&endless, 2, 1) == vec![255, 255]);
+    let mut beside = Path::new();
+    beside.rect(5.0, 0.0, 3.0, 9.0);
+    beside.rect(0.0, -9.0, 3.0, 9.0);
+    assert!(cover(&beside, 3, 3) == vec![0; 9]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_crowded_row_is_near_its_areas() {
+    // Each shape lies in a pixel of its own, so its area is known.
+    let mut dice = Dice(3);
+    let (mut path, mut areas) = (Path::new(), Vec::new());
+    for k in 0..400u32 {
+        let x = f64::from(k);
+        if k % 2 == 0 {
+            let (a, b, c, d) = (dice.roll(), dice.roll(), dice.roll(), dice.roll());
+            path.rect(x + a.min(b), c.min(d), (a - b).abs(), (c - d).abs());
+            areas.push((a - b).abs() * (c - d).abs());
+        } else {
+            let (a, b, c, d, e, f) = (dice.roll(), dice.roll(), dice.roll(), dice.roll(), dice.roll(), dice.roll());
+            path.append(&shape(&[&[x + a, b, x + c, d, x + e, f]]));
+            areas.push((((c - a) * (f - b) - (e - a) * (d - b)) / 2.0).abs());
+        }
+    }
+    let found = cover(&path, 400, 1);
+    let (mut worst, mut is_exact) = (0.0f64, true);
+    for (&c, &a) in found.iter().zip(areas.iter()) {
+        let off = (f64::from(c) - a * 255.0).abs();
+        worst = worst.max(off);
+        is_exact = is_exact && off < 0.6;
+    }
+    // Two ends of up to 1/128 of a pixel each, and the rounding.
+    assert!(!is_exact && worst < 4.6);
+    // The same shapes, fewer in a row, are exact.
+    for (k, &a) in areas.iter().enumerate().take(100) {
+        let alone = cover_by(&path, Rule::NonZero, &Matrix::translate(-f64::from(k as u32), 0.0), 1, 1);
+        assert!((f64::from(alone[0]) - a * 255.0).abs() < 4.6);
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn no_row_takes_more_steps_than_its_lines_allow() {
+    let steps = |path: &Path| {
+        let mut lines = Lines::new(0, 0, 100, 1);
+        lines.fill(path, &Matrix::identity()).unwrap();
+        let mut coverage = lines.done().unwrap();
+        coverage.go(0, Rule::EvenOdd);
+        coverage.spent()
+    };
+    for count in [100u32, 1000, 4000] {
+        let part = |k: u32| f64::from(k) / f64::from(count);
+        let (mut fan, mut comb, mut random, mut bend) = (Path::new(), Path::new(), Path::new(), Path::new());
+        let mut dice = Dice(11);
+        for k in 0..count {
+            // All lines through one point; up and down; anywhere; a curve in fine pieces.
+            fan.append(&shape(&[&[part(k) * 100.0, 0.0, 100.0 - part(k) * 100.0, 1.0]]));
+            comb.line_to(p(part(k) * 100.0, f64::from(k % 2)));
+            random.line_to(p(dice.roll() * 100.0, dice.roll()));
+            bend.line_to(p(part(k) * part(k) * 100.0, part(k)));
+        }
+        for (path, lines) in [(&fan, 2 * count), (&comb, count + 1), (&random, count + 1), (&bend, count + 1)] {
+            assert!(steps(path) <= 130 * u64::from(lines) + 200);
+        }
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_drawing_has_its_most_lines() {
+    let mut path = Path::new();
+    path.move_to(p(0.0, 0.0));
+    for k in 1..MAX_LINES {
+        path.line_to(p(f64::from((k % 7) as u32), 0.5));
+    }
+    let one = Matrix::identity();
+    assert!(Mask::new(0, 0, 8, 1, &path, Rule::NonZero, &one).is_ok());
+    path.line_to(p(1.0, 1.0));
+    assert!(Mask::new(0, 0, 8, 1, &path, Rule::NonZero, &one) == Err(DrawError::TooLong));
+    // Curves count by the lines that they become, and strokes by the lines around them.
+    let mut curve = line(&[0.0, 0.0]);
+    curve.cubic_to(p(0.0, 9.0), p(9.0, 9.0), p(9.0, 0.0));
+    let large = Matrix::scale(100000000000.0, 100000000000.0);
+    assert!(Mask::new(0, 0, 8, 1, &curve, Rule::NonZero, &large) == Err(DrawError::TooLong));
+    let mut many = Path::new();
+    for k in 0..200000u32 {
+        many.line_to(p(f64::from(k % 5), f64::from(k % 3)));
+    }
+    assert!(Mask::new(0, 0, 8, 1, &many, Rule::NonZero, &one).is_ok());
+    assert!(many.stroked(&Stroke::new(1.0), &one) == Err(DrawError::TooLong));
+    assert!(Picture::new(8, 1).unwrap().stroke(&many, &Stroke::new(1.0), &black(), &one, None) == Err(DrawError::TooLong));
+    // Round joins of a huge pen.
+    assert!(many.stroked(&Stroke::new(1000000000.0).join(Join::Round), &one) == Err(DrawError::TooLong));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_drawing_crosses_its_most_pixels() {
+    let done = |count: u32, slant: f64| {
+        let mut lines = Lines::new(0, 0, 16, 16384);
+        for _ in 0..count {
+            lines.polygon(&[p(1.0, 0.0), p(2.0, 0.0), p(2.0 + slant, 16384.0), p(1.0, 16384.0)], &Matrix::identity());
+        }
+        lines.done().is_ok()
+    };
+    assert!(done(2048, 0.0) && !done(2049, 0.0) && !done(2048, 1.0));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn after_an_error_nothing_is_drawn() {
+    let mut picture = Picture::new(16, 16384).unwrap();
+    picture.fill(&line(&[1.0, 1.0, 9.0, 5.0, 3.0, 9.0]), Rule::NonZero, &black(), &Matrix::identity(), None).unwrap();
+    let before = picture.clone();
+    let mut tall = Path::new();
+    for _ in 0..2049 {
+        tall.rect(0.0, 0.0, 16.0, 16384.0);
+    }
+    assert!(picture.fill(&tall, Rule::NonZero, &black(), &Matrix::identity(), None) == Err(DrawError::TooMuch));
+    let thin = Stroke::new(1.0).dashes(&[0.000000001], 0.0);
+    assert!(picture.stroke(&tall, &thin, &black(), &Matrix::identity(), None) == Err(DrawError::TooLong));
+    let much = Matrix::scale(1000000000000000.0, 1.0);
+    let mut round = Path::new();
+    round.ellipse(p(1.0, 5.0), p(1.0, 5.0));
+    assert!(picture.fill(&round, Rule::NonZero, &black(), &much, None) == Err(DrawError::TooLong));
+    assert!(picture == before);
+    // The other two errors are of pictures and masks that are not made.
+    let full = picture.data().to_vec();
+    assert!(Picture::from_data(16, 16385, full.clone()).err() == Some(DrawError::Size));
+    assert!(Picture::from_data(16, 16383, full.clone()).err() == Some(DrawError::Data));
+    assert!(Picture::from_data(16, 16384, full).unwrap() == before);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn pictures_have_a_size() {
+    for (width, height) in [(0, 5), (5, 0), (MAX_SIDE + 1, 1), (1, MAX_SIDE + 1), (8192, 8193)] {
+        assert!(Picture::new(width, height).err() == Some(DrawError::Size));
+        assert!(Mask::new(0, 0, width, height, &Path::new(), Rule::NonZero, &Matrix::identity()) == Err(DrawError::Size));
+    }
+    assert!(is_size(MAX_SIDE, 4096) && is_size(8192, 8192) && 8192 * 8192 == MAX_PIXELS && is_size(1, MAX_SIDE));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn bytes_make_a_picture_if_no_color_is_above_its_alpha() {
+    let made = |cell: [u8; 4]| Picture::from_data(1, 1, cell.to_vec()).err();
+    assert!(made([9, 9, 9, 9]) == None && made([0, 0, 0, 0]) == None && made([255, 0, 3, 255]) == None);
+    for wrong in [[10, 9, 9, 9], [9, 10, 9, 9], [9, 9, 10, 9], [1, 0, 0, 0]] {
+        assert!(made(wrong) == Some(DrawError::Data));
+    }
+    assert!(Picture::from_data(1, 1, vec![0; 3]).err() == Some(DrawError::Data));
+    assert!(Picture::from_data(1, 1, vec![0; 5]).err() == Some(DrawError::Data));
+    let picture = Picture::from_data(2, 1, vec![1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
+    assert!(picture.pixel(1, 0).channels() == [5, 6, 7, 8] && picture.pixel(2, 0) == Pixel::transparent() && picture.pixel(0, 1) == Pixel::transparent());
+    assert!(picture.into_data() == vec![1, 2, 3, 4, 5, 6, 7, 8]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn pixels_can_be_set() {
+    let mut picture = Picture::new(3, 2).unwrap();
+    assert!(picture.data() == vec![0; 24] && picture.width() == 3 && picture.height() == 2);
+    picture.clear(Pixel::new(255, 255, 255, 255));
+    picture.set_pixel(1, 1, Pixel::new(200, 100, 0, 128));
+    picture.set_pixel(3, 0, Pixel::transparent());
+    picture.set_pixel(0, 2, Pixel::transparent());
+    assert!(picture.pixel(1, 1).channels() == [100, 50, 0, 128] && picture.pixel(0, 1).channels() == [255; 4] && picture.pixel(2, 1).channels() == [255; 4]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn colors_are_multiplied_and_rounded() {
+    for x in 0..=255u8 {
+        for y in 0..=255u8 {
+            let exact = (2 * u32::from(x) * u32::from(y) + 255) / 510;
+            assert!(u32::from(times(x, y)) == exact);
+            if x <= y && y > 0 {
+                let [r, _, _, a] = Pixel::premultiplied(x, 0, 0, y).straight();
+                assert!(u32::from(r) == (2 * 255 * u32::from(x) + u32::from(y)) / (2 * u32::from(y)) && a == y);
+            }
+        }
+    }
+    assert!(Pixel::premultiplied(9, 5, 7, 6).channels() == [6, 5, 6, 6] && Pixel::transparent().straight() == [0; 4]);
+    let half = Color::rgb8(255, 100, 0).with_alpha(0.5);
+    assert!(Pixel::of(half).channels() == [128, 50, 0, 128] && Pixel::of(half).alpha() == 128);
+    // Outside of sRGB it is brought in, as coral does it.
+    let vivid = Color::new(Space::DisplayP3, [0.0, 1.0, 0.0]);
+    let [r, g, b, _] = vivid.to_rgb8();
+    assert!(Pixel::of(vivid).channels() == [r, g, b, 255]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn blends_follow_their_formulas() {
+    let round = |x: u32, y: u32| (2 * x * y + 255) / 510;
+    let mut picture = Picture::new(1, 1).unwrap();
+    let mut whole = Path::new();
+    whole.rect(0.0, 0.0, 1.0, 1.0);
+    let one = Matrix::identity();
+    for under in [0u32, 1, 100, 200, 255] {
+        for s in 0..=255u32 {
+            for k in 0..=255u32 {
+                let (cover, new) = (k as u8, Pixel::new(255, 0, 0, s as u8));
+                let old = Pixel::new(255, 0, 0, under as u8);
+                let share = round(s, k);
+                let over = Paint::pixel(new).onto(new, cover, old);
+                assert!(u32::from(over.alpha()) == share + round(under, 255 - share) && over.channels()[0] == over.alpha());
+                let replaced = Paint::pixel(new).blend(Blend::Replace).onto(new, cover, old);
+                assert!(u32::from(replaced.alpha()) == share + round(under, 255 - k));
+                let erased = Paint::pixel(new).blend(Blend::Erase).onto(new, cover, old);
+                assert!(u32::from(erased.alpha()) == round(under, 255 - share));
+            }
+        }
+    }
+    // The same through a picture.
+    let half = Pixel::new(0, 255, 0, 128);
+    for (blend, wanted) in [(Blend::Over, [127, 128, 0, 255]), (Blend::Replace, [0, 128, 0, 128]), (Blend::Erase, [127, 0, 0, 127])] {
+        picture.clear(Pixel::new(255, 0, 0, 255));
+        picture.fill(&whole, Rule::NonZero, &Paint::pixel(half).blend(blend), &one, None).unwrap();
+        assert!(picture.pixel(0, 0).channels() == wanted);
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn no_color_comes_above_its_alpha() {
+    let mut dice = Dice(5);
+    let mut byte = || (dice.roll() * 256.0) as u8;
+    for _ in 0..20000 {
+        let (a, b, k) = (Pixel::new(byte(), byte(), byte(), byte()), Pixel::new(byte(), byte(), byte(), byte()), byte());
+        for blend in [Blend::Over, Blend::Replace, Blend::Erase] {
+            let [r, g, b, a] = Paint::pixel(a).blend(blend).onto(a, k, b).channels();
+            assert!(r <= a && g <= a && b <= a);
+        }
+        let [r, g, b, a] = a.towards(b, i64::from(k), 256).channels();
+        assert!(r <= a && g <= a && b <= a);
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn opacity_and_masks_thin_a_paint() {
+    let mut picture = Picture::new(4, 1).unwrap();
+    let mut all = Path::new();
+    all.rect(0.0, 0.0, 4.0, 1.0);
+    let one = Matrix::identity();
+    let mut some = Path::new();
+    some.rect(1.0, 0.0, 1.5, 1.0);
+    let mask = Mask::new(1, 0, 3, 1, &some, Rule::NonZero, &one).unwrap();
+    picture.fill(&all, Rule::NonZero, &black().opacity(0.5), &one, Some(&mask)).unwrap();
+    let alphas = |picture: &Picture| [picture.pixel(0, 0).alpha(), picture.pixel(1, 0).alpha(), picture.pixel(2, 0).alpha(), picture.pixel(3, 0).alpha()];
+    assert!(alphas(&picture) == [0, 128, 64, 0]);
+    picture.clear(Pixel::transparent());
+    picture.stroke(&line(&[0.0, 0.5, 4.0, 0.5]), &Stroke::new(1.0), &black().opacity(7.0), &one, Some(&mask)).unwrap();
+    assert!(alphas(&picture) == [0, 255, 128, 0]);
+    picture.fill(&all, Rule::NonZero, &black().opacity(-1.0), &one, None).unwrap();
+    assert!(alphas(&picture) == [0, 255, 128, 0]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn masks_lie_anywhere_and_in_each_other() {
+    let one = Matrix::identity();
+    let (mut wide, mut high) = (Path::new(), Path::new());
+    wide.rect(-3.0, -1.0, 6.0, 1.5);
+    high.rect(-0.5, -5.0, 1.0, 9.0);
+    let first = Mask::new(-4, -2, 8, 4, &wide, Rule::NonZero, &one).unwrap();
+    assert!(first.place() == (-4, -2) && first.width() == 8 && first.height() == 4 && first.data().len() == 32);
+    assert!(first.get(-4, -1) == 0 && first.get(-3, -1) == 255 && first.get(2, 0) == 128 && first.get(3, 0) == 0 && first.get(0, 1) == 0);
+    assert!(first.get(-5, -1) == 0 && first.get(4, -1) == 0 && first.get(0, -3) == 0 && first.get(0, 2) == 0 && first.get(i32::MAX, i32::MIN) == 0);
+    let both = first.within(&Mask::new(-1, -2, 1, 3, &high, Rule::NonZero, &one).unwrap());
+    assert!(both.get(-1, -1) == 128 && both.get(-1, 0) == 64 && both.get(0, -1) == 0 && both.get(-2, -1) == 0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_picture_is_laid_over_another() {
+    let mut under = Picture::new(4, 3).unwrap();
+    under.clear(Pixel::new(255, 255, 255, 255));
+    let mut layer = Picture::new(2, 2).unwrap();
+    layer.set_pixel(0, 0, Pixel::new(0, 0, 0, 255));
+    layer.set_pixel(1, 1, Pixel::new(0, 0, 0, 128));
+    under.draw(&layer, 2, 1, 255, None);
+    let reds = |picture: &Picture| picture.data().chunks_exact(4).map(|cell| cell[0]).collect::<Vec<u8>>();
+    assert!(reds(&under) == vec![255, 255, 255, 255, 255, 255, 0, 255, 255, 255, 255, 127]);
+    under.clear(Pixel::new(255, 255, 255, 255));
+    under.draw(&layer, -1, -1, 128, None);
+    assert!(reds(&under) == vec![191, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]);
+    let mut left = Path::new();
+    left.rect(0.0, 0.0, 1.5, 3.0);
+    under.clear(Pixel::new(255, 255, 255, 255));
+    under.draw(&layer, 1, 0, 255, Some(&Mask::new(0, 0, 4, 3, &left, Rule::NonZero, &Matrix::identity()).unwrap()));
+    assert!(reds(&under) == vec![255, 127, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn lines_end_by_their_caps() {
+    let path = line(&[2.0, 3.0, 8.0, 3.0]);
+    let row = |cap: Cap| pen(&path, &Stroke::new(2.0).cap(cap), 10, 6)[20..30].to_vec();
+    assert!(row(Cap::Butt) == vec![0, 0, 255, 255, 255, 255, 255, 255, 0, 0]);
+    assert!(row(Cap::Square) == vec![0, 255, 255, 255, 255, 255, 255, 255, 255, 0]);
+    // A quarter of a disc of radius 1.
+    assert!(row(Cap::Round) == vec![0, 200, 255, 255, 255, 255, 255, 255, 200, 0]);
+    assert!(area(&pen(&path, &Stroke::new(2.0), 10, 6)) == 12.0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn lines_meet_by_their_joins() {
+    let path = line(&[2.0, 8.0, 8.0, 8.0, 8.0, 2.0]);
+    let corner = |stroke: Stroke| pen(&path, &stroke, 12, 12)[12 * 8 + 8];
+    assert!(corner(Stroke::new(2.0)) == 255 && corner(Stroke::new(2.0).join(Join::Miter).miter_limit(1.5)) == 255);
+    assert!(corner(Stroke::new(2.0).miter_limit(1.4)) == 128 && corner(Stroke::new(2.0).join(Join::Bevel)) == 128);
+    assert!(corner(Stroke::new(2.0).join(Join::Round)) == 200);
+    // The other way around, and the inside of the corner once.
+    let other = line(&[8.0, 2.0, 8.0, 8.0, 2.0, 8.0]);
+    assert!(pen(&other, &Stroke::new(2.0), 12, 12) == pen(&path, &Stroke::new(2.0), 12, 12));
+    assert!(area(&pen(&path, &Stroke::new(2.0), 12, 12)) == 25.0 + 1.0 - 2.0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_closed_line_has_joins_and_no_ends() {
+    let mut square = Path::new();
+    square.rect(2.0, 2.0, 6.0, 6.0);
+    let closed = pen(&square, &Stroke::new(2.0).cap(Cap::Round), 10, 10);
+    assert!(area(&closed) == 64.0 - 16.0 && closed[11] == 255);
+    let open = line(&[2.0, 2.0, 8.0, 2.0, 8.0, 8.0, 2.0, 8.0, 2.0, 2.0]);
+    assert!(pen(&open, &Stroke::new(2.0), 10, 10)[11] == 0 && pen(&open, &Stroke::new(2.0).cap(Cap::Round), 10, 10)[11] == 200);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_line_that_turns_back_ends_by_its_join() {
+    let path = line(&[2.0, 3.0, 8.0, 3.0, 2.0, 3.0]);
+    let beyond = |join: Join| pen(&path, &Stroke::new(2.0).join(join), 10, 6)[28];
+    assert!(beyond(Join::Round) == 200 && beyond(Join::Miter) == 0 && beyond(Join::Bevel) == 0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_subpath_without_a_length_is_a_dot() {
+    let dot = |path: &str, cap: Cap| {
+        let mut out = Path::new();
+        for step in Steps::new(path) {
+            out.push(&step.unwrap());
+        }
+        pen(&out, &Stroke::new(2.0).cap(cap), 6, 6)[14]
+    };
+    for path in ["M3 3H3", "M3 3Z", "M3 3L3 3L3 3Z", "M3 3h0.000001"] {
+        assert!(dot(path, Cap::Round) == 200 && dot(path, Cap::Square) == 255 && dot(path, Cap::Butt) == 0);
+    }
+    assert!(dot("M3 3", Cap::Round) == 0 && dot("M1 1M3 3", Cap::Square) == 0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_pen_goes_through_the_matrix() {
+    let wide = Matrix::scale(3.0, 1.0);
+    let upright = pen_by(&line(&[2.0, 0.0, 2.0, 3.0]), &Stroke::new(1.0), &wide, 9, 3);
+    assert!(upright[9..18] == [0, 0, 0, 0, 128, 255, 255, 128, 0]);
+    let level = pen_by(&line(&[0.0, 1.5, 3.0, 1.5]), &Stroke::new(1.0), &wide, 9, 3);
+    assert!(level[4] == 0 && level[13] == 255 && level[22] == 0);
+    // A round dot becomes an ellipse.
+    let dot = pen_by(&line(&[2.0, 4.0, 2.0, 4.0]), &Stroke::new(4.0).cap(Cap::Round), &wide, 14, 8);
+    assert!((area(&dot) - 37.699).abs() < 0.1);
+    // Mirrored, all shapes go around the other way, and none is lost.
+    let path = line(&[1.0, 1.0, 7.0, 2.0, 3.0, 6.0]);
+    let round = Stroke::new(1.5).cap(Cap::Round).join(Join::Round);
+    let mirrored = pen_by(&path, &round, &Matrix::new(0.0, 1.0, 1.0, 0.0, 0.0, 0.0), 9, 9);
+    let plain = pen(&path, &round, 9, 9);
+    for y in 0..9 {
+        for x in 0..9 {
+            assert!(mirrored[x * 9 + y].abs_diff(plain[y * 9 + x]) <= 1);
+        }
+    }
+    // One that flattens the plane leaves nothing.
+    assert!(area(&pen_by(&path, &round, &Matrix::scale(1.0, 0.0), 9, 9)) == 0.0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_stroke_covers_itself_once() {
+    let mut path = Path::new();
+    for k in 0..12u32 {
+        path.line_to(p(f64::from(k * 5 % 17) + 3.0, f64::from(k * 7 % 17) + 3.0));
+    }
+    path.quad_to(p(20.0, 1.0), p(4.0, 15.0));
+    let mut picture = Picture::new(24, 24).unwrap();
+    let pen = Stroke::new(3.0).join(Join::Round).cap(Cap::Round);
+    picture.stroke(&path, &pen, &Paint::pixel(Pixel::new(0, 0, 0, 100)), &Matrix::identity(), None).unwrap();
+    let most = picture.data().chunks_exact(4).map(|cell| cell[3]).max();
+    assert!(most == Some(100));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_stroke_has_an_outline() {
+    let mut path = line(&[2.0, 2.0, 12.0, 4.0]);
+    path.cubic_to(p(20.0, 10.0), p(1.0, 9.0), p(5.0, 16.0));
+    path.ellipse(p(14.0, 13.0), p(3.0, 2.0));
+    let pen_of = Stroke::new(1.7).cap(Cap::Square).dashes(&[4.0, 1.0], 0.5);
+    let matrix = Matrix::rotate(10.0).then(&Matrix::translate(4.0, 0.0));
+    let outline = path.stroked(&pen_of, &matrix).unwrap();
+    assert!(cover(&outline, 24, 24) == pen_by(&path, &pen_of, &matrix, 24, 24));
+    assert!(path.stroked(&Stroke::new(0.0), &matrix) == Ok(Path::new()) && path.stroked(&Stroke::new(-1.0), &matrix) == Ok(Path::new()));
+    assert!(path.stroked(&Stroke::new(f64::NAN), &matrix) == Ok(Path::new()));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn dashes_follow_their_lengths() {
+    let path = line(&[0.0, 0.5, 6.0, 0.5, 12.0, 0.5]);
+    let row = |lengths: &[f64], offset: f64| {
+        let mut out = String::new();
+        for c in pen(&path, &Stroke::new(1.0).dashes(lengths, offset), 12, 1) {
+            out.push(match c {
+                0 => '.',
+                255 => '#',
+                _ => '?',
+            });
+        }
+        out
+    };
+    assert!(row(&[3.0, 2.0], 0.0) == "###..###..##");
+    assert!(row(&[3.0, 2.0], 1.0) == "##..###..###");
+    assert!(row(&[3.0, 2.0], 11.0) == "##..###..###");
+    assert!(row(&[3.0, 2.0], -1.0) == ".###..###..#");
+    assert!(row(&[2.0], 0.0) == "##..##..##..");
+    assert!(row(&[1.0, 2.0, 3.0], 0.0) == "#..###.##...");
+    assert!(row(&[6.0, 6.0], 0.0) == "######......");
+    assert!(row(&[1.0, 0.0], 0.0) == "############");
+    for whole in [&[][..], &[0.0, 0.0], &[1.0, -1.0], &[f64::NAN]] {
+        assert!(row(whole, 0.0) == "############");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn each_subpath_begins_its_dashes_anew() {
+    let mut path = line(&[0.0, 0.5, 5.0, 0.5]);
+    path.move_to(p(0.0, 1.5));
+    path.line_to(p(5.0, 1.5));
+    assert!(pen(&path, &Stroke::new(1.0).dashes(&[2.0, 1.0], 0.0), 5, 2) == vec![255, 255, 0, 255, 255, 255, 255, 0, 255, 255]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_dash_of_no_length_is_a_dot() {
+    let path = line(&[2.0, 2.0, 10.0, 2.0]);
+    // The dash that would begin where the line ends is not there.
+    let dots = pen(&path, &Stroke::new(2.0).cap(Cap::Round).dashes(&[0.0, 4.0], 0.0), 12, 4)[12..24].to_vec();
+    assert!(dots == vec![0, 200, 200, 0, 0, 200, 200, 0, 0, 0, 0, 0]);
+    assert!(area(&pen(&path, &Stroke::new(2.0).dashes(&[0.0, 4.0], 0.0), 12, 4)) == 0.0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_dash_goes_on_over_the_beginning_of_a_closed_line() {
+    let mut square = Path::new();
+    square.rect(2.0, 2.0, 8.0, 8.0);
+    let corner = |lengths: &[f64], offset: f64| pen(&square, &Stroke::new(2.0).dashes(lengths, offset), 12, 12)[13];
+    assert!(corner(&[4.0, 4.0], 2.0) == 255);
+    // A gap that ends at the beginning, and a dash that does.
+    assert!(corner(&[4.0, 4.0], 0.0) == 0 && corner(&[4.0, 4.0], 8.0) == 0 && corner(&[4.0, 4.0], 4.0) == 0);
+    // One dash that is all of it.
+    assert!(corner(&[100.0, 1.0], 0.0) == 255 && corner(&[100.0, 1.0], 5.0) == 255);
+    let mut circle = Path::new();
+    circle.ellipse(p(20.0, 20.0), p(15.0, 15.0));
+    let quarter = 15.0 * 3.141592653589793 / 4.0;
+    let (half, whole) = (pen(&circle, &Stroke::new(3.0).dashes(&[quarter], 1.0), 40, 40), pen(&circle, &Stroke::new(3.0), 40, 40));
+    assert!((area(&half) * 2.0 - area(&whole)).abs() < 0.5 && (area(&whole) - 282.743).abs() < 0.3);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn dashes_are_counted_before_they_are_cut() {
+    let path = line(&[0.0, 0.5, 4.0, 0.5]);
+    let one = Matrix::identity();
+    for lengths in [&[0.000000001][..], &[0.0, 0.0000001], &[1e-300, 1e-300]] {
+        assert!(path.stroked(&Stroke::new(1.0).dashes(lengths, 0.0), &one) == Err(DrawError::TooLong));
+    }
+    // A long pattern is walked once, however many subpaths there are.
+    let mut many = Path::new();
+    for _ in 0..20000 {
+        many.move_to(p(0.0, 0.0));
+        many.line_to(p(1.0, 1.0));
+    }
+    let long = vec![1.0; 100000];
+    assert!(many.stroked(&Stroke::new(1.0).dashes(&long, 99999.5), &one).is_ok());
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_gradient_goes_along_its_line() {
+    let gradient = Gradient::linear(p(0.0, 0.0), p(10.0, 0.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
+    let at = |gradient: &Gradient, x: f64| gradient.at(p(x, 7.0)).channels()[0];
+    assert!(at(&gradient, -3.0) == 0 && at(&gradient, 0.0) == 0 && at(&gradient, 5.0) == 128 && at(&gradient, 2.5) == 64 && at(&gradient, 10.0) == 255 && at(&gradient, 99.0) == 255);
+    let again = gradient.clone().spread(Spread::Repeat);
+    assert!(at(&again, 12.5) == 64 && at(&again, -2.5) == 191 && at(&again, 102.5) == 64);
+    let back = gradient.clone().spread(Spread::Reflect);
+    assert!(at(&back, 12.5) == 191 && at(&back, -2.5) == 64 && at(&back, 22.5) == 64);
+    let slanted = Gradient::linear(p(0.0, 0.0), p(10.0, 10.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
+    assert!(slanted.at(p(10.0, 0.0)).channels()[0] == 128);
+    let wide = gradient.mapped(&Matrix::scale(2.0, 1.0)).mapped(&Matrix::translate(3.0, 0.0));
+    assert!(at(&wide, 13.0) == 128);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn stops_stand_in_their_order() {
+    let red = |gradient: &Gradient, x: f64| gradient.at(p(x, 0.0)).channels()[0];
+    let along = || Gradient::linear(p(0.0, 0.0), p(1.0, 0.0));
+    let edge = along().stop(0.0, gray(0)).stop(0.5, gray(100)).stop(0.5, gray(200)).stop(1.0, gray(250));
+    assert!(red(&edge, 0.4999999) == 100 && red(&edge, 0.5) == 200 && red(&edge, 0.75) == 225 && red(&edge, 0.25) == 50);
+    // One before the last is taken to it.
+    let late = along().stop(0.6, gray(10)).stop(0.2, gray(210));
+    assert!(red(&late, 0.59) == 10 && red(&late, 0.6) == 210 && red(&late, 0.0) == 10);
+    assert!(red(&along().stop(0.3, gray(40)), 0.9) == 40 && along().at(p(0.0, 0.0)) == Pixel::transparent());
+    let clear = along().stop(0.0, gray(255)).stop(1.0, gray(0).with_alpha(0.0));
+    assert!(clear.at(p(0.5, 0.0)).channels() == [128; 4]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_stop_has_a_middle() {
+    let gradient = Gradient::linear(p(0.0, 0.0), p(1.0, 0.0)).stop(0.0, gray(0)).stop_after(0.25, 1.0, gray(255));
+    let red = |gradient: &Gradient, x: f64| gradient.at(p(x, 0.0)).channels()[0];
+    // To the power 1/2: 255 times the square root.
+    assert!(red(&gradient, 0.25) == 128 && red(&gradient, 0.5) == 180 && red(&gradient, 0.01) == 26 && red(&gradient, 0.81) == 230);
+    let edges = |middle: f64| Gradient::linear(p(0.0, 0.0), p(1.0, 0.0)).stop(0.0, gray(0)).stop_after(middle, 1.0, gray(255));
+    assert!(red(&edges(0.0), 0.001) == 255 && red(&edges(-1.0), 0.5) == 255 && red(&edges(1.0), 0.999) == 0 && red(&edges(0.5), 0.5) == 128);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn colors_are_mixed_where_they_are_told_to_be() {
+    let (from, to) = (Color::rgb8(255, 0, 0), Color::rgb8(0, 0, 255));
+    let gradient = Gradient::linear(p(0.0, 0.0), p(1.0, 0.0)).stop(0.0, from).stop(1.0, to);
+    assert!(gradient.at(p(0.25, 0.0)).channels() == [191, 0, 64, 255]);
+    for (space, hue) in [(Space::Oklab, Hue::Shorter), (Space::LinearSrgb, Hue::Shorter), (Space::Hsl, Hue::Longer), (Space::Oklch, Hue::Increasing)] {
+        let mixed = gradient.clone().mixed_in(space, hue);
+        let mix = Mix::new(from, to, space, hue);
+        for x in [0.1, 0.25, 0.5, 0.9] {
+            assert!(mixed.at(p(x, 0.0)) == Pixel::of(mix.at(x)));
+        }
+        // Stops may come before or after.
+        assert!(Gradient::linear(p(0.0, 0.0), p(1.0, 0.0)).mixed_in(space, hue).stop(0.0, from).stop(1.0, to) == mixed);
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_radial_gradient_goes_from_its_focus_to_its_circle() {
+    let red = |gradient: &Gradient, x: f64, y: f64| gradient.at(p(x, y)).channels()[0];
+    let with = |focus: Point, radius: f64| Gradient::radial(p(10.0, 10.0), radius, focus).stop(0.0, gray(0)).stop(1.0, gray(255));
+    let even = with(p(10.0, 10.0), 10.0);
+    assert!(red(&even, 10.0, 10.0) == 0 && red(&even, 15.0, 10.0) == 128 && red(&even, 10.0, 5.0) == 128 && red(&even, 13.0, 14.0) == 128 && red(&even, 20.0, 10.0) == 255 && red(&even, 40.0, 0.0) == 255);
+    let off = with(p(15.0, 10.0), 10.0);
+    assert!(red(&off, 15.0, 10.0) == 0 && red(&off, 17.5, 10.0) == 128 && red(&off, 7.5, 10.0) == 128 && red(&off, 0.0, 10.0) == 255 && red(&off, 20.0, 10.0) == 255);
+    // On the circle above the center: from the focus half the way there.
+    assert!(red(&off, 12.5, 5.0) == 128);
+    let outside = with(p(90.0, 10.0), 10.0);
+    assert!(red(&outside, 0.0, 10.0) == 255 && red(&outside, 10.0, 10.0).abs_diff(128) <= 1 && red(&outside, 10.0, 20.0) == 255);
+    assert!(red(&with(p(10.0, 10.0), 0.0), 10.0, 10.0) == 255 && red(&with(p(10.0, 10.0), -5.0), 3.0, 3.0) == 255);
+    let flat = with(p(10.0, 10.0), 10.0).mapped(&Matrix::scale(1.0, 0.5));
+    assert!(red(&flat, 10.0, 10.0) == 255 && red(&flat, 10.0, 7.5) == 128);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_conic_gradient_goes_around_its_center() {
+    let red = |start: f64, x: f64, y: f64| Gradient::conic(p(5.0, 5.0), start).stop(0.0, gray(0)).stop(1.0, gray(200)).at(p(x, y)).channels()[0];
+    assert!(red(0.0, 9.0, 5.0) == 0 && red(0.0, 5.0, 9.0) == 50 && red(0.0, 1.0, 5.0) == 100 && red(0.0, 5.0, 1.0) == 150);
+    assert!(red(90.0, 5.0, 9.0) == 0 && red(90.0, 9.0, 5.0) == 150 && red(-90.0, 9.0, 5.0) == 50 && red(450.0, 1.0, 5.0) == 50);
+    assert!(red(0.0, 9.0, 9.0) == 25);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_gradient_without_a_size_is_its_last_color() {
+    let dot = Gradient::linear(p(3.0, 3.0), p(3.0, 3.0)).stop(0.0, gray(9)).stop(1.0, gray(77));
+    assert!(dot.at(p(0.0, 0.0)).channels()[0] == 77 && dot.at(p(3.0, 3.0)).channels()[0] == 77);
+    let same = Gradient::linear(p(0.0, 0.0), p(1.0, 0.0)).stop(0.5, gray(9)).stop(0.5, gray(77)).spread(Spread::Repeat);
+    assert!(same.at(p(0.2, 0.0)).channels()[0] == 9 && same.at(p(0.7, 0.0)).channels()[0] == 77);
+    let lost = Gradient::linear(p(0.0, 0.0), p(1.0, 0.0)).stop(0.5, gray(9)).mapped(&Matrix::scale(0.0, 1.0));
+    assert!(lost.at(p(0.0, 0.0)) == Pixel::transparent());
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_paint_moves_with_its_path() {
+    let gradient = Gradient::linear(p(0.0, 0.0), p(4.0, 0.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
+    let mut path = Path::new();
+    path.rect(0.0, 0.0, 4.0, 1.0);
+    let mut picture = Picture::new(8, 1).unwrap();
+    picture.fill(&path, Rule::NonZero, &Paint::gradient(&gradient), &Matrix::translate(2.0, 0.0), None).unwrap();
+    let reds: Vec<u8> = picture.data().chunks_exact(4).map(|cell| cell[0]).collect();
+    // At the centers: 1/8, 3/8, 5/8 and 7/8.
+    assert!(reds == vec![0, 0, 32, 96, 159, 223, 0, 0]);
+    let mut dots = Picture::new(2, 1).unwrap();
+    dots.set_pixel(0, 0, Pixel::new(10, 0, 0, 255));
+    dots.set_pixel(1, 0, Pixel::new(210, 0, 0, 255));
+    path.rect(4.0, 0.0, 4.0, 1.0);
+    let mut row = |spread: Spread, matrix: &Matrix| {
+        picture.clear(Pixel::transparent());
+        picture.fill(&path, Rule::NonZero, &Paint::picture(&dots, matrix, spread), &Matrix::identity(), None).unwrap();
+        picture.data().chunks_exact(4).map(|cell| cell[0]).collect::<Vec<u8>>()
+    };
+    let by_two = Matrix::translate(2.0, 0.0);
+    assert!(row(Spread::Pad, &by_two) == vec![10, 10, 10, 210, 210, 210, 210, 210]);
+    assert!(row(Spread::Repeat, &by_two) == vec![10, 210, 10, 210, 10, 210, 10, 210]);
+    assert!(row(Spread::Reflect, &by_two) == vec![210, 10, 10, 210, 210, 10, 10, 210]);
+    // Twice as wide, a quarter of the way at each step.
+    assert!(row(Spread::Pad, &Matrix::scale(2.0, 1.0)) == vec![10, 60, 160, 210, 210, 210, 210, 210]);
+    assert!(row(Spread::Pad, &Matrix::scale(0.0, 1.0)) == vec![0; 8]);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn pixels_are_mixed_between_their_centers() {
+    let mut picture = Picture::new(2, 2).unwrap();
+    for (x, y, value) in [(0, 0, 0), (1, 0, 100), (0, 1, 200), (1, 1, 40)] {
+        picture.set_pixel(x, y, Pixel::new(value, value, value, 255));
+    }
+    let at = |x: f64, y: f64| picture.sample(p(x, y), Spread::Pad).channels()[0];
+    assert!(at(0.5, 0.5) == 0 && at(1.5, 0.5) == 100 && at(0.5, 1.5) == 200 && at(1.5, 1.5) == 40);
+    assert!(at(1.0, 0.5) == 50 && at(0.5, 1.0) == 100 && at(1.0, 1.0) == 85 && at(0.75, 0.5) == 25);
+    assert!(at(-9.0, -9.0) == 0 && at(99.0, 0.0) == 100 && at(f64::MAX, f64::MAX) == 40);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn errors_say_what_is_wrong() {
+    let errors = [DrawError::Size, DrawError::Data, DrawError::TooLong, DrawError::TooMuch];
+    let texts: Vec<String> = errors.iter().map(|error| error.to_string()).collect();
+    assert!(texts[0] == "a side of the picture is 0 or too long, or it has too many pixels");
+    assert!(texts[1] == "the bytes are not those of a picture of this size");
+    assert!(texts[2] == "the drawing has too many lines");
+    assert!(texts[3] == "the lines of the drawing cross too many pixels");
+}

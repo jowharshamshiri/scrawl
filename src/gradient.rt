@@ -176,7 +176,7 @@ impl Gradient {
     fn color_at(&self, place: f64) -> Pixel {
         let (Some(first), Some(last)) = (self.stops.first(), self.stops.last()) else { return Pixel::transparent() };
         let place = within(place, first.at, last.at, self.spread);
-        if place <= first.at {
+        if place < first.at {
             return first.last;
         }
         if place >= last.at {
