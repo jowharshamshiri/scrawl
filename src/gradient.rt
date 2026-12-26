@@ -208,7 +208,7 @@ impl Gradient {
         }
         if to.is_plain && self.space == Space::Srgb && self.hue == Hue::Shorter {
             // Straight between two colors, for which a mix of the bytes is enough.
-            let weight: i64 = held((part * real(4294967296.0)).floor()).cast();
+            let weight: i64 = held((part * real(4294967296.0) + real(0.5)).floor()).cast();
             return to.first.towards(to.last, weight);
         }
         Pixel::of(to.mix.at(held(part)))

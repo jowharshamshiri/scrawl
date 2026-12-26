@@ -46,7 +46,7 @@ impl Mask {
             return Err(DrawError::Size);
         }
         let (mut cover, drawn) = Cover::of_path(path, matrix, Area { x, y, width, height }, work)?;
-        let drawn = drawn.over(width, height).with_pixels(true, work)?;
+        let drawn = drawn.over(width, height).with_pixels(32, work)?;
         let mut data: Vec<u8> = Vec::new();
         data.resize(width.saturating_mul(height), 0);
         let (top, bottom) = cover.rows();

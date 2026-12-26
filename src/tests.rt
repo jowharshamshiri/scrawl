@@ -5,7 +5,8 @@
 
 //! What drawings make of pixels, by areas and colors that were worked out apart, and what they refuse.
 
-use crate::fill::{Area, Cover, Lines};
+use crate::dash::Pattern;
+use crate::fill::{Area, Cover, Fall, Line, Lines, x_at};
 use crate::picture::is_size;
 use crate::pixel::times;
 use crate::real::stretch;
@@ -401,7 +402,7 @@ fn no_row_takes_more_steps_than_its_lines_allow() {
     let steps = |path: &Path| {
         let mut lines = Lines::new(Area { x: 0, y: 0, width: 100, height: 1 }, u64::MAX, 0).unwrap();
         lines.fill(path, &Matrix::identity()).unwrap();
-        let mut coverage = lines.done().unwrap();
+        let (mut coverage, _) = lines.done().unwrap();
         coverage.go(0, Rule::EvenOdd);
         coverage.spent()
     };
@@ -432,7 +433,7 @@ fn a_line_takes_no_time_where_it_is_not() {
     }
     let mut lines = Lines::new(Area { x: 0, y: 0, width: 8, height: 2000 }, u64::MAX, 0).unwrap();
     lines.fill(&path, &Matrix::identity()).unwrap();
-    let mut coverage = lines.done().unwrap();
+    let (mut coverage, _) = lines.done().unwrap();
     for row in 0..2000 {
         coverage.go(row, Rule::NonZero);
         assert!(coverage.cover.iter().all(|&c| c == 191));
@@ -905,6 +906,42 @@ fn a_dash_goes_on_over_the_beginning_of_a_closed_line() {
 #[test]
 #[partial]
 #[unconfined]
+fn a_dash_that_ends_where_its_closed_line_does_has_no_join_there() {
+    // The corner pixel is the join's alone. Dashes of 0.7 meet the end but for the rounding of their sum.
+    let mut square = Path::new();
+    square.rect(2.0, 2.0, 8.0, 8.0);
+    let corner = |lengths: &[f64]| pen(&square, &Stroke::new(2.0).dashes(lengths, 0.0), 12, 12)[13];
+    assert!(corner(&[32.0, 5.0]) == 0 && corner(&[4.0, 3.0]) == 0 && corner(&[20.0 / 23.0, 12.0 / 22.0]) == 0);
+    assert!(corner(&[32.001, 5.0]) == 255 && corner(&[4.01, 3.0]) == 255);
+    // Two curves that make a leaf, with a corner at its beginning: quarters of circles, longer than the lines in their place by up to 0.001 of a pixel.
+    let radius = 40.0;
+    let turn = 3.141592653589793 * radius / 2.0;
+    let mut leaf = Path::new();
+    leaf.arc(p(10.0, 10.0 + radius), p(radius, radius), 0.0, -90.0, 90.0);
+    leaf.arc(p(10.0 + radius, 10.0), p(radius, radius), 0.0, 90.0, 90.0);
+    leaf.close();
+    let one = Matrix::identity();
+    let pieces = |path: &Path, lengths: &[f64], offset: f64, matrix: &Matrix| {
+        let pattern = Pattern::new(lengths, offset).unwrap();
+        pattern.cut(&path.strips(matrix, u64::MAX).unwrap(), crate::real::stretch(matrix), u64::MAX).unwrap().len()
+    };
+    let whole = turn * 2.0;
+    for (lengths, joined, apart) in [([whole, 9.0], 1, 1), ([whole / 5.0, whole / 5.0], 2, 3), ([whole / 101.0, whole / 101.0], 50, 51)] {
+        for matrix in [one, Matrix::scale(0.1, 0.1), Matrix::scale(30.0, 30.0)] {
+            assert!(pieces(&leaf, &lengths, 0.0, &matrix) == apart);
+            // An offset takes it further back. All dashes together longer by a hundredth of a pixel, the last goes on over the beginning.
+            let by = 0.01 / matrix.parts()[0];
+            assert!(pieces(&leaf, &lengths, by, &matrix) == apart && pieces(&leaf, &[lengths[0] + by / apart as f64, lengths[1]], 0.0, &matrix) == joined);
+        }
+    }
+    // Left of and above the leaf's corner there is only its join.
+    let corner = |lengths: &[f64]| pen(&leaf, &Stroke::new(4.0).dashes(lengths, 0.0), 60, 60)[9 * 60 + 9];
+    assert!(corner(&[whole + 0.1, 9.0]) == 255 && corner(&[whole, 9.0]) == 0);
+}
+
+#[test]
+#[partial]
+#[unconfined]
 fn dashes_are_measured_along_curves() {
     // Eighths of a circle, drawn and left out in turn.
     let mut circle = Path::new();
@@ -1137,9 +1174,9 @@ fn an_offset_and_a_whole_pattern_more_are_the_same() {
     }
     // What is drawn on both sides of the point is one piece, whichever dash begins there: the first, or the third length.
     let corner = |lengths: &[f64], offset: f64| drawn(lengths, offset)[13];
-    assert!(corner(&[5.0, 2.0], 0.0) == 255 && corner(&[1.0, 1.0, 5.0, 2.0], 2.0) == 255);
-    // A dash that ends right there, before one that begins there.
-    assert!(corner(&[4.0, 3.0, 4.0, 3.0, 4.0, 3.0, 4.0, 3.0, 4.0, 1.0], 0.0) == 255);
+    assert!(corner(&[5.0, 2.0], 0.0) == 255 && corner(&[1.0, 1.0, 5.5, 2.0], 2.0) == 255);
+    // A dash that ends right there is not one piece with the one that begins there.
+    assert!(corner(&[4.0, 3.0, 4.0, 3.0, 4.0, 3.0, 4.0, 3.0, 4.0, 1.0], 0.0) == 0);
     // A gap on either side.
     assert!(corner(&[4.0, 4.0], 0.0) == 0 && corner(&[4.0, 4.0], 4.0) == 0);
 }
@@ -1453,21 +1490,22 @@ fn a_drawing_says_what_it_took() {
     square.rect(10.5, 5.0, 20.0, 8.0);
     let drawn = picture.fill(&square, Rule::NonZero, &black(), &one, None).unwrap();
     assert!((drawn.lines(), drawn.crossed(), drawn.place(), drawn.width(), drawn.height()) == (4, 0, (10, 5), 21, 8));
-    assert!(drawn.work() == 5 + 4 + 21 * 8 / 16);
+    assert!(drawn.work() == 1 + 4 + 21 * 8 / 32);
     // A triangle: its sides cross 10 rows each, and the slanted one 10 columns too.
     let half = shape(&[&[20.0, 10.0, 20.0, 20.0, 30.0, 20.0]]);
     let drawn = picture.fill(&half, Rule::NonZero, &black(), &one, None).unwrap();
     assert!((drawn.lines(), drawn.crossed(), drawn.place(), drawn.width(), drawn.height()) == (3, 30, (20, 10), 10, 10));
-    assert!(drawn.work() == 4 + 33 + 100 / 16);
+    // Three lines, two of them in 10 rows; one each for the path's steps and for the columns.
+    assert!(drawn.work() == 3 + 20 + 1 + 1 + 100 / 32);
     // Colors that are different everywhere count for each pixel.
     let slanted = Gradient::linear(p(0.0, 0.0), p(9.0, 9.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
     let down = Gradient::linear(p(0.0, 0.0), p(0.0, 9.0)).stop(0.0, gray(0)).stop(1.0, gray(255));
-    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&slanted), &one, None).unwrap().work() == 137);
-    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&down), &one, None).unwrap().work() == 43);
+    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&slanted), &one, None).unwrap().work() == 25 + 100);
+    assert!(picture.fill(&half, Rule::NonZero, &Paint::gradient(&down), &one, None).unwrap().work() == 25 + 100 / 32);
     assert!(picture.fill(&Path::new(), Rule::NonZero, &black(), &one, None).unwrap().work() == 0);
     // In a mask all of its pixels are looked at.
     let (mask, drawn) = Mask::measured(-4, 0, 40, 40, &half, Rule::NonZero, &one, 1000).unwrap();
-    assert!(mask == Mask::new(-4, 0, 40, 40, &half, Rule::NonZero, &one).unwrap() && drawn.work() == 4 + 33 + 100);
+    assert!(mask == Mask::new(-4, 0, 40, 40, &half, Rule::NonZero, &one).unwrap() && drawn.work() == 25 + 40 * 40 / 32);
     assert!((drawn.place(), drawn.width(), drawn.height()) == ((0, 0), 40, 40));
 }
 
@@ -1496,7 +1534,7 @@ fn no_drawing_takes_more_than_it_may() {
                 }
             };
             let took = go(&mut before.clone(), u64::MAX).unwrap();
-            for most in [0, 1, 3, took.lines() as u64, took.lines() as u64 + took.crossed(), took.work() - 1] {
+            for most in [0, 1, 3, took.lines() as u64, took.work() / 2, took.work() - 1] {
                 assert!(go(&mut picture, most) == Err(DrawError::TooMuch) && picture == before);
             }
             assert!(go(&mut picture, took.work()) == Ok(took) && picture != before);
@@ -1542,20 +1580,20 @@ fn each_step_counts_even_if_it_draws_nothing() {
         behind.move_to(p(1.0, f64::from(k)));
     }
     let work = |picture: &mut Picture, path: &Path| picture.fill(path, Rule::NonZero, &black(), &one, None).unwrap().work();
-    assert!(work(&mut picture, &moves) == 1000 && work(&mut picture, &behind) == 1005 + 4 + 1);
-    assert!(picture.stroke(&moves, &Stroke::new(1.0), &black(), &one, None).unwrap().work() == 1000);
+    assert!(work(&mut picture, &moves) == 32 && work(&mut picture, &behind) == 32 + 4);
+    assert!(picture.stroke(&moves, &Stroke::new(1.0), &black(), &one, None).unwrap().work() == 32);
     let before = picture.clone();
     for path in [&moves, &behind] {
-        assert!(picture.part(0, 0, 9, 9).with_max_work(999).fill(path, Rule::NonZero, &black(), &one, None) == Err(DrawError::TooMuch));
-        assert!(picture.part(0, 0, 9, 9).with_max_work(999).stroke(path, &Stroke::new(1.0), &black(), &one, None) == Err(DrawError::TooMuch));
-        assert!(Mask::measured(0, 0, 9, 9, path, Rule::NonZero, &one, 999).is_err());
+        assert!(picture.part(0, 0, 9, 9).with_max_work(31).fill(path, Rule::NonZero, &black(), &one, None) == Err(DrawError::TooMuch));
+        assert!(picture.part(0, 0, 9, 9).with_max_work(31).stroke(path, &Stroke::new(1.0), &black(), &one, None) == Err(DrawError::TooMuch));
+        assert!(Mask::measured(0, 0, 9, 9, path, Rule::NonZero, &one, 31).is_err());
     }
     // They are taken off what is allowed before a line is made.
     let area = Area { x: 0, y: 0, width: 9, height: 9 };
-    assert!(Lines::new(area, 50, 51).is_err() && Lines::new(area, 50, 50).unwrap().most() == 0);
+    assert!(Lines::new(area, 50, 1601).is_err() && Lines::new(area, 50, 1600).unwrap().most() == 0);
     // So do the lengths of a pattern, which each drawing goes through to find where it begins.
     let long = Stroke::new(1.0).dashes(&[1.0; 1000], 0.0);
-    assert!(picture.part(0, 0, 9, 9).with_max_work(999).stroke(&line(&[0.0, 0.0]), &long, &black(), &one, None) == Err(DrawError::TooMuch));
+    assert!(picture.part(0, 0, 9, 9).with_max_work(31).stroke(&line(&[0.0, 0.0]), &long, &black(), &one, None) == Err(DrawError::TooMuch));
     assert!(picture == before);
 }
 
@@ -1783,4 +1821,194 @@ fn bounds_and_the_inside_are_those_of_fine_lines() {
             assert!(path.contains(at, Rule::NonZero) == fine.contains(at, Rule::NonZero));
         }
     }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_color_half_way_between_two_bytes_is_the_higher_one() {
+    // The middle of black and white, on lines of all lengths and from both ends.
+    for k in 1..400u32 {
+        let (from, to) = (f64::from(k) * 0.1, f64::from(k) * 0.7 + 0.3);
+        let middle = p((from + to) / 2.0, 3.0);
+        for (first, last) in [(0, 255), (255, 0), (10, 201), (201, 10)] {
+            let higher = Pixel::of(gray(if first + last == 255 { 128 } else { 106 }));
+            let gradient = Gradient::linear(p(from, 0.0), p(to, 0.0)).stop(0.0, gray(first)).stop(1.0, gray(last));
+            assert!(gradient.at(middle) == higher);
+            assert!(gradient.clone().spread(Spread::Repeat).at(p(middle.x() + (to - from) * 3.0, 3.0)) == higher);
+            assert!(gradient.mixed_in(Space::Srgb, Hue::Longer).at(middle) == higher);
+        }
+    }
+    // Every half there is between two bytes, up and down.
+    let (up, down) = (Gradient::linear(p(0.0, 0.0), p(510.0, 0.0)).stop(0.0, gray(0)).stop(1.0, gray(255)), Gradient::linear(p(0.0, 0.0), p(510.0, 0.0)).stop(0.0, gray(255)).stop(1.0, gray(0)));
+    for k in 0..255u8 {
+        let at = f64::from(k) * 2.0 + 1.0;
+        assert!(up.at(p(at, 0.0)) == Pixel::of(gray(k + 1)) && down.at(p(510.0 - at, 0.0)) == Pixel::of(gray(k + 1)));
+    }
+    // Around the circle of hues from red, green is half there at 30 degrees and red at 90, by whatever stops the way goes.
+    let hue = |degrees: f64| Color::new(Space::Hsl, [degrees, 1.0, 0.5]);
+    for k in 1..200u32 {
+        let (before, behind) = (f64::from(k) * 0.13, f64::from(k) * 0.29);
+        for (at, wanted) in [(30.0, [255, 128, 0, 255]), (90.0, [128, 255, 0, 255]), (150.0, [0, 255, 128, 255]), (330.0, [255, 0, 128, 255])] {
+            for (from, to) in [(at - before, at + behind), (at + behind, at - before)] {
+                let gradient = Gradient::linear(p(0.0, 0.0), p((to - from).abs(), 0.0)).stop(0.0, hue(from)).stop(1.0, hue(to)).mixed_in(Space::Hsl, Hue::Shorter);
+                assert!(gradient.at(p((at - from).abs(), 0.0)).channels() == wanted);
+            }
+        }
+    }
+    // All else is the nearest, as coral has it.
+    let mut dice = Dice(5);
+    for _ in 0..2000 {
+        let color = Color::new(Space::Oklch, [dice.roll(), dice.roll() * 0.3, dice.roll() * 360.0]).with_alpha(dice.roll());
+        let [r, g, b, a] = color.to_rgb8();
+        assert!(Pixel::of(color) == Pixel::new(r, g, b, a));
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_line_is_followed_to_where_it_is() {
+    let mut dice = Dice(29);
+    let widest = 16384 * 16384;
+    for k in 0..4000u32 {
+        // In a row of pixels, from the longest to the shortest; across from nothing to the widest picture.
+        let mut roll = |most: i64| ((dice.roll() * (most as f64 + 1.0)) as i64).min(most);
+        let length = match k % 4 {
+            0 => 16384,
+            1 => 1 + roll(16383),
+            2 => 1 + roll(300),
+            _ => 1 + roll(2),
+        };
+        let top = 5 * 16384 + roll(16384 - length);
+        let reach = [2, 16384, 1000000, widest][(k / 4 % 4) as usize];
+        let (top_x, bottom_x) = if k / 16 % 8 == 0 { (0, widest) } else { (roll(reach), roll(reach)) };
+        let (top_x, bottom_x) = if k / 128 % 2 == 0 { (top_x, bottom_x) } else { (bottom_x, top_x) };
+        let line = Line { top, top_x, bottom: top + length, bottom_x, turn: if k % 2 == 0 { 1 } else { -1 } };
+        let left = top_x.min(bottom_x);
+        let mut fall: Option<Fall> = None;
+        for height in 0..64i64 {
+            let at = 5 * 16384 + height * 256 + 128;
+            let is_there = line.top <= at && at < line.bottom;
+            if let Some(fall) = &mut fall {
+                fall.go();
+            } else if is_there {
+                fall = Some(Fall::new(&line, at, left, height + 1));
+            }
+            if let Some(fall) = &fall {
+                assert!((fall.end as i64 > height) == is_there);
+                assert!(!is_there || fall.x as i64 == x_at(&line, at) - left);
+            }
+        }
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn no_drawing_takes_far_more_steps_than_it_counts() {
+    // What a row takes is known only once it is drawn, and the count comes before. Lines of all slopes, few and many, alone and in chains; some
+    // begin and end anywhere, some all at the same heights.
+    let mut dice = Dice(41);
+    let mut dearest = 0u64;
+    for k in 0..600u32 {
+        let count = 2 + (dice.roll() * dice.roll() * 300.0) as u32;
+        let (wide, tall) = ([0.03, 1.0, 9.0, 60.0][(k % 4) as usize], 1.0 + (dice.roll() * 8.0).floor());
+        let mut path = Path::new();
+        for j in 0..count {
+            let (from, to) = (dice.roll() * wide, dice.roll() * wide);
+            let (high, low) = if k / 4 % 3 == 0 { (dice.roll() * tall, dice.roll() * tall) } else { (0.45, tall - 0.45 + dice.roll() * 0.01) };
+            if j == 0 || k / 12 % 2 == 0 {
+                path.move_to(p(from, high));
+            } else {
+                path.line_to(p(from, high));
+            }
+            path.line_to(p(to, low));
+        }
+        let mut lines = Lines::new(Area { x: 0, y: 0, width: 60, height: 9 }, u64::MAX, 0).unwrap();
+        lines.fill(&path, &Matrix::identity()).unwrap();
+        let (mut coverage, work) = lines.done().unwrap();
+        for row in 0..9 {
+            coverage.go(row, Rule::EvenOdd);
+        }
+        dearest = dearest.max(coverage.spent() * 10 / work);
+    }
+    assert!(dearest <= 120 && dearest > 60);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_crowded_row_is_taken_at_64_heights() {
+    // Worked out plainly beside it: at each height, where the lines are, one after the other, and what is between them.
+    let mut dice = Dice(83);
+    for (count, wide) in [(40u32, 1u32), (120, 2), (250, 30), (300, 1), (700, 40), (8000, 3), (9000, 40)] {
+        for rule in [Rule::NonZero, Rule::EvenOdd] {
+            let mut lines = Lines::new(Area { x: 0, y: 0, width: 40, height: 1 }, u64::MAX, 0).unwrap();
+            let mut all: Vec<Line> = Vec::new();
+            let mut path = Path::new();
+            let mut place = |most: u32| (dice.roll() * f64::from(most) * 16384.0).floor();
+            let mut from = (place(wide), place(1));
+            let first = from;
+            path.move_to(p(from.0 / 16384.0, from.1 / 16384.0));
+            for k in 0..count {
+                let to = if k + 1 == count { first } else { (place(wide), place(1)) };
+                path.line_to(p(to.0 / 16384.0, to.1 / 16384.0));
+                let (high, low, turn) = if from.1 < to.1 { (from, to, 1) } else { (to, from, -1) };
+                all.push(Line { top: high.1 as i64, top_x: high.0 as i64, bottom: low.1 as i64, bottom_x: low.0 as i64, turn });
+                from = to;
+            }
+            lines.fill(&path, &Matrix::identity()).unwrap();
+            let (mut coverage, _) = lines.done().unwrap();
+            coverage.go(0, rule);
+            let mut areas = vec![0i64; 40];
+            for k in 0..64i64 {
+                let height = k * 256 + 128;
+                let mut there: Vec<(i64, i64)> = all.iter().filter(|l| l.top <= height && height < l.bottom).map(|l| (x_at(l, height), l.turn)).collect();
+                there.sort_unstable();
+                let mut turns = 0i64;
+                for pair in there.windows(2) {
+                    turns += pair[0].1;
+                    if if rule == Rule::NonZero { turns != 0 } else { turns % 2 != 0 } {
+                        for (column, area) in areas.iter_mut().enumerate() {
+                            let left = column as i64 * 16384;
+                            *area += (pair[1].0.min(left + 16384) - pair[0].0.max(left)).max(0);
+                        }
+                    }
+                }
+            }
+            let left = coverage.left;
+            for (column, &cover) in coverage.cover.iter().enumerate() {
+                let share = (areas[left + column] * 255 * 2 + 64 * 16384) / (64 * 16384 * 2);
+                assert!(cover as i64 == share);
+            }
+        }
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn to_refuse_a_drawing_takes_no_time_for_what_it_crosses() {
+    // A hundred narrow triangles, each through 4,000 rows. To draw them takes hundreds of times as long as to find that it is too much.
+    let mut path = Path::new();
+    for k in 0..100u32 {
+        path.move_to(p(f64::from(k) * 0.1, 0.0));
+        path.line_to(p(10.0 - f64::from(k) * 0.1, 4000.0));
+        path.line_to(p(15.0 - f64::from(k) * 0.1, 4000.0));
+    }
+    let one = Matrix::identity();
+    let mut picture = Picture::new(16, 4000).unwrap();
+    let before = picture.clone();
+    let took = |picture: &mut Picture, most: u64| {
+        let began = std::time::Instant::now();
+        let drawn = picture.part(0, 0, 16, 4000).with_max_work(most).fill(&path, Rule::EvenOdd, &black(), &one, None);
+        (drawn, began.elapsed())
+    };
+    let work = took(&mut picture.clone(), u64::MAX).0.unwrap().work();
+    let (refused, short) = (0..3).map(|_| took(&mut picture, work - 1)).min_by_key(|(_, time)| *time).unwrap();
+    assert!(refused == Err(DrawError::TooMuch) && picture == before);
+    let (drawn, long) = took(&mut picture, work);
+    assert!(drawn.is_ok() && picture != before);
+    assert!(short * 20 < long);
 }

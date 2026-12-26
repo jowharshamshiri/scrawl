@@ -125,7 +125,7 @@ impl<'a> Part<'a> {
         let back = if paint.only().is_some() { None } else { inverse(matrix) };
         let left = moved(area.x, cover.left());
         let mut brush = Brush::new(paint, &back, mask, left);
-        let drawn = drawn.with_pixels(brush.is_even(), self.most)?;
+        let drawn = drawn.with_pixels(brush.pixels_for_one(), self.most)?;
         let (top, bottom) = cover.rows();
         let rows = self.picture.rows_mut(left.unsigned_abs() as usize, moved(area.y, top).unsigned_abs() as usize);
         for (by, cells) in (top..bottom).zip(rows) {
@@ -176,9 +176,15 @@ impl<'b> Brush<'b> {
         Brush { paint, colors, only, mask, left, is_across, is_down, pixels: Vec::new(), places: Vec::new() }
     }
 
-    /// Whether the color of a pixel is known from its row or its column.
-    fn is_even(&self) -> bool {
-        !(self.is_across && self.is_down)
+    /// How many pixels count as one of work: many if the color is known from the row or the column, and some if only what is around it in a picture is.
+    fn pixels_for_one(&self) -> u64 {
+        if !(self.is_across && self.is_down) {
+            32
+        } else if self.colors.row(0).is_some() {
+            3
+        } else {
+            1
+        }
     }
 
     /// Draws a row, of whose pixels `cover` says how much is covered. `cells` begin where `cover` does.

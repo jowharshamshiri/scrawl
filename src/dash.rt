@@ -6,7 +6,7 @@
 use crate::error::DrawError;
 use crate::fill::{MAX_LINES, has_room};
 use crate::path::{Node, Strip};
-use crate::real::{distance, held, real};
+use crate::real::{Real, distance, held, real};
 use squiggle::Point;
 use std::vec::Vec;
 
@@ -86,9 +86,10 @@ impl Pattern {
         Place { index, left: self.length(index) }
     }
 
-    /// The dashes of the strips. Each strip begins the pattern anew. If the point where a closed strip begins is in a dash on both sides, or
-    /// between two, what is drawn there is one piece. Passing more than `most` lengths is refused.
-    pub(crate) fn cut(&self, strips: &[Strip], most: u64) -> Result<Vec<Strip>, DrawError> {
+    /// The dashes of the strips. Each strip begins the pattern anew. If the point where a closed strip begins is in a dash on both sides, what is
+    /// drawn there is one piece. A dash that ends right there is not: the pattern leaves out from there on. `scale` pixels are 1. Passing more than
+    /// `most` lengths is refused.
+    pub(crate) fn cut(&self, strips: &[Strip], scale: f64, most: u64) -> Result<Vec<Strip>, DrawError> {
         let start = self.start();
         let mut out: Vec<Strip> = Vec::new();
         // How many lengths of the pattern were passed, in all strips together.
@@ -103,9 +104,12 @@ impl Pattern {
             }
             let mut from = origin;
             let mut has_length = false;
+            // How far the strip may be from as long as what it stands for.
+            let mut hair = real(0.0);
             let closing = if strip.is_closed { Some(&origin) } else { None };
             for &to in strip.nodes.get(1..).unwrap_or(&[]).iter().chain(closing) {
                 has_length = has_length || distance(from.at, to.at) > 0.0;
+                hair = hair + shortfall(from, to, scale);
                 place = self.follow(from, to, place, &mut piece, &mut out, &mut passed)?;
                 from = to;
             }
@@ -116,19 +120,14 @@ impl Pattern {
                 continue;
             }
             // A dash that ends right at the end is in `out` already.
-            let is_just_over = !is_dash(place) && place.left == self.length(place.index) && out.len() > first;
-            if strip.is_closed && is_dash(start) && is_just_over {
-                match out.last() {
-                    Some(last) if last.ends_at(origin.at) => {
-                        piece = last.nodes.clone();
-                        out.pop();
-                    }
-                    _ => continue,
-                }
-            } else if !is_dash(place) || piece.len() < 2 {
+            if !is_dash(place) || piece.len() < 2 {
                 continue;
             }
-            if strip.is_closed && is_dash(start) {
+            // Unless it is still short of its end by a hair, or has only just begun by one.
+            let near = held(hair + real(1.0) / (real(65536.0) * real(scale)));
+            let is_over = place.left <= near;
+            let is_begun = held(real(self.length(place.index)) - real(place.left)) <= near;
+            if strip.is_closed && is_dash(start) && !is_over && !is_begun {
                 match out.get_mut(first) {
                     // The first dash goes on from where this one ends.
                     Some(begun) => {
@@ -177,6 +176,17 @@ impl Pattern {
         }
         Ok(place)
     }
+}
+
+/// How much shorter a line may be than the part of a curve that it stands for: a flat arc that strays by s from a line of the length c is longer by
+/// 8s² / 3c, and s is 1/1024 of a pixel at most. A line of the path itself is as long as it is.
+fn shortfall(from: Node, to: Node, scale: f64) -> Real {
+    let length = real(distance(from.at, to.at));
+    if !(from.is_bend || to.is_bend) || !(length > real(0.0)) {
+        return real(0.0);
+    }
+    let stray = real(1.0) / (real(1024.0) * real(scale));
+    (stray * stray * real(8.0) / (length * real(3.0))).min(length)
 }
 
 fn is_dash(place: Place) -> bool {

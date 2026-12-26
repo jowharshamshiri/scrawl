@@ -79,7 +79,7 @@ pub fn drawn(bytes: Vec<u8>, path: &Path, pen: &Stroke, gradient: &Gradient, mat
     let (_, whole) = Mask::measured(0, 0, 8, 8, path, Rule::NonZero, matrix, 1000)?;
     for drawn in [took[0], took[1], whole] {
         let (x, y) = drawn.place();
-        if drawn.work() < drawn.crossed() || drawn.lines() > 1000 || x > 8 || y > 8 || drawn.width() > 8 || drawn.height() > 8 {
+        if drawn.work() < drawn.lines() as u64 || drawn.lines() > 1000 || x > 8 || y > 8 || drawn.width() > 8 || drawn.height() > 8 {
             return Err(DrawError::TooMuch);
         }
     }

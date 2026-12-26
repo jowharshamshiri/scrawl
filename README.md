@@ -131,7 +131,7 @@ impl<'a> Part<'a> {
 }
 pub struct Drawn;                      // Copy, Debug, PartialEq, Eq
 impl Drawn {
-    pub fn work(self) -> u64;          // of the steps, lines(), crossed(), and the pixels of the rectangle
+    pub fn work(self) -> u64;          // what it took, as with_max_work counts it; and lines(), crossed()
     pub fn place(self) -> (usize, usize);        // and width(), height(): what may have changed
 }
 
@@ -196,7 +196,7 @@ Each product is rounded to a byte. Other modes, such as `multiply`, `screen` or 
 
 - **The pen goes through the matrix with the path:** if that stretches one way, lines across are wider. `stroked` gives the outline as lines in the picture, for `Rule::NonZero`. A stroke covers what it crosses once, however often it crosses itself.
 - **A join is where two steps of the path meet.** Inside of a curve the pen turns, so that a wide pen on a tight curve or at a cusp has round edges, whatever the join.
-- **Dashes** are drawn and left out in turn, by an odd number of lengths twice over. Each subpath begins them anew. If a closed subpath is drawn on both sides of the point where it begins, the two dashes are one piece, with a join there; an offset and the same offset plus the whole pattern look alike. Browsers do so too, while SVG 2 cuts there. A dash of 0 is a dot if the caps are round or square. So is a subpath without a length, if the pattern begins with a dash there. If a length is below 0, or all are 0, the line is whole.
+- **Dashes** are drawn and left out in turn, by an odd number of lengths twice over. Each subpath begins them anew. If a closed subpath is drawn on both sides of the point where it begins, the two dashes are one piece, with a join there, while SVG 2 cuts there. A dash that ends right where the subpath does has no join: the pattern's gap begins there. "Right" allows for what curves lose by being taken as lines. An offset and the same offset plus the whole pattern look alike. A dash of 0 is a dot if the caps are round or square. So is a subpath without a length, if the pattern begins with a dash there. If a length is below 0, or all are 0, the line is whole.
 - Lengths are measured along the curves.
 
 ## Gradients and pictures as paint
@@ -205,6 +205,7 @@ Each product is rounded to a byte. Other modes, such as `multiply`, `screen` or 
 - **A radial gradient** goes from the focus to the circle. A focus that is not inside is brought just inside. For an ellipse, use `mapped`.
 - **Stops** stand in their order: a place before the last one's is taken to there, and two at one place make an edge. `stop_after` has a place where the color is half way, as the hints of CSS.
 - **`mixed_in`** says in which of coral's spaces colors are mixed. They are multiplied by alpha while they are mixed, as in CSS; the canvas of browsers does it the other way.
+- **A color half way between two bytes** becomes the higher one, however it was reached.
 - **A gradient without a length or radius** is its last color, and one without stops is transparent.
 - **A picture** is taken between the centers of its pixels, to 1/256 of a pixel. Made much smaller, it leaves pixels out: draw it in steps of a half.
 
@@ -227,16 +228,28 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 |---|---|
 | A rectangle, a circle | 1.1 ms, 4 ms |
 | The rectangle in a gradient down or across; mixed in Oklab | 2 ms; 2 ms |
-| In a slanted one; mixed in Oklab | 38 ms; 120 ms |
+| In a slanted one; mixed in Oklab | 38 ms; 130 ms |
 | In a picture as it is; in one of half the size | 8 ms; 41 ms |
-| 100,000 triangles of 3 by 4 pixels | 0.31 s |
+| 100,000 triangles of 3 by 4 pixels | 0.30 s |
 | 1,000 lines anywhere, crossing each other | 0.07 s |
-| 24,000 such lines, almost `MAX_CROSSED`: the slowest found | 22 s |
+| 6,000 lines from top to bottom and back, almost `MAX_CROSSED`: the slowest found | 9 s |
 | A letter of 8 by 12 with `lay`, a picture of 8 by 8 with `draw` | 0.6 µs, 0.1 µs |
 | `contains` for one curve | 0.9 µs |
 
-- **If strangers say what is drawn, say how much it may take:** `picture.part(..).with_max_work(work)` refuses a drawing that would take more, before anything of it is drawn. Work is counted as `Drawn::work` does: one for each step of the path, moves and closes too, and each length of a pattern of dashes, one for each line, one for each pixel that a line crosses, and one for each 16 pixels of the rectangle, or for each single one if its
-  color has to be worked out for itself. On that laptop one took 10 to 110 ns in ordinary drawings, and up to 1.6 µs where very many lines meet in a pixel. Finding out that a drawing is too much took 40 ns at most for each one that was allowed.
+- **If strangers say what is drawn, say how much it may take:** `picture.part(..).with_max_work(work)` refuses a drawing that would take more, before anything of it is drawn. `Drawn::work` counts so that one takes about as long whatever is drawn:
+
+| One of work is | |
+|---|---|
+| A line, once curves, dashes and strokes are lines | |
+| A line in a row of pixels | It counts up to 10 where many lines share the row: more, the more of them end or may cross there |
+| 32 columns that lines cross | |
+| 32 steps of the path, moves and closes too, or lengths of a pattern of dashes | |
+| 32 pixels of the rectangle | If the color is one, or known from the row or the column |
+| 3 pixels of it | In a picture that is not turned |
+| 1 pixel of it | If its color has to be worked out for itself |
+
+- **On that laptop one takes 190 ns at most,** as far as is known, and in a circle 80 to 110. The dearest were looked for among 15,000 drawings made at random to be hard. **Where many lines share a row it can take far less,** down to 6 ns: which of them cross is not known before they are drawn, so lines side by side are taken for lines that may.
+- **To refuse a drawing takes time for its lines and rows of pixels,** not for the pixels that it would cross: 5 ms for 200,000 lines.
 
 - **Long pictures:** `from_data` takes sides beyond `MAX_SIDE`, such as a strip of 200 by 40,000 pixels.
 
@@ -263,7 +276,7 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 - The three blends, on all pairs of an alpha and a coverage.
 - That time is bounded, by counting steps on paths that are made to be slow, and that each error leaves the picture as it was.
 
-`tools/mutants.sh` breaks scrawl in 170 places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks scrawl in 184 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report states. A program built with proofs off has only the tests.
 

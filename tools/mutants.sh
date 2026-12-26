@@ -105,7 +105,7 @@ mutant group-end rules_say_what_is_inside fill.rt '    if is_in {
         trapezoid'
 mutant rounding a_pixel_is_covered_by_its_area fill.rt '.saturating_add(FULL / 2) / FULL' '/ FULL'
 mutant runs a_pixel_is_covered_by_its_area fill.rt 'let whole = height.saturating_mul(FINE * 2);' 'let whole = height.saturating_mul(FINE);'
-mutant corner a_pixel_is_covered_by_its_area fill.rt '.saturating_sub(i64::try_from(corner).unwrap_or(0))' ''
+mutant corner a_pixel_is_covered_by_its_area fill.rt '.saturating_sub(corner)' ''
 mutant next-lines a_line_takes_no_time_where_it_is_not fill.rt 'self.active.retain(|line| line.bottom > top);' ''
 mutant cap-square lines_end_by_their_caps stroke.rt 'Cap::Square => {
                 shape.push(moved(at, (side.0 + along.0' 'Cap::Square => {
@@ -187,10 +187,12 @@ mutant stretch the_most_that_a_matrix_stretches_is_known real.rt 'size((a + d) /
 mutant size the_most_that_a_matrix_stretches_is_known real.rt 'held(real(held(x).hypot(held(y))))' 'held((x * x + y * y).sqrt())'
 mutant bend inside_of_a_curve_the_pen_turns stroke.rt 'if node.is_bend { Join::Round } else { self.join }' 'self.join'
 mutant bend-corner a_corner_right_behind_a_bend_is_a_corner stroke.rt 'last.is_bend = last.is_bend && node.is_bend' 'last.is_bend = last.is_bend || node.is_bend'
-mutant dash-over a_dash_goes_on_over_the_beginning_of_a_closed_line dash.rt 'if strip.is_closed && is_dash(start) {
+mutant dash-over a_dash_goes_on_over_the_beginning_of_a_closed_line dash.rt 'if strip.is_closed && is_dash(start) && !is_over && !is_begun {
 ' 'if false {
 '
-mutant dash-between an_offset_and_a_whole_pattern_more_are_the_same dash.rt 'let is_just_over = !is_dash(place)' 'let is_just_over = false && !is_dash(place)'
+mutant dash-end a_dash_that_ends_where_its_closed_line_does_has_no_join_there dash.rt 'let is_over = place.left <= near;' 'let is_over = false;'
+mutant dash-end-curve a_dash_that_ends_where_its_closed_line_does_has_no_join_there dash.rt 'hair = hair + shortfall(from, to, scale);' ''
+mutant dash-end-scale a_dash_that_ends_where_its_closed_line_does_has_no_join_there stroke.rt 'pattern.cut(&strips, stretch(matrix), most)?' 'pattern.cut(&strips, 1000.0, most)?'
 mutant dash-none a_subpath_without_a_length_is_a_dot_if_the_pattern_begins_with_a_dash dash.rt '            if !has_length {
                 if is_dash(start) {' '            if !has_length {
                 if false {'
@@ -224,9 +226,13 @@ mutant corners-side a_rectangle_is_covered_as_by_its_lines path.rt 'c.1 == d.1 &
 mutant lines-allowed no_drawing_takes_more_than_it_may path.rt 'has_room(count, most)?;' 'has_room(count, u64::MAX)?;'
 mutant lines-made no_drawing_takes_more_than_it_may path.rt 'let limit = limit.saturating_add(2);' 'let limit = u32::MAX;'
 mutant line-limit a_drawing_has_its_most_lines fill.rt 'if count > MAX_LINES {' 'if count > MAX_LINES * 2 {'
-mutant crossed-limit a_drawing_crosses_its_most_pixels fill.rt 'if self.crossed > MAX_CROSSED ||' 'if self.crossed > MAX_CROSSED * 2 ||'
+mutant crossed-limit a_drawing_crosses_its_most_pixels fill.rt 'if self.crossed() > MAX_CROSSED || self.rows.saturating_add' 'if self.crossed() > MAX_CROSSED * 2 || self.rows.saturating_add'
 mutant pixels-allowed no_drawing_takes_more_than_it_may fill.rt 'if work > most { Err' 'if work > most.saturating_add(1) { Err'
-mutant pixels-counted a_drawing_says_what_it_took fill.rt 'if is_even { pixels / 16 } else { pixels }' 'pixels / 16'
+mutant pixels-counted a_drawing_says_what_it_took part.rt '        } else {
+            1
+        }' '        } else {
+            32
+        }'
 mutant mask-counted a_drawing_says_what_it_took fill.rt 'Drawn { x: 0, y: 0, width, height, ..self }' 'self'
 mutant flat-first a_rectangle_is_covered_as_by_its_lines fill.rt '*cell = first;' '*cell = last;'
 mutant flat-part a_rectangle_is_covered_as_by_its_lines fill.rt 'if part != self.part {' 'if self.part == 0 {'
@@ -274,8 +280,21 @@ mutant band-lines a_map_of_curves_has_a_stroke stroke.rt 'if !node.is_bend || !(
 mutant dash-count dashes_are_counted_over_all_subpaths dash.rt 'has_room(passed.count, passed.most)?;' 'has_room(passed.count / 2, passed.most)?;'
 mutant turn-most no_drawing_takes_more_than_it_may stroke.rt 'lines_of_turn(self.half, sweep, self.scale).min(self.most);' 'lines_of_turn(self.half, sweep, self.scale);'
 mutant steps-allowed each_step_counts_even_if_it_draws_nothing fill.rt 'let Some(most) = most.checked_sub(steps) else { return Err(DrawError::TooMuch) };' ''
-mutant steps-counted each_step_counts_even_if_it_draws_nothing fill.rt 'let work = steps.saturating_add(lines as u64)' 'let work = (lines as u64)'
+mutant steps-counted each_step_counts_even_if_it_draws_nothing fill.rt '(self.most, self.steps.saturating_add(self.count as u64)' '(self.most, (self.count as u64)'
 mutant pattern-counted each_step_counts_even_if_it_draws_nothing part.rt 'path.steps().len().saturating_add(stroke.lengths())' 'path.steps().len()'
+
+mutant half-mixed a_color_half_way_between_two_bytes_is_the_higher_one pixel.rt 'real(0.50000095367431640625)' 'real(0.5)'
+mutant half-plain a_color_half_way_between_two_bytes_is_the_higher_one pixel.rt '.saturating_add(2147487744);' '.saturating_add(2147483648);'
+mutant fall-rest a_line_is_followed_to_where_it_is fill.rt 'let is_more = rest >= self.length;' 'let is_more = rest > self.length;'
+mutant fall-side a_line_is_followed_to_where_it_is fill.rt 'way: small(way.saturating_mul(side)),' 'way: small(way),'
+mutant fall-end a_line_is_followed_to_where_it_is fill.rt 'saturating_sub(height).saturating_sub(1).max(0)' 'saturating_sub(height).max(0)'
+mutant rows-ends no_drawing_takes_far_more_steps_than_it_counts fill.rt '.saturating_add(beside.saturating_mul(*ends as i64).saturating_mul(2))' ''
+mutant rows-crossing no_drawing_takes_far_more_steps_than_it_counts fill.rt 'lines.saturating_mul(lines.saturating_sub(8).max(0)).saturating_mul(most) / 16' 'lines.saturating_mul(0)'
+mutant rows-shared no_drawing_takes_far_more_steps_than_it_counts fill.rt 'count.saturating_add(steps / 6)' 'count'
+mutant settle a_crowded_row_is_taken_at_64_heights fill.rt '                settle(&mut self.places, &mut self.falls);' ''
+mutant level-box a_crowded_row_is_taken_at_64_heights fill.rt 'add(last, to.saturating_sub(last.saturating_mul(FINE)));' ''
+mutant digits a_crowded_row_is_taken_at_64_heights fill.rt 'for shift in [2u32, 10, 18, 26] {' 'for shift in [2u32, 10] {'
+mutant digits-many a_crowded_row_is_taken_at_64_heights fill.rt 'for shift in [2u32, 14, 26] {' 'for shift in [2u32] {'
 
 [ ${#names[@]} -gt 0 ] || { echo "error: no defect has such a name" >&2; exit 1; }
 status=0

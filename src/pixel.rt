@@ -3,7 +3,9 @@
 
 //! Colors as pictures hold them: four bytes, the color multiplied by its alpha.
 
-use coral::Color;
+use crate::real::real;
+use core::num::casts::FloatCast;
+use coral::{Color, Space};
 
 /// A color of a picture: red, green and blue in sRGB, each multiplied by alpha, so that none is above it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,10 +27,11 @@ impl Pixel {
         Pixel { r: red.min(alpha), g: green.min(alpha), b: blue.min(alpha), a: alpha }
     }
 
-    /// A color, brought into sRGB as its `to_rgb8` does.
+    /// A color, brought into sRGB as its `mapped_to` does. Each channel becomes the nearest byte. One half way between two, but for the rounding of what
+    /// led to it, becomes the higher one, however it was reached.
     pub fn of(color: Color) -> Pixel {
-        let [r, g, b, a] = color.to_rgb8();
-        Pixel::new(r, g, b, a)
+        let [r, g, b, a] = color.mapped_to(Space::Srgb).values();
+        Pixel::new(nearest(r), nearest(g), nearest(b), nearest(a))
     }
 
     pub fn transparent() -> Pixel {
@@ -69,15 +72,21 @@ impl Pixel {
         }
     }
 
-    /// `weight` / 2^32 of the way to another color, each channel rounded.
+    /// `weight` / 2^32 of the way to another color, each channel rounded as `of` does.
     pub(crate) fn towards(self, other: Pixel, weight: i64) -> Pixel {
         let way = |x: u8, y: u8| -> u8 {
             let (x, y) = (x as i64, y as i64);
-            let sum = x.saturating_mul(4294967296).saturating_add(y.saturating_sub(x).saturating_mul(weight)).saturating_add(2147483648);
+            // Half a byte, and the hair of `nearest`.
+            let sum = x.saturating_mul(4294967296).saturating_add(y.saturating_sub(x).saturating_mul(weight)).saturating_add(2147487744);
             byte(sum >> 32)
         };
         Pixel { r: way(self.r, other.r), g: way(self.g, other.g), b: way(self.b, other.b), a: way(self.a, other.a) }
     }
+}
+
+/// A channel from 0 to 1 as a byte. The hair, 2^-20 of a byte, is more than what rounding takes from one that should be half way between two.
+fn nearest(channel: f64) -> u8 {
+    (real(channel) * real(255.0) + real(0.50000095367431640625)).cast()
 }
 
 fn byte(value: i64) -> u8 {

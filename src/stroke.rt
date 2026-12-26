@@ -191,7 +191,7 @@ pub(crate) fn draw(path: &Path, stroke: &Stroke, matrix: &Matrix, sink: &mut Sin
     let most = sink.most();
     let mut strips = path.strips(matrix, most)?;
     if let Some(pattern) = &stroke.pattern {
-        strips = pattern.cut(&strips, most)?;
+        strips = pattern.cut(&strips, stretch(matrix), most)?;
     }
     let pen = Pen { half, cap: stroke.cap, join: stroke.join, miter_limit: real(stroke.miter_limit), matrix, scale: stretch(matrix), most: u32::try_from(most).unwrap_or(u32::MAX).saturating_add(2) };
     for strip in &strips {

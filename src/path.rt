@@ -46,15 +46,6 @@ pub(crate) struct Strip {
     pub(crate) is_closed: bool,
 }
 
-impl Strip {
-    pub(crate) fn ends_at(&self, place: Point) -> bool {
-        match self.nodes.last() {
-            Some(last) => last.at == place,
-            None => false,
-        }
-    }
-}
-
 impl Path {
     pub fn new() -> Path {
         Path { steps: Vec::new() }
