@@ -32,11 +32,13 @@ pub fn badge() -> Result<Picture, DrawError> {
 
 - **What cannot be drawn is an error, and then nothing of it is drawn.** Drawings that would take very long are refused by [named limits](#limits).
 - **Proved:** every function ends, does not panic and stays in bounds, whatever it is given, so nothing is written outside of a picture. **Only tested:** that the pixels are right. See [What is proved](#what-is-proved).
-- Colors are those of the can `coral`; points, matrices and the steps of paths those of `squiggle`. Your program needs both.
+- Colors are those of the can `coral`; points, matrices and the steps of paths those of `squiggle`. Your program needs both: `rack add scrawl coral squiggle`.
 
-SVG path data is drawn like this:
+SVG path data is drawn like this, with squiggle's `Steps`:
 
 ```rattle
+use squiggle::Steps;
+
 let mut path = Path::new();
 for step in Steps::new("M10 10 h20 a5 5 0 0 1 5 5 z") {
     let Ok(step) = step else { break };                          // SVG draws what comes before a mistake
