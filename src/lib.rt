@@ -4,7 +4,7 @@
 //! 2D drawing in memory: paths, filled or stroked, become pixels of a picture, with antialiased edges, in a color, a gradient or another
 //! picture. Every function ends and does not panic, and nothing is written outside of a picture.
 
-#![targets("x86_64-linux")]
+#![targets("x86_64-linux", "aarch64-macos")]
 #![total]
 
 mod dash;

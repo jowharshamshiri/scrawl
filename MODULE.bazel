@@ -3,12 +3,12 @@
 
 module(name = "can.scrawl")
 
-bazel_dep(name = "rattle", version = "0.3.58")
+bazel_dep(name = "rattle", version = "0.27.376")
 local_path_override(
     module_name = "rattle",
     path = ".rack/toolchain/rattle",
 )
 
-bazel_dep(name = "can.coral", version = "0.2.62", repo_name = "coral")
-bazel_dep(name = "can.squiggle", version = "0.3.258", repo_name = "squiggle")
-# rack-generated sha256:881740113f9d8a9d013e5949a738e4d219ef82174ea9f2e6d9d0024e22bfa046
+bazel_dep(name = "can.coral", version = "0.4.90", repo_name = "coral")
+bazel_dep(name = "can.squiggle", version = "0.5.273", repo_name = "squiggle")
+# rack-generated sha256:435bfd4becffc640da1321384b4434bc61fc08407e028eb23c18f25f6f04e033

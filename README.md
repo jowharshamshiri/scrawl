@@ -267,7 +267,7 @@ A NaN counts as 0, and an infinite number as the largest `f64`. A stroke that is
 
 ## What is proved
 
-`rack build` checks these claims, with Rattle toolchain 0.3.58.
+`rack build` checks these claims, with Rattle toolchain 0.27.376.
 
 - **Total:** every function, `Display` of the error among them, ends, does not panic and stays in bounds, whatever it is given, and does nothing beside its result but allocate (`specs/Allows.antt`). Allocation can still fail when memory runs out. What the compiler derives, such as `Debug`, is not part of this.
 

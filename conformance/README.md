@@ -1,6 +1,6 @@
 # Conformance
 
-`run.sh` draws the cases of the three files and fails if a pixel is not as they say. It needs an installed Rattle toolchain 0.3.58. `SHA256SUMS` pins the files, and `tools/cases.py` writes them.
+`run.sh` draws the cases of the three files and fails if a pixel is not as they say. It needs an installed Rattle toolchain 0.27.376. `SHA256SUMS` pins the files, and `tools/cases.py` writes them.
 
 | File | Drawings | What the pixels are compared with | How near |
 |---|---|---|---|
